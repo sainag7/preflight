@@ -1,0 +1,166 @@
+{
+  "source": "https://arxiv.org/html/2601.03496v1, Table 6 (English nDCG@10)",
+  "metric": "nDCG@10",
+  "models": {
+    "BM25": {
+      "overall": 0.659,
+      "gap": 0.228,
+      "TCQ": {
+        "Anom": 0.871,
+        "Comp": 0.858,
+        "Def": 0.572,
+        "Num": 0.677,
+        "Proc": 0.886,
+        "Avg": 0.773
+      },
+      "TAQ": {
+        "Anom": 0.616,
+        "Comp": 0.609,
+        "Def": 0.458,
+        "Num": 0.434,
+        "Proc": 0.609,
+        "Avg": 0.545
+      }
+    },
+    "Arctic-Embed-2.0-L": {
+      "overall": 0.672,
+      "gap": 0.227,
+      "TCQ": {
+        "Anom": 0.87,
+        "Comp": 0.839,
+        "Def": 0.598,
+        "Num": 0.765,
+        "Proc": 0.854,
+        "Avg": 0.785
+      },
+      "TAQ": {
+        "Anom": 0.639,
+        "Comp": 0.611,
+        "Def": 0.438,
+        "Num": 0.496,
+        "Proc": 0.608,
+        "Avg": 0.558
+      }
+    },
+    "BGE-M3": {
+      "overall": 0.628,
+      "gap": 0.272,
+      "TCQ": {
+        "Anom": 0.808,
+        "Comp": 0.841,
+        "Def": 0.563,
+        "Num": 0.761,
+        "Proc": 0.846,
+        "Avg": 0.764
+      },
+      "TAQ": {
+        "Anom": 0.596,
+        "Comp": 0.476,
+        "Def": 0.353,
+        "Num": 0.515,
+        "Proc": 0.52,
+        "Avg": 0.492
+      }
+    },
+    "mE5-instruct": {
+      "overall": 0.476,
+      "gap": 0.23,
+      "TCQ": {
+        "Anom": 0.628,
+        "Comp": 0.646,
+        "Def": 0.442,
+        "Num": 0.581,
+        "Proc": 0.656,
+        "Avg": 0.591
+      },
+      "TAQ": {
+        "Anom": 0.409,
+        "Comp": 0.382,
+        "Def": 0.287,
+        "Num": 0.314,
+        "Proc": 0.412,
+        "Avg": 0.361
+      }
+    },
+    "mGTE": {
+      "overall": 0.572,
+      "gap": 0.22,
+      "TCQ": {
+        "Anom": 0.739,
+        "Comp": 0.751,
+        "Def": 0.49,
+        "Num": 0.664,
+        "Proc": 0.768,
+        "Avg": 0.682
+      },
+      "TAQ": {
+        "Anom": 0.551,
+        "Comp": 0.517,
+        "Def": 0.31,
+        "Num": 0.447,
+        "Proc": 0.487,
+        "Avg": 0.462
+      }
+    },
+    "Llama-Embed-Nemotron": {
+      "overall": 0.788,
+      "gap": 0.106,
+      "TCQ": {
+        "Anom": 0.872,
+        "Comp": 0.887,
+        "Def": 0.684,
+        "Num": 0.872,
+        "Proc": 0.888,
+        "Avg": 0.841
+      },
+      "TAQ": {
+        "Anom": 0.792,
+        "Comp": 0.81,
+        "Def": 0.532,
+        "Num": 0.753,
+        "Proc": 0.787,
+        "Avg": 0.735
+      }
+    },
+    "Qwen3-Embedding": {
+      "overall": 0.694,
+      "gap": 0.171,
+      "TCQ": {
+        "Anom": 0.818,
+        "Comp": 0.812,
+        "Def": 0.644,
+        "Num": 0.753,
+        "Proc": 0.868,
+        "Avg": 0.779
+      },
+      "TAQ": {
+        "Anom": 0.668,
+        "Comp": 0.637,
+        "Def": 0.528,
+        "Num": 0.52,
+        "Proc": 0.688,
+        "Avg": 0.608
+      }
+    },
+    "SFR-Embedding-Mistral": {
+      "overall": 0.66,
+      "gap": 0.183,
+      "TCQ": {
+        "Anom": 0.799,
+        "Comp": 0.844,
+        "Def": 0.555,
+        "Num": 0.76,
+        "Proc": 0.798,
+        "Avg": 0.751
+      },
+      "TAQ": {
+        "Anom": 0.613,
+        "Comp": 0.657,
+        "Def": 0.373,
+        "Num": 0.547,
+        "Proc": 0.651,
+        "Avg": 0.568
+      }
+    }
+  }
+}

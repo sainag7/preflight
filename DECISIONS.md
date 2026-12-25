@@ -1,0 +1,55 @@
+# Decisions
+
+Newest last. Each entry: what, why, and what it costs. Changing a contract
+(`schemas.py`, `interfaces.py`, `config.py`) needs an entry here.
+
+## D-001: The blueprint is kept verbatim; corrections live here
+`preflight-blueprint.md` is the approved spec. Where facts differ, this file wins.
+- Section 4, question 2: Table 6 is **not** misaligned. BM25's TCQ average is the sixth TCQ
+  column, not 0.677 (`docs/RECON.md`, section 2).
+
+## D-002: BM25 reproduction gate, set before running anything
+Overall nDCG@10 on all 1,000 queries must land within ±0.02 of the published 0.659, or the gap
+is explained with the per-intent numbers. **Why now:** a tolerance chosen after seeing the
+result is not a gate. **Cost:** the paper gives no BM25 settings, so we may end up explaining.
+
+## D-003: Split by source document, not by passage
+Stratified by intent, about 30% dev and 70% test. **Why:** several query passages share a
+document, and splitting by passage could put one document on both sides. This is stricter than
+Section 6.1. **Cost:** the split sizes are approximate, not exactly 150/350.
+
+## D-004: Resample documents, not queries
+Bootstrap intervals and permutation tests use the source document as the unit. **Why:** the TCQ
+and TAQ queries for a passage, and passages from one document, are correlated. Treating them as
+independent makes intervals too narrow. **Cost:** wider, less flattering intervals.
+
+## D-005: Contract changes from Section 5
+- `Embedder` has `embed_queries` and `embed_passages`. Arctic needs a prefix on queries only,
+  and a single `embed` would let us forget it without any error.
+- `Retriever.search_batch`: one pass over the vectors can serve many queries.
+- `Query` gains `intent`, `source_doc_id`, `parent_query_id`; `Passage` gains `ordinal`, `locator`.
+- `LLMResponse` is new. `RunManifest` gains `split_hash`, `tuned_on`, `git_dirty`, `command`.
+- `tuned_on` accepts only `none` or `dev`, so tuning on test cannot be recorded.
+- Config uses a `retrievers` map instead of fixed `bm25` and `dense` keys, so a run can compare
+  two dense models without a code change.
+
+## D-006: No FAISS in the benchmark stack
+Exact search is a matrix product, done in NumPy or PyTorch over shards that fit in memory.
+**Why:** on this Mac, PyTorch and FAISS in one process crash or deadlock depending on import
+order, and Pyserini's guide warns the usual override can "silently produce incorrect results".
+**Cost:** we write about a page of top-k merging and must test it. FAISS returns in Phase 7 for
+the product's approximate index, in its own environment.
+
+## D-007: Embedders for the full corpus
+Arctic-Embed-L v2.0 and BGE-M3 both have published STELLA scores, so each is a reproduction
+check. The smaller third candidate is **Arctic-Embed-M v1.5**, not M v2.0: the corpus is English,
+and M v2.0 needs `trust_remote_code`, which runs Python downloaded with the model.
+
+## D-008: Commit the LLM outputs used in benchmark runs
+Rewrites and rerank orders are committed. **Why:** current Claude models have no temperature
+setting, so a rerun gives different text. Committed outputs let anyone rebuild the table without
+an API key. **Cost:** repo size.
+
+## D-009: At most two LLM judges
+**Why:** each needs 100 to 200 of Sai's labels. Two judges with honest intervals beat five with
+too few labels. **Cost:** rarer failure modes are counted by hand only.

@@ -1,0 +1,42 @@
+{
+ "passages": 2405044,
+ "unique_ids": 2405044,
+ "fields": {
+  "_id": 2405044,
+  "title": 2405044,
+  "text": 2405044
+ },
+ "non_empty_titles": 0,
+ "empty_texts": 0,
+ "mean_chars": 401.3,
+ "mean_words": 61.2,
+ "documents": 24851,
+ "max_doc_number": 26477,
+ "doc_numbers_in_several_categories": 0,
+ "categories": {
+  "space_sciences": 539764,
+  "geosciences": 362624,
+  "aeronautics": 306505,
+  "engineering": 292337,
+  "physics": 242575,
+  "chemistry_and_materials": 225136,
+  "life_sciences": 197600,
+  "mathematical_and_computer_sciences": 130214,
+  "astronautics": 97773,
+  "social_and_information_sciences": 10516
+ },
+ "passages_whose_text_is_an_exact_duplicate": 75321,
+ "relevant_passages": 500,
+ "relevant_missing_from_corpus": 0,
+ "relevant_with_exact_duplicate_text": 14,
+ "relevant_source_documents": 409,
+ "relevant_passages_per_document": {
+  "1": 358,
+  "2": 35,
+  "3": 9,
+  "4": 1,
+  "5": 3,
+  "6": 2,
+  "14": 1
+ }
+}
