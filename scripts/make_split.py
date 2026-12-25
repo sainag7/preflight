@@ -9,6 +9,7 @@ import argparse
 from collections.abc import Sequence
 from pathlib import Path
 
+from preflight.data.stella import load_queries
 from preflight.eval.splits import Split, check_split, load_split, make_split
 from preflight.paths import SPLITS_DIR
 from preflight.schemas import Query
@@ -46,8 +47,6 @@ def save_split(split: Split, path: Path) -> None:
 
 
 def main() -> None:
-    from preflight.data.stella import load_queries  # pyright: ignore[reportMissingImports]
-
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--out", type=Path, default=SPLITS_DIR / "stella_split_v1.json")
     args = parser.parse_args()

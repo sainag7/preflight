@@ -112,7 +112,7 @@ def evaluate(
     by_query = {r.query_id: r for r in results}
     rows = tuple(_score(q, by_query[q.query_id], relevant.get(q.query_id, {})) for q in queries)
     metrics = Metrics(
-        config_id=config_ids.pop(), intervals=IntervalSettings(), summaries=_summarize(rows)
+        config_id=config_ids.pop(), intervals=IntervalSettings(), summaries=summarize(rows)
     )
     return Evaluation(metrics=metrics, per_query=rows)
 
@@ -169,7 +169,7 @@ def _score(query: Query, result: RetrievalResult, relevant: dict[str, int]) -> Q
     )
 
 
-def _summarize(rows: Sequence[QueryRow]) -> tuple[MetricSummary, ...]:
+def summarize(rows: Sequence[QueryRow]) -> tuple[MetricSummary, ...]:
     """Overall, by qtype, by intent, and by qtype x intent."""
     qtypes: list[QueryType] = sorted({r.qtype for r in rows})
     intents = sorted({r.intent for r in rows if r.intent is not None})
