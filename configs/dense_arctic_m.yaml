@@ -1,0 +1,5 @@
+# Rung 1. Dense search alone, compared with every passage (no approximate index).
+id: dense_arctic_m
+corpus: stella
+retrievers:
+  dense: {impl: dense_exact, top_k: 1000, params: {model: arctic-embed-m-v1.5}}

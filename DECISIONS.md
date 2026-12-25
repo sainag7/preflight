@@ -92,3 +92,19 @@ passages, scored 1.0, and the run still counted as reportable. `IndexMeta` now h
 the index and a SHA-256 of its text. Only STELLA's exact text can be called full STELLA, and the
 index details are copied into every manifest. **Limit:** someone editing the metadata by hand can still
 lie; this guards against mistakes.
+
+## D-015: Phase 2 tuning rules and test comparisons fixed in advance
+They are in `EVAL.md`, committed before any dense score existed. **Why:** three embedders, two fusion
+methods and eleven weights give 66 chances to look good by luck. Choosing on dev and testing five
+planned comparisons with a correction keeps the final claim honest. **Cost:** if something
+interesting turns up outside the plan, we can only report it as an observation.
+
+## D-016: Passage vectors are stored in half precision and searched exactly
+Half precision halves the disk space, and Phase 0 found the vectors equivalent. Search compares
+every passage in single precision, then scores the shortlist again in double precision, so one query
+gives the same list alone or in a batch. Vectors are normalized in single precision, because half
+precision left lengths off by about 0.0002, enough to swap near-ties.
+
+## D-017: Embedding runs from its own worktree and can be resumed
+It takes about 30 hours. Vectors are saved every 20,000 passages. A build resumes only if the commit,
+model, library versions and corpus are unchanged, so one index can't mix two setups.
