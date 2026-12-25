@@ -21,3 +21,6 @@ embeddings/
 # Web app
 node_modules/
 .next/
+
+# JVM crash logs
+hs_err_pid*.log
