@@ -16,7 +16,8 @@ result is not a gate. **Cost:** the paper gives no BM25 settings, so we may end 
 ## D-003: Split by source document, not by passage
 Stratified by intent, about 30% dev and 70% test. **Why:** several query passages share a
 document, and splitting by passage could put one document on both sides. This is stricter than
-Section 6.1. **Cost:** the split sizes are approximate, not exactly 150/350.
+Section 6.1. **Cost:** the split sizes could only be approximate. In the end they are exact.
+**Updated by D-013.**
 
 ## D-004: Resample documents, not queries
 Bootstrap intervals and permutation tests use the source document as the unit. **Why:** the TCQ
@@ -62,8 +63,8 @@ an API key. **Cost:** repo size.
 too few labels. **Cost:** rarer failure modes are counted by hand only.
 
 ## D-010: The BM25 gate was missed upward, and the gap is explained
-Our untuned baseline scores far above the published one (`docs/RESULTS.md`). An independent path
-confirms our number, and `rank_bm25` with text split on spaces reproduces all ten published
+Our untuned baseline scores far above the published one (`docs/RESULTS.md`). Another
+searcher and scorer confirm our number, and the reviewer's own BM25 comes close. Also, `rank_bm25` with text split on spaces reproduces all ten published
 cells closely. **We keep the standard analyzer as rung 0:** weakening it to match the paper would
 make every later improvement look bigger than it is. **Cost:** a much harder baseline to beat.
 Reproducing Arctic-L in Phase 2 is a second check that our setup matches the paper's.
@@ -78,3 +79,16 @@ call the Java classes directly. **Cost:** about 60 lines, checked against Anseri
 Three short functions score the list in the order a user would see. trec_eval sorts by score again
 and breaks ties its own way. A test compares both on random rankings with `pytrec-eval-terrier`, a
 maintained build of the `pytrec_eval` named in the blueprint. It is a development dependency only.
+
+## D-013: Two reports appear twice in STELLA; each counts as one document (split v2)
+The Phase 1 review found two reports under two IDs each, with one copy in dev and the other in test.
+Each pair shares every long passage, and the next closest pair shares under a tenth
+(`results/recon/document_copies.json`). The loader now gives both copies the same `source_doc_id`, which
+the split and the statistics use. **Split v2 replaces v1**, before anything was tuned on either.
+
+## D-014: An index records what built it
+A run's own commit says nothing about an index built earlier. The reviewer put the queries inside the
+passages, scored 1.0, and the run still counted as reportable. `IndexMeta` now holds the commit that built
+the index and a SHA-256 of its text. Only STELLA's exact text can be called full STELLA, and the
+index details are copied into every manifest. **Limit:** someone editing the metadata by hand can still
+lie; this guards against mistakes.

@@ -1,11 +1,13 @@
 # Evaluation protocol
 
-This was fixed before the first run. Results are in `docs/RESULTS.md`.
+The metrics, statistics and reporting rules were fixed before the first run. The exact split sizes,
+commands and some limitations were added afterwards. Results are in `docs/RESULTS.md`.
 
 ## Splits
-STELLA ships only a test set, so we split it. Queries are grouped by **source document**,
+STELLA ships only a test set, so we split it. Queries are grouped by **source document**
+(two reports that STELLA holds twice count once each, D-013),
 stratified by intent, with a fixed seed: 300 dev and 700 test queries, 30% of every intent in dev.
-The file is `data/splits/stella_split_v1.json`, and its hash is in the manifest of every dev, test or tuned run. Every tuning choice uses dev only.
+The file is `data/splits/stella_split_v2.json`, and its hash is in the manifest of every dev, test or tuned run. Every tuning choice uses dev only.
 
 - **Test:** the primary comparison between our own configurations.
 - **All 1,000 queries:** for comparison with the paper. Results tables must print
@@ -14,11 +16,12 @@ The file is `data/splits/stella_split_v1.json`, and its hash is in the manifest 
 ## Metrics
 - **Primary:** nDCG@10. **Secondary:** Recall@100, MRR@10. Each overall, by TCQ/TAQ, and by intent.
 - 95% bootstrap intervals and paired permutation tests, both resampling source documents.
-- Per-stage p50 and p95 latency, index size, and LLM cost per 1,000 queries.
+- Index size is in each manifest. Per-stage p50 and p95 latency and LLM cost per 1,000 queries are
+  measured in Phase 3.
 
 ## What counts as a reportable number
-`RunManifest.is_reportable` must be true: full corpus, the test or full split, and code that was
-committed before the run started and did not change until it ended.
+`RunManifest.is_reportable` must be true: full corpus, the test or full split, an index of STELLA's exact
+text built from committed code, and code that did not change between the start and end of the run.
 The 200k-distractor development corpus is for iteration only.
 
 ## Running it

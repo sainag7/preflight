@@ -73,11 +73,17 @@ def test_shards_hold_every_passage_in_order(
     passages: list[Passage], tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ):
     monkeypatch.setattr(bm25, "SHARD_LINES", 4)
-    assert write_shards(iter(passages), tmp_path / "shards") == len(passages)
+    n, digest = write_shards(iter(passages), tmp_path / "shards")
+    assert n == len(passages)
     files = sorted((tmp_path / "shards").iterdir())
     assert len(files) == 2
     rows = [json.loads(line) for f in files for line in f.read_text().splitlines()]
     assert rows == [{"id": p.passage_id, "contents": p.text} for p in passages]
+    # The fingerprint covers the text, and doesn't depend on how it was divided into files.
+    monkeypatch.setattr(bm25, "SHARD_LINES", 2)
+    assert write_shards(iter(passages), tmp_path / "again") == (n, digest)
+    altered = [passages[0].model_copy(update={"text": "leaked answer"}), *passages[1:]]
+    assert write_shards(iter(altered), tmp_path / "altered") != (n, digest)
 
 
 # --- build_index with Lucene stubbed out ---
@@ -224,3 +230,11 @@ def test_an_indexer_that_exits_with_zero_but_builds_nothing_is_an_error(
     monkeypatch.setattr(subprocess, "run", did_nothing)
     with pytest.raises(RuntimeError, match="not a valid option"):
         bm25._run_indexer(tmp_path / "shards", tmp_path / "lucene", 1)
+
+
+def test_a_wrong_corpus_file_is_never_indexed(tmp_path: Path, monkeypatch: pytest.MonkeyPatch):
+    (tmp_path / "corpus.jsonl").write_text("{}")
+    monkeypatch.setattr(build_bm25, "STELLA_DIR", tmp_path)
+    with pytest.raises(ValueError, match="SHA-256"):
+        main(["--corpus", "stella", "--index-dir", str(tmp_path / "ix")])
+    assert not (tmp_path / "ix").exists()

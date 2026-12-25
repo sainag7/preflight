@@ -12,7 +12,7 @@ from typing import Self
 
 from preflight.config import PipelineConfig
 from preflight.paths import REPO_ROOT
-from preflight.schemas import DatasetRef, RunManifest
+from preflight.schemas import DatasetRef, IndexMeta, RunManifest
 
 
 def _output(*cmd: str, cwd: Path | None = None) -> str:
@@ -68,6 +68,7 @@ def build_manifest(
     command: str,
     split_hash: str | None = None,
     model_ids: dict[str, str] | None = None,
+    indexes: dict[str, IndexMeta] | None = None,
     llm_cost_usd: float = 0.0,
     repo: Path = REPO_ROOT,
 ) -> RunManifest:
@@ -90,6 +91,7 @@ def build_manifest(
             "split_hash": split_hash,
             "tuned_on": tuned_on,
             "model_ids": model_ids or {},
+            "indexes": indexes or {},
             "hardware": describe_hardware(),
             "started_at": start.started_at,
             "finished_at": datetime.now(UTC),

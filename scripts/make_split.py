@@ -48,7 +48,7 @@ def save_split(split: Split, path: Path) -> None:
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--out", type=Path, default=SPLITS_DIR / "stella_split_v1.json")
+    parser.add_argument("--out", type=Path, default=SPLITS_DIR / "stella_split_v2.json")
     args = parser.parse_args()
 
     queries = load_queries()

@@ -3,8 +3,8 @@
     uv run --extra bench python -m scripts.diagnose.bm25_cross_check
 
 Reads the raw files with json, searches with Anserini's own searcher and scores with
-trec_eval. Only the Lucene index is shared. A small difference is expected, because Anserini
-and trec_eval each have their own way of ordering ties.
+trec_eval. It shares our Lucene index, so it checks searching and scoring, not indexing. A
+small difference is expected, because Anserini and trec_eval each order ties in their own way.
 """
 
 from __future__ import annotations
@@ -15,12 +15,15 @@ from collections import defaultdict
 import pytrec_eval
 
 from preflight.index.bm25 import LUCENE_DIR, _java
+from preflight.manifest import RunStart
 from preflight.paths import INDEX_DIR, REPO_ROOT, STELLA_DIR
+from scripts.diagnose.bm25_gap import provenance
 
 OUT = REPO_ROOT / "results" / "diagnostics" / "bm25_cross_check.json"
 
 
 def main() -> None:
+    start = RunStart.capture()
     queries = [json.loads(line) for line in (STELLA_DIR / "queries_en.jsonl").open()]
     qrels: dict[str, dict[str, int]] = defaultdict(dict)
     for line in (STELLA_DIR / "qrels" / "test.tsv").read_text().splitlines()[1:]:
@@ -35,6 +38,7 @@ def main() -> None:
     scorer = pytrec_eval.RelevanceEvaluator(dict(qrels), {"ndcg_cut.10", "recall.100"})
     rows = scorer.evaluate(run).values()
     out = {
+        "provenance": provenance(start),
         "queries": len(rows),
         "ndcg_at_10": sum(r["ndcg_cut_10"] for r in rows) / len(rows),
         "recall_at_100": sum(r["recall_100"] for r in rows) / len(rows),

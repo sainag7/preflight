@@ -1,0 +1,95 @@
+{
+  "query_documents": 409,
+  "min_words": 30,
+  "reported_above_share": 0.05,
+  "pairs": [
+    {
+      "documents": [
+        "engineering/24314",
+        "geosciences/24890"
+      ],
+      "shared": 73,
+      "smaller_has": 73
+    },
+    {
+      "documents": [
+        "space_sciences/17123",
+        "space_sciences/18127"
+      ],
+      "shared": 88,
+      "smaller_has": 88
+    },
+    {
+      "documents": [
+        "aeronautics/20366",
+        "chemistry_and_materials/20368"
+      ],
+      "shared": 6,
+      "smaller_has": 72
+    },
+    {
+      "documents": [
+        "chemistry_and_materials/20368",
+        "engineering/20367"
+      ],
+      "shared": 6,
+      "smaller_has": 72
+    },
+    {
+      "documents": [
+        "chemistry_and_materials/07109",
+        "engineering/06778"
+      ],
+      "shared": 4,
+      "smaller_has": 54
+    },
+    {
+      "documents": [
+        "astronautics/03216",
+        "chemistry_and_materials/06496"
+      ],
+      "shared": 5,
+      "smaller_has": 73
+    },
+    {
+      "documents": [
+        "chemistry_and_materials/06496",
+        "engineering/06638"
+      ],
+      "shared": 5,
+      "smaller_has": 73
+    },
+    {
+      "documents": [
+        "aeronautics/19534",
+        "chemistry_and_materials/20368"
+      ],
+      "shared": 4,
+      "smaller_has": 72
+    },
+    {
+      "documents": [
+        "aeronautics/24750",
+        "chemistry_and_materials/20368"
+      ],
+      "shared": 4,
+      "smaller_has": 72
+    },
+    {
+      "documents": [
+        "chemistry_and_materials/20368",
+        "mathematical_and_computer_sciences/19781"
+      ],
+      "shared": 4,
+      "smaller_has": 72
+    },
+    {
+      "documents": [
+        "astronautics/03216",
+        "engineering/06638"
+      ],
+      "shared": 6,
+      "smaller_has": 110
+    }
+  ]
+}

@@ -9,12 +9,20 @@ import pytest
 from preflight.config import PipelineConfig
 from preflight.data.stella import dataset_ref, load_qrels
 from preflight.eval.harness import Metrics, QueryRow
-from preflight.eval.splits import make_split
+from preflight.eval.splits import Split, make_split
 from preflight.manifest import RunStart
 from preflight.paths import REPO_ROOT
 from preflight.retrieve.pipeline import Pipeline
-from preflight.schemas import STELLA_PASSAGES, IndexMeta, Passage, Query, RunManifest
+from preflight.schemas import (
+    STELLA_PASSAGES,
+    STELLA_TEXT_SHA256,
+    IndexMeta,
+    Passage,
+    Query,
+    RunManifest,
+)
 from scripts import run_eval
+from scripts.download_stella import verify_files
 from tests.conftest import MINI
 from tests.fakes import OverlapRetriever
 from tests.unit.test_factory import _meta
@@ -30,7 +38,12 @@ def fake_benchmark(
     monkeypatch: pytest.MonkeyPatch,
 ) -> Path:
     def pipeline(config: PipelineConfig, _: Path) -> tuple[Pipeline, dict[str, IndexMeta]]:
-        meta = _meta(6).model_copy(update={"dataset": dataset_ref("stella", STELLA_PASSAGES)})
+        meta = _meta(6).model_copy(
+            update={
+                "dataset": dataset_ref("stella", STELLA_PASSAGES),
+                "text_sha256": STELLA_TEXT_SHA256,
+            }
+        )
         return Pipeline(config, {"bm25": OverlapRetriever(passages)}), {"bm25": meta}
 
     split_file = tmp_path / "split.json"
@@ -71,3 +84,27 @@ def test_uncommitted_code_is_refused(fake_benchmark: Path, monkeypatch: pytest.M
     with pytest.raises(SystemExit):
         _run(fake_benchmark, "test")
     assert not fake_benchmark.exists()
+
+
+def test_a_tuned_config_is_recorded_as_tuned(fake_benchmark: Path):
+    run = _run(fake_benchmark, "full", "--allow-dirty", "--tuned-on", "dev")
+    manifest = RunManifest.model_validate_json((run / "manifest.json").read_text())
+    assert manifest.tuned_on == "dev"
+    assert manifest.caveat
+
+
+def test_wrong_label_files_stop_the_run(fake_benchmark: Path, monkeypatch: pytest.MonkeyPatch):
+    # The real check, on a directory whose files have the right names but the wrong content.
+    monkeypatch.setattr(run_eval, "verify_files", verify_files)
+    monkeypatch.setattr(run_eval, "STELLA_DIR", MINI)
+    with pytest.raises(ValueError, match="SHA-256"):
+        _run(fake_benchmark, "full", "--allow-dirty")
+
+
+def test_a_split_that_divides_a_document_stops_the_run(fake_benchmark: Path, queries: list[Query]):
+    twins = [q.query_id for q in queries if q.source_doc_id == queries[0].source_doc_id]
+    rest = [q.query_id for q in queries if q.query_id not in twins]
+    bad = Split(seed=0, dev=(twins[0],), test=(*twins[1:], *rest))
+    run_eval.SPLIT_FILE.write_text(bad.model_dump_json())
+    with pytest.raises(ValueError, match="both sides"):
+        _run(fake_benchmark, "full", "--allow-dirty")

@@ -218,3 +218,11 @@ def test_scores_cannot_be_saved_under_another_config(manifest: RunManifest, tmp_
     with pytest.raises(ValueError, match="different configs"):
         write_run(manifest, evaluate(other, QUERIES, QRELS), tmp_path)
     assert list(tmp_path.iterdir()) == []
+
+
+def test_recall_at_100_stops_at_100():
+    """A miss here would quietly report Recall@1000 under the wrong name."""
+    results = [result("q1", 100), result("q2", 101), result("q3", 150), result("q4", 1)]
+    rows = evaluate(results, QUERIES, QRELS).per_query
+    assert [r.recall_at_100 for r in rows] == [1, 0, 0, 1]
+    assert [r.rank for r in rows] == [100, 101, 150, 1]

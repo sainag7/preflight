@@ -9,9 +9,11 @@ from pydantic import ValidationError
 from preflight.schemas import (
     STELLA_PASSAGES,
     STELLA_REVISION,
+    STELLA_TEXT_SHA256,
     Answer,
     AnswerSentence,
     Candidate,
+    IndexMeta,
     RunManifest,
     config_digest,
 )
@@ -26,6 +28,18 @@ DATASET = {
     "n_passages": STELLA_PASSAGES,
     "is_full_corpus": True,
 }
+INDEX: dict[str, Any] = {
+    "dataset": DATASET,
+    "impl": "x",
+    "impl_version": "1",
+    "hardware": "test",
+    "built_at": NOW,
+    "build_seconds": 1,
+    "size_bytes": 1,
+    "git_sha": "a" * 40,
+    "git_dirty": False,
+    "text_sha256": STELLA_TEXT_SHA256,
+}
 
 
 def manifest(**changes: Any) -> RunManifest:
@@ -36,6 +50,7 @@ def manifest(**changes: Any) -> RunManifest:
         "command": "run",
         "config": CONFIG,
         "dataset": DATASET,
+        "indexes": {"bm25": INDEX},
         "split": "full",
         "tuned_on": "none",
         "hardware": "test",
@@ -74,7 +89,7 @@ FIXTURE = {"name": "fixture", "revision": "fixture-v1", "n_passages": 6, "is_ful
     [
         {"git_dirty": True},
         {"split": "dev", "split_hash": "s"},
-        {"config": CONFIG | {"corpus": "stella_dev_corpus"}, "dataset": SMALL},
+        {"config": CONFIG | {"corpus": "stella_dev_corpus"}, "dataset": SMALL, "indexes": {}},
     ],
     ids=["dirty-git", "dev-split", "small-corpus"],
 )
@@ -156,3 +171,20 @@ def test_contracts_are_frozen_and_strict():
         c.score = 2.0  # pyright: ignore[reportAttributeAccessIssue]
     with pytest.raises(ValidationError):
         Candidate.model_validate({"passage_id": "p", "score": 1.0, "scoer": 2.0})
+
+
+def test_an_index_of_altered_text_cannot_claim_to_be_stella():
+    """The review built one with the queries inside the passages; it scored 1.0."""
+    with pytest.raises(ValidationError, match="not the pinned STELLA corpus"):
+        IndexMeta.model_validate(INDEX | {"text_sha256": "0" * 64})
+
+
+def test_an_index_from_uncommitted_code_cannot_back_a_headline():
+    assert not manifest(indexes={"bm25": INDEX | {"git_dirty": True}}).is_reportable
+    assert not manifest(indexes={}).is_reportable
+
+
+def test_an_index_of_another_corpus_is_rejected():
+    other = INDEX | {"dataset": SMALL}
+    with pytest.raises(ValidationError, match="another dataset"):
+        manifest(indexes={"bm25": other})

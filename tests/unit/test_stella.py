@@ -11,6 +11,7 @@ import pytest
 from pydantic import ValidationError
 
 from preflight.data.stella import (
+    DOCUMENT_COPIES,
     dataset_ref,
     iter_dev_corpus,
     iter_passages,
@@ -325,3 +326,25 @@ def test_files_that_are_not_the_pinned_ones_cannot_back_a_run():
     # The fixture has the right file names and format, but it is not STELLA.
     with pytest.raises(ValueError, match="SHA-256"):
         verify_files(MINI, ["queries_en.jsonl"])
+
+
+def test_copied_reports_count_as_one_document():
+    found = json.loads((REPO / "results" / "recon" / "document_copies.json").read_text())
+    whole = [p["documents"] for p in found["pairs"] if p["shared"] / p["smaller_has"] > 0.5]
+    assert {b: a for a, b in whole} == DOCUMENT_COPIES
+    # Nothing is borderline: every other pair shares under a tenth.
+    assert all(p["shared"] / p["smaller_has"] < 0.1 for p in found["pairs"][len(whole) :])
+
+
+def test_queries_about_a_copy_belong_to_the_original(tmp_path: Path):
+    copy, original = next(iter(DOCUMENT_COPIES.items()))
+    (tmp_path / "qrels").mkdir()
+    labels = f"query-id\tcorpus-id\tscore\nq1\t{copy}_1.txt\t1\nq2\t{original}_1.txt\t1\n"
+    (tmp_path / "qrels" / "test.tsv").write_text(labels)
+    metadata = {"query_type": "TCQ", "query_intention": "x"}
+    rows = [json.dumps({"_id": q, "text": "t", "metadata": metadata}) for q in ("q1", "q2")]
+    (tmp_path / "queries_en.jsonl").write_text("\n".join(rows) + "\n")
+    q1, q2 = load_queries(tmp_path)
+    assert q1.source_doc_id == q2.source_doc_id == original
+    # The label itself is untouched: only grouping changes.
+    assert q1.group_id == f"{copy}_1.txt"

@@ -22,6 +22,13 @@ from preflight.schemas import STELLA_REVISION, Corpus, DatasetRef, Passage, Qrel
 # pair. At most 6 digits (the real maximum is 1,494), so a corrupt number cannot make the
 # bitmaps in `iter_passages` huge.
 PASSAGE_ID = re.compile(r"([a-z_]+/[0-9]+)_(0|[1-9][0-9]{0,5})\.txt")
+# Reports that STELLA holds twice, under two document IDs: the second ID -> the first. They
+# share every long passage; the next most similar pair shares 8%. Found by
+# scripts/recon/document_copies.py, whose saved result a test compares with this.
+DOCUMENT_COPIES = {
+    "geosciences/24890": "engineering/24314",
+    "space_sciences/18127": "space_sciences/17123",
+}
 QRELS_HEADER = ["query-id", "corpus-id", "score"]
 
 
@@ -109,13 +116,14 @@ def load_queries(root: Path = STELLA_DIR) -> list[Query]:
         if qtype not in ("TCQ", "TAQ"):
             raise ValueError(f"{where}: unknown query type '{qtype}'")
         passage_id = relevant[query_id]
+        doc_id, _ = _split_id(passage_id, where)
         queries.append(
             Query(
                 query_id=query_id,
                 text=_string(row, "text", where),
                 qtype=qtype,
                 group_id=passage_id,
-                source_doc_id=_split_id(passage_id, where)[0],
+                source_doc_id=DOCUMENT_COPIES.get(doc_id, doc_id),
                 intent=_string(metadata, "query_intention", where),
             )
         )

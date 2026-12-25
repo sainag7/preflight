@@ -26,6 +26,7 @@ from pathlib import Path
 from preflight.data.stella import iter_passages, load_qrels, load_queries
 from preflight.eval.harness import evaluate
 from preflight.index import bm25
+from preflight.manifest import RunStart
 from preflight.paths import INDEX_DIR, REPO_ROOT
 from preflight.schemas import Candidate, RetrievalResult
 from scripts.diagnose import okapi
@@ -101,7 +102,7 @@ def build_pretokenized(tokenize: Callable[[str], list[str]], root: Path) -> Path
         p.model_copy(update={"text": " ".join(tokenize(p.text)) or "\u2205"})
         for p in iter_passages()
     )
-    n = bm25.write_shards(passages, root / "shards")
+    n, _ = bm25.write_shards(passages, root / "shards")
     cmd = [sys.executable, "-c", bm25.INDEXER, "-collection", "JsonCollection"]
     cmd += ["-generator", "DefaultLuceneDocumentGenerator", "-pretokenized"]
     cmd += ["-input", str(root / "shards"), "-index", str(root / bm25.LUCENE_DIR)]
@@ -129,10 +130,10 @@ def cells(index: Path, k1: float, b: float, tokenize: Callable[[str], list[str]]
     return score(retriever.search_batch(searched, 100))
 
 
-def okapi_cells(name: str) -> dict:
+def okapi_cells(name: str, epsilon: float = okapi.EPSILON) -> dict:
     """The same measurement with rank_bm25's own formula instead of Lucene's."""
     passages = ((p.passage_id, p.text) for p in iter_passages())
-    found = okapi.top_k(passages, [q.text for q in load_queries()], VARIANTS[name], 100)
+    found = okapi.top_k(passages, [q.text for q in load_queries()], VARIANTS[name], 100, epsilon)
     return score([[Candidate(passage_id=p, score=s) for p, s in hits] for hits in found])
 
 
@@ -162,7 +163,17 @@ def compare(ours: dict, published: dict) -> dict:
     }
 
 
+def provenance(start: RunStart) -> dict:
+    """These are not benchmark runs and have no manifest, but should still be traceable."""
+    return {
+        "git_sha": start.git_sha,
+        "git_dirty": start.git_dirty,
+        "started_at": start.started_at.isoformat(),
+    }
+
+
 def main() -> None:
+    start = RunStart.capture()
     published = json.loads(PUBLISHED.read_text())["models"]["BM25"]
     rows = []
 
@@ -189,11 +200,16 @@ def main() -> None:
                 record("lucene", name, k1, b, cells(index, k1, b, tokenize))
     # One process per variant: each needs a few GB, returned when it ends.
     with ProcessPoolExecutor(2, get_context("spawn"), max_tasks_per_child=1) as pool:
-        for name, ours in zip(VARIANTS, pool.map(okapi_cells, VARIANTS), strict=True):
-            record("rank_bm25", name, okapi.K1, okapi.B, ours)
+        jobs = [("rank_bm25", name, okapi.EPSILON) for name in VARIANTS]
+        # Remove the quirk alone, to see how much of the difference it accounts for.
+        jobs.append(("rank_bm25 without its quirk", "split on spaces, lowercased", 0.0))
+        measured = pool.map(okapi_cells, [j[1] for j in jobs], [j[2] for j in jobs])
+        for (engine, name, _), ours in zip(jobs, measured, strict=True):
+            record(engine, name, okapi.K1, okapi.B, ours)
 
     OUT.parent.mkdir(parents=True, exist_ok=True)
-    OUT.write_text(json.dumps({"published": published, "rows": rows}, indent=2) + "\n")
+    out = {"provenance": provenance(start), "published": published, "rows": rows}
+    OUT.write_text(json.dumps(out, indent=2) + "\n")
 
 
 if __name__ == "__main__":

@@ -22,6 +22,9 @@ def _meta(n: int) -> IndexMeta:
         built_at=datetime.now(UTC),
         build_seconds=0,
         size_bytes=1,
+        git_sha="a" * 40,
+        git_dirty=False,
+        text_sha256="0" * 64,
     )
 
 

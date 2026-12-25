@@ -22,7 +22,7 @@ from preflight.paths import INDEX_DIR, RUNS_DIR, SPLITS_DIR, STELLA_DIR
 from preflight.retrieve.factory import build_pipeline, shared_dataset
 from scripts.download_stella import verify_files
 
-SPLIT_FILE = SPLITS_DIR / "stella_split_v1.json"
+SPLIT_FILE = SPLITS_DIR / "stella_split_v2.json"
 
 
 def main(argv: list[str]) -> int:
@@ -60,7 +60,7 @@ def main(argv: list[str]) -> int:
         split_hash=split.hash,
         tuned_on=args.tuned_on,
         command=shlex.join(["python", "-m", "scripts.run_eval", *argv]),
-        model_ids={name: f"{m.impl} {m.impl_version}" for name, m in metas.items()},
+        indexes=metas,
     )
     run_dir = write_run(manifest, evaluation, args.runs_dir)
     print(f"{run_dir}  reportable={manifest.is_reportable}")

@@ -44,8 +44,9 @@ Run `20261225T212216Z-bm25_default-test-be5921`, commit `bc66e18`.
 The gate (D-002) asked for an overall nDCG@10 within 0.02 of the published score. We are far above
 it, in every category. A surprisingly good baseline is usually a bug, so we checked it first.
 
-**Our number is real.** The committed code was compared with a separate path: the raw files, Anserini's
-own searcher and trec_eval's scorer (`scripts/diagnose/bm25_cross_check.py`):
+**Our number is real.** We recomputed it from the raw files with Anserini's own searcher and
+trec_eval's scorer (`scripts/diagnose/bm25_cross_check.py`). This shares our Lucene index, so it checks
+searching and scoring, not indexing:
 <!-- generated:bm25-check -->
 | Path | nDCG@10 | Recall@100 |
 |---|---|---|
@@ -53,7 +54,10 @@ own searcher and trec_eval's scorer (`scripts/diagnose/bm25_cross_check.py`):
 | Separate path | 0.8524 | 0.9750 |
 <!-- /generated:bm25-check -->
 
-**The published one can be reproduced.** The paper names no BM25 software. We compared 19 setups, ours included:
+The reviewer covered indexing with a separate BM25 that uses neither Lucene nor our code, and found a
+similar score (`docs/REVIEWS/phase-1.md`).
+
+**The published one can be reproduced.** The paper names no BM25 software. We compared these setups, ours included:
 
 <!-- generated:bm25-gap -->
 | Setup | k1 / b | Overall | TCQ | TAQ | Mean cell gap | Largest |
@@ -105,6 +109,8 @@ Two things hold that setup back:
    miss the technical terms that BM25 depends on.
 2. **A quirk of the `rank_bm25` package.** Words in more than half of the passages should count for
    almost nothing. The package gives them a sizeable weight instead (`scripts/diagnose/okapi.py`).
+   Removing only this quirk (last row of the setups table) brings the score level with Lucene's on
+   the same words.
 
 **What this shows, and what it doesn't**
 - It strongly suggests that our corpus, labels and metric match the paper's.
@@ -114,7 +120,8 @@ Two things hold that setup back:
   scored slightly higher.
 
 ## What it means for the project
-- Plain BM25, set up normally, scores above every model in the paper's Table 6, including the best one.
-  That says as much about STELLA as about BM25: its queries reuse many of the passages' words.
+- Plain BM25, set up normally, scores above every model in the paper's Table 6 overall. The best of
+  them, Nemotron, still leads on paraphrased Comparison and Numerical queries. The high
+  score says as much about STELLA as about BM25: its queries reuse many of the passages' words.
 - There is little left to gain on keyword-style (TCQ) queries. The room is in paraphrased (TAQ) ones.
 - Adding a weaker dense model could lower the score. Phase 2 has to test that, not assume a gain.

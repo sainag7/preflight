@@ -22,9 +22,16 @@ Tokenizer = Callable[[str], list[str]]
 
 
 def top_k(
-    passages: Iterable[tuple[str, str]], queries: list[str], tokenize: Tokenizer, k: int
+    passages: Iterable[tuple[str, str]],
+    queries: list[str],
+    tokenize: Tokenizer,
+    k: int,
+    epsilon: float = EPSILON,
 ) -> list[list[tuple[str, float]]]:
-    """The k best (passage ID, score) pairs for each query, ties by passage ID."""
+    """The k best (passage ID, score) pairs for each query, ties by passage ID.
+
+    `epsilon=0` removes the quirk: very common words then count for nothing.
+    """
     query_words = [tokenize(q) for q in queries]
     wanted = {w for words in query_words for w in words}
     ids: list[str] = []
@@ -45,7 +52,7 @@ def top_k(
     df = np.fromiter(document_frequency.values(), dtype=float, count=len(document_frequency))
     all_idf = np.log(n - df + 0.5) - np.log(df + 0.5)
     idf = dict(zip(document_frequency, all_idf.tolist(), strict=True))
-    floor = EPSILON * float(all_idf.mean())
+    floor = epsilon * float(all_idf.mean())
 
     length = np.array(lengths, dtype=float)
     norm = K1 * (1 - B + B * length / length.mean())

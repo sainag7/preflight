@@ -14,17 +14,17 @@ from scripts.diagnose.bm25_gap import BASELINE
 from scripts.render_results import CHECK, DOC, GAP, load_run, render
 
 # Published numbers refer to this split. Changing it needs a new file, not a new hash here.
-SPLIT_V1 = "9f524774d72302ee"
+SPLIT_V2 = "d8158ea01e07e970"
 
 
 def test_the_split_has_not_changed():
-    split = load_split(SPLITS_DIR / "stella_split_v1.json")
-    assert (split.hash, len(split.dev), len(split.test)) == (SPLIT_V1, 300, 700)
+    split = load_split(SPLITS_DIR / "stella_split_v2.json")
+    assert (split.hash, len(split.dev), len(split.test)) == (SPLIT_V2, 300, 700)
 
 
 def test_every_committed_metric_follows_from_its_per_query_rows():
     """A hand-edited number, or one from other code, cannot pass."""
-    split = load_split(SPLITS_DIR / "stella_split_v1.json")
+    split = load_split(SPLITS_DIR / "stella_split_v2.json")
     members = {"dev": split.dev, "test": split.test, "full": split.dev + split.test}
     for run in RUNS_DIR.glob("*/manifest.json"):
         manifest = RunManifest.model_validate_json(run.read_text())

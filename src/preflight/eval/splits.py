@@ -19,7 +19,7 @@ from preflight.schemas import Contract, Query
 
 
 class Split(Contract):
-    version: str = "v1"
+    version: str = "v2"
     seed: int
     dev: tuple[str, ...] = Field(min_length=1)
     test: tuple[str, ...] = Field(min_length=1)

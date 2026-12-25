@@ -43,3 +43,9 @@ def test_matches_the_literal_formula_including_very_common_words():
     assert dict(found) == pytest.approx({f"p{i:02d}": s for i, s in enumerate(expected)})
     assert found == sorted(found, key=lambda hit: (-hit[1], hit[0]))
     assert top_k(texts, [" ".join(query)], str.split, 7)[0] == found[:7]
+
+
+def test_without_the_quirk_a_word_in_every_passage_counts_for_nothing():
+    texts = [("a", "the fin"), ("b", "the motor"), ("c", "the bay"), ("d", "the nose")]
+    assert len(top_k(texts, ["the"], str.split, 4)[0]) == 4
+    assert top_k(texts, ["the"], str.split, 4, epsilon=0)[0] == []

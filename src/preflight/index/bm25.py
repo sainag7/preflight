@@ -18,6 +18,7 @@ Pyserini and Java are an optional extra, so they are imported only when needed.
 
 from __future__ import annotations
 
+import hashlib
 import importlib
 import json
 import shutil
@@ -33,7 +34,7 @@ from pathlib import Path
 from typing import Any
 
 from preflight.index.java import ensure_java21
-from preflight.manifest import describe_hardware
+from preflight.manifest import describe_hardware, git_state
 from preflight.schemas import Candidate, DatasetRef, IndexMeta, Passage, Query
 
 IMPL = "pyserini_bm25"
@@ -76,9 +77,10 @@ def build_index(
     work = Path(tempfile.mkdtemp(prefix=f".{index_dir.name}.building-", dir=index_dir.parent))
     try:
         started = time.perf_counter()
+        git_sha, git_dirty = git_state()
         shards, built = work / "shards", work / "index"
         built.mkdir()
-        written = write_shards(passages, shards)
+        written, text_sha256 = write_shards(passages, shards)
         # Checked before the slow part, and separately, to tell a loader fault from Lucene's.
         check_count("the passage stream", written, dataset.n_passages)
         log = _run_indexer(shards, built / LUCENE_DIR, threads)
@@ -107,6 +109,9 @@ def build_index(
             hardware=describe_hardware(),
             built_at=datetime.now(UTC),
             build_seconds=seconds,
+            git_sha=git_sha,
+            git_dirty=git_dirty,
+            text_sha256=text_sha256,
             size_bytes=sum(f.stat().st_size for f in (built / LUCENE_DIR).iterdir()),
         )
         (built / META_FILE).write_text(meta.model_dump_json(indent=2) + "\n")
@@ -116,9 +121,10 @@ def build_index(
         shutil.rmtree(work, ignore_errors=True)
 
 
-def write_shards(passages: Iterable[Passage], out_dir: Path) -> int:
-    """Stream passages to JSONL files for the indexer and return how many were written."""
+def write_shards(passages: Iterable[Passage], out_dir: Path) -> tuple[int, str]:
+    """Stream passages to JSONL files for the indexer. Returns how many, and their SHA-256."""
     out_dir.mkdir()
+    digest = hashlib.sha256()
     n = 0
     out = None
     try:
@@ -128,12 +134,14 @@ def write_shards(passages: Iterable[Passage], out_dir: Path) -> int:
                     out.close()
                 out = (out_dir / f"{n // SHARD_LINES:05d}.jsonl").open("w", encoding="utf-8")
             assert out is not None
-            out.write(json.dumps({"id": passage.passage_id, "contents": passage.text}) + "\n")
+            row = json.dumps({"id": passage.passage_id, "contents": passage.text}) + "\n"
+            out.write(row)
+            digest.update(row.encode())
             n += 1
     finally:
         if out:
             out.close()
-    return n
+    return n, digest.hexdigest()
 
 
 def check_count(what: str, found: int, expected: int) -> None:

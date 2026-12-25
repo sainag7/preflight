@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import subprocess
+from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
@@ -11,13 +12,33 @@ from pydantic import ValidationError
 
 from preflight.config import PipelineConfig
 from preflight.manifest import RunStart, build_manifest, git_state, write_manifest
-from preflight.schemas import STELLA_PASSAGES, STELLA_REVISION, DatasetRef, RunManifest
+from preflight.schemas import (
+    STELLA_PASSAGES,
+    STELLA_REVISION,
+    STELLA_TEXT_SHA256,
+    DatasetRef,
+    IndexMeta,
+    RunManifest,
+)
 
 CONFIG = PipelineConfig.model_validate(
     {"id": "t", "corpus": "stella", "retrievers": {"bm25": {"impl": "x", "top_k": 10}}}
 )
 DATASET = DatasetRef(
     name="stella", revision=STELLA_REVISION, n_passages=STELLA_PASSAGES, is_full_corpus=True
+)
+
+INDEX = IndexMeta(
+    dataset=DATASET,
+    impl="x",
+    impl_version="1",
+    hardware="test",
+    built_at=datetime.now(UTC),
+    build_seconds=1,
+    size_bytes=1,
+    git_sha="a" * 40,
+    git_dirty=False,
+    text_sha256=STELLA_TEXT_SHA256,
 )
 
 
@@ -38,6 +59,7 @@ def repo(tmp_path: Path) -> Path:
 def build(start: RunStart, repo: Path, **kw: Any) -> RunManifest:
     args: dict[str, Any] = {
         "dataset": DATASET,
+        "indexes": {"bm25": INDEX},
         "split": "full",
         "tuned_on": "none",
         "command": "c",
