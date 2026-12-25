@@ -1,4 +1,9 @@
 {
+  "provenance": {
+    "git_sha": "7d1e42699996ec0cb537b74e91be62371e846848",
+    "git_dirty": false,
+    "started_at": "2026-12-25T21:56:08.321344+00:00"
+  },
   "queries": 1000,
   "ndcg_at_10": 0.8524411974973807,
   "recall_at_100": 0.975
