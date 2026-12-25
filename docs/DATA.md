@@ -34,6 +34,11 @@ Set `PREFLIGHT_DATA_DIR` to use a `data/` directory elsewhere, for example from 
 - Malformed or repeated rows raise an error with the file and line. Nothing is skipped.
 - The loader does not check hashes. Run the download script for that.
 
+## Copied reports
+STELLA holds two reports twice, under different document IDs. The loader gives both copies the same
+`source_doc_id`, so the split and statistics treat them as one (D-013). Find them again with
+`python -m scripts.recon.document_copies`.
+
 ## Development corpus
 `iter_dev_corpus` gives every labelled passage plus 200,000 others, for quick iteration.
 **Its scores are inflated, because there is less to confuse a retriever. Never report them.**

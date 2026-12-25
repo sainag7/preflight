@@ -45,9 +45,12 @@ command that connects them and saves a traceable run.
 
 **The parts worth understanding**
 - **The split** (`eval/splits.py`) visits documents from largest to smallest and puts each on the side
-  that keeps every intent nearest 30% dev. Order comes from a hash, so file order doesn't matter.
+  that keeps every intent nearest 30% dev. Order comes from a hash, so file order doesn't matter. Two
+  reports that STELLA holds under two IDs count as one document each.
 - **Ties** (`exact_top_k`). Many passages have identical text, so their scores tie. If ranks 1,000 and
   1,001 tie, Lucene picks one arbitrarily. We fetch until the tie ends, sort by ID, then cut.
+- **The fingerprint.** The index stores a SHA-256 of everything that went in. Only STELLA's exact text can
+  back a headline number.
 - **Counting** happens three times: passages read, passages indexed, passages in the opened index. A
   smaller corpus is easier, so losing passages would quietly raise the score.
 - **The bootstrap** (`eval/stats.py`) draws whole documents, because queries about one document

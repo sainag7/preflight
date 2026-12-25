@@ -1,4 +1,9 @@
 {
+  "provenance": {
+    "git_sha": "3048decb00aade4773b34a0e6d6f58b3c4dd4708",
+    "git_dirty": false,
+    "started_at": "2026-12-25T21:56:53.132605+00:00"
+  },
   "published": {
     "overall": 0.659,
     "gap": 0.228,
@@ -588,6 +593,36 @@
         "overall_diff": 0.17299190552116406,
         "mean_abs_cell_diff": 0.17299190552116409,
         "max_abs_cell_diff": 0.2509692714311502
+      }
+    },
+    {
+      "engine": "rank_bm25 without its quirk",
+      "variant": "split on spaces, lowercased",
+      "k1": 1.5,
+      "b": 0.75,
+      "ndcg_at_10": {
+        "overall": 0.7165722992443387,
+        "TCQ": {
+          "Anom": 0.9000142647107064,
+          "Comp": 0.8452930515927355,
+          "Def": 0.7222134373884999,
+          "Num": 0.7627866665985412,
+          "Proc": 0.9044022728928602,
+          "Avg": 0.8269419386366686
+        },
+        "TAQ": {
+          "Anom": 0.6577780607993888,
+          "Comp": 0.671106658989793,
+          "Def": 0.6008994335114817,
+          "Num": 0.4739286357444549,
+          "Proc": 0.6273005102149259,
+          "Avg": 0.6062026598520088
+        }
+      },
+      "vs_published": {
+        "overall_diff": 0.05757229924433871,
+        "mean_abs_cell_diff": 0.060113688925791664,
+        "max_abs_cell_diff": 0.1502134373884999
       }
     }
   ]

@@ -27,7 +27,8 @@
 - [x] Metrics, intervals and paired tests, checked against trec_eval
 - [x] BM25 over all 2,405,044 passages
 - [x] Baseline runs committed; gate missed upward and explained (D-010, `docs/RESULTS.md`)
-- [ ] Independent review and rerun from a clean checkout
+- [x] Independent review and rerun from a clean checkout; all six findings closed
+      (`docs/REVIEWS/phase-1.md`)
 - [ ] **Sai approves**
 
 ## Decisions waiting for Sai
