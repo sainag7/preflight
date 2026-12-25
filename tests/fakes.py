@@ -3,8 +3,12 @@
 from __future__ import annotations
 
 import re
+import zlib
 from collections.abc import Mapping, Sequence
 
+import numpy as np
+
+from preflight.interfaces import Vectors
 from preflight.schemas import Candidate, Passage, Query
 
 
@@ -81,3 +85,21 @@ class RawRetriever:
 
     def search_batch(self, queries: Sequence[Query], k: int) -> list[list[Candidate]]:
         return [self._candidates for _ in queries]
+
+
+class HashEmbedder:
+    """Each word points in its own fixed direction, so shared words make vectors similar."""
+
+    model_id = "fake@1"
+    dim = 64
+
+    def embed_queries(self, texts: Sequence[str]) -> Vectors:
+        return self.embed_passages(texts)
+
+    def embed_passages(self, texts: Sequence[str]) -> Vectors:
+        out = np.zeros((len(texts), self.dim), dtype=np.float32)
+        for row, text in zip(out, texts, strict=True):
+            for word in _tokens(text):
+                # Not hash(): Python changes it in every process.
+                row += np.random.default_rng(zlib.crc32(word.encode())).normal(size=self.dim)
+        return out / np.linalg.norm(out, axis=1, keepdims=True)
