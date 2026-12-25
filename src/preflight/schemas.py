@@ -164,6 +164,19 @@ class DatasetRef(Contract):
         return self
 
 
+class IndexMeta(Contract):
+    """Stored next to an index, so a run describes what it actually searched."""
+
+    dataset: DatasetRef
+    impl: str
+    impl_version: str
+    params: dict[str, Any] = Field(default_factory=dict)
+    hardware: str
+    built_at: AwareDatetime
+    build_seconds: float = Field(ge=0)
+    size_bytes: int = Field(gt=0)
+
+
 class RunManifest(Contract):
     """Everything needed to reproduce or distrust a number."""
 

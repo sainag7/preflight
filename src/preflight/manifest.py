@@ -11,9 +11,8 @@ from pathlib import Path
 from typing import Self
 
 from preflight.config import PipelineConfig
+from preflight.paths import REPO_ROOT
 from preflight.schemas import DatasetRef, RunManifest
-
-REPO_ROOT = Path(__file__).resolve().parents[2]
 
 
 def _output(*cmd: str, cwd: Path | None = None) -> str:

@@ -27,6 +27,8 @@ dev = [
     "pyright>=1.1.390",
     "pytest>=8",
     "pytest-socket>=0.7",
+    # The standard scorer, used only to cross-check our own metrics.
+    "pytrec-eval-terrier>=0.5.7",
     "ruff>=0.9",
     "types-pyyaml>=6",
 ]
