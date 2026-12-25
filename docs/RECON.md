@@ -16,6 +16,22 @@ Source: [`telepix/STELLA`](https://huggingface.co/datasets/telepix/STELLA), revi
 `e6d07c0aa574d503651810fc107e0df65f26d516`, CC-BY-4.0.
 
 <!-- generated:corpus -->
+| Fact | Value |
+|---|---|
+| Passages | 2,405,044 |
+| Fields | `_id`, `title`, `text` |
+| Passages with a title | 0 |
+| Source documents | 24,851 |
+| Highest document number | 26,477 |
+| Mean length | 61.2 words |
+| Passages whose text repeats, ignoring case and spacing | 75,321 (3.1%) |
+| Queries | 1,000 (TCQ 500, TAQ 500) |
+| Queries per intent | Definition / Principle 200, Numerical / Specification 200, Procedure / Operation 200, Comparison / Trade-off 200, Anomaly / Risk 200 |
+| Relevant passages per query | 1 |
+| Passages with queries | 500 |
+| ... from distinct documents | 409 |
+| ... most from a single document | 14 |
+| ... whose text repeats under another ID | 14 |
 <!-- /generated:corpus -->
 
 - **Can passages be mapped to NTRS records?** Not from the released files. IDs look like
@@ -24,21 +40,31 @@ Source: [`telepix/STELLA`](https://huggingface.co/datasets/telepix/STELLA), revi
   own numbering and not NTRS citation IDs. STELLA stays benchmark-only.
 - **Are intent labels released?** Yes: `metadata.query_intention`, five intents with 200
   queries each. Per-intent breakdowns are in scope.
-- **Labels:** 1,000 queries, exactly one relevant passage each. Each of the 500 passages
-  has one TCQ and one TAQ query.
+- **Labels:** each query has exactly one relevant passage, and each of those passages has
+  one TCQ and one TAQ query.
 
 **What this means for the evaluation**
 
 - With one relevant passage, nDCG@10 is `1 / log2(rank + 1)`, or 0 past rank 10, and
   Recall@100 is simply "was it found".
-- Some relevant passages have identical text under another ID. A system that returns the
-  twin is marked wrong. No system can avoid this, so it is a limitation to state.
+- Some relevant passages repeat under another ID, ignoring case and spacing. A system that
+  returns the twin is marked wrong. No system can avoid this, so it is a limitation to state.
 - Several query passages can share one document, so splits and resampling use the
   document as the unit (`DECISIONS.md`, D-003 and D-004).
 
 ## 2. Published results (Table 6)
 
 <!-- generated:published -->
+| Model | Overall | TCQ | TAQ | Gap |
+|---|---|---|---|---|
+| BM25 | 0.659 | 0.773 | 0.545 | 0.228 |
+| Arctic-Embed-2.0-L | 0.672 | 0.785 | 0.558 | 0.227 |
+| BGE-M3 | 0.628 | 0.764 | 0.492 | 0.272 |
+| mE5-instruct | 0.476 | 0.591 | 0.361 | 0.230 |
+| mGTE | 0.572 | 0.682 | 0.462 | 0.220 |
+| Llama-Embed-Nemotron | 0.788 | 0.841 | 0.735 | 0.106 |
+| Qwen3-Embedding | 0.694 | 0.779 | 0.608 | 0.171 |
+| SFR-Embedding-Mistral | 0.660 | 0.751 | 0.568 | 0.183 |
 <!-- /generated:published -->
 
 Per-intent numbers are in `results/published/stella_table6.json`.
@@ -82,9 +108,11 @@ parameter. The per-intent scores give ten extra numbers for diagnosing a gap.
 - **API:** [OpenAPI](https://ntrs.nasa.gov/api/openapi/) with `/citations/search`,
   `/citations/{id}` and `/citations/{id}/downloads`. Search filters include
   `subjectCategory`, `distribution`, `published`, `stiType`, `center` and `keyword`.
-- **Bulk files:** NASA documents yearly files named `ntrs-public-metadata-{year}.ndjson`,
-  updated on its [harvesting page](https://sti.nasa.gov/harvesting-data-from-ntrs/). I have
-  not downloaded one.
+  There is **no copyright filter**, so we check copyright on each record after fetching it.
+- **Bulk files:** NASA's [harvesting page](https://sti.nasa.gov/harvesting-data-from-ntrs/)
+  describes files by publication year, named `ntrs-public-metadata-{year}.ndjson`.
+  **Unresolved:** which years exist. I did not find a listing or download one. The API alone
+  is enough for our slice.
 - **Terms:** harvesting is explicitly allowed, citing "NASA STI Compliance and Distribution
   Services". [Not everything on the site is a US government work](https://sti.nasa.gov/disclaimers/):
   contractors and grantees usually hold copyright.
@@ -95,13 +123,19 @@ parameter. The per-intent scores give ten extra numbers for diagnosing a gap.
 | Field | Required |
 |---|---|
 | `distribution` | `PUBLIC` |
+| `disseminated` | `DOCUMENT_AND_METADATA` |
 | `exportControl.isExportControl`, `.ear`, `.itar` | all `NO` |
 | `copyright.determinationType` | `GOV_PUBLIC_USE_PERMITTED` or `PUBLIC_USE_PERMITTED` |
 | `copyright.containsThirdPartyMaterial` | `false` |
 
-Anything else, including a missing field, gets title, abstract and a link only.
+Anything else, including a missing or `UNSET` field, gets title, abstract and a link only.
+I looked at 100 live records from one search ("avionics"). All had the copyright and export
+fields, although some are missing from the OpenAPI spec. A few had `UNSET` export fields, and
+about a third were `METADATA_ONLY`. **Unresolved:** what the numeric `sensitiveInformation`
+codes mean. Settle that before Phase 4 ingests anything.
+
 `GOV_PERMITTED` is excluded because it may mean the government alone has permission. The
-`belongsToUsGov` flag can't be used alone: it was `false` on a record marked
+`belongsToUsGov` flag is no help: it was `false` on all 100 records, including those marked
 `GOV_PUBLIC_USE_PERMITTED`.
 
 ## 6. NASA standards
@@ -130,9 +164,14 @@ Anything else, including a missing field, gets title, abstract and a link only.
 ## 7. Compute
 
 Apple M3 Pro, 18 GB memory, on AC power. 10,000 passages sampled at random from the whole
-corpus. Raw data: `results/recon/embedding_throughput.json`.
+corpus and shuffled, so subject order can't look like slowdown. Raw data: `results/recon/embedding_throughput.json`.
 
 <!-- generated:throughput -->
+| Model | Dim | Passages/s | First → last chunk | Full corpus | fp16 vectors | fp16 vs fp32 cosine (min) |
+|---|---|---|---|---|---|---|
+| Snowflake/snowflake-arctic-embed-l-v2.0 | 1024 | 51.9 | 51.6 → 52.3 | 12.9 h | 4.93 GB | 1.0 |
+| BAAI/bge-m3 | 1024 | 52.2 | 52.3 → 52.3 | 12.8 h | 4.93 GB | 1.0 |
+| Snowflake/snowflake-arctic-embed-m-v1.5 | 768 | 175.2 | 176.0 → 170.1 | 3.8 h | 3.69 GB | 1.0 |
 <!-- /generated:throughput -->
 
 - "Full corpus" multiplies the measured rate out. Compare the first and last chunks for
@@ -141,10 +180,21 @@ corpus. Raw data: `results/recon/embedding_throughput.json`.
   and its [license](https://huggingface.co/nvidia/llama-embed-nemotron-8b) limits it to
   non-commercial or research use. We cite its published score.
 
-**Library conflict found.** PyTorch and FAISS each ship their own OpenMP runtime on macOS.
-In one process, PyTorch first crashed and FAISS first deadlocked. Pyserini loads both by
-itself when both are installed. FAISS is therefore not a dependency (D-006). Without it,
-all four import orders tested pass, with results equal to NumPy's.
+**Library conflict found.** PyTorch and FAISS each ship their own OpenMP runtime on macOS, and
+Pyserini loads both by itself when both are installed. FAISS is therefore not a dependency
+(D-006). "ok" means every result matched NumPy's. Rerun: `uv run python
+scripts/recon/openmp_matrix.py`.
+
+<!-- generated:openmp -->
+| Import order | Outcome |
+|---|---|
+| torch, then lucene | ok |
+| lucene, then torch | ok |
+| torch, then sklearn | ok |
+| sklearn, then torch | ok |
+| torch, then faiss | crashed (exit 134) |
+| faiss, then torch | hung (stopped after 60 s) |
+<!-- /generated:openmp -->
 
 ## Not in scope of this recon
 

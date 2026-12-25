@@ -7,11 +7,12 @@ says which are on. That keeps the benchmark and the product on one code path.
 from __future__ import annotations
 
 import time
-from collections.abc import Iterator, Mapping
+from collections.abc import Iterator, Mapping, Sequence
 from contextlib import contextmanager
 
 from preflight.config import PipelineConfig
 from preflight.interfaces import Fuser, QueryRewriter, Reranker, Retriever
+from preflight.retrieve.checks import check_ranking
 from preflight.schemas import Candidate, Query, RetrievalResult
 
 
@@ -45,30 +46,73 @@ class Pipeline:
         self._reranker = reranker
 
     def run(self, query: Query) -> RetrievalResult:
-        cfg = self.config
+        """Answer one query with per-stage latency. Use this for any latency number."""
         timings: dict[str, float] = {}
         with _timed(timings, "total"):
-            variants = self._variants(query, timings)
-            lists: dict[str, list[Candidate]] = {}
-            for name, retriever in self._retrievers.items():
-                with _timed(timings, name):
-                    for suffix, variant in variants.items():
-                        lists[name + suffix] = retriever.search(variant, cfg.retrievers[name].top_k)
+            (candidates,) = self._execute([query], timings)
+        return self._result(query, candidates, timings)
 
-            if self._fuser and cfg.fusion:
-                with _timed(timings, "fusion"):
-                    candidates = self._fuser.fuse(lists, cfg.fusion.top_k)
-            else:
-                (candidates,) = lists.values()
+    def run_batch(self, queries: Sequence[Query]) -> list[RetrievalResult]:
+        """Same rankings as `run`, sharing each pass over the index across queries.
 
-            if self._reranker and cfg.rerank:
+        Reports no timings: a share of a batch's time is not what a user would wait.
+        """
+        if not queries:
+            return []
+        ranked = self._execute(queries, {})
+        return [self._result(q, c, {}) for q, c in zip(queries, ranked, strict=True)]
+
+    def _result(
+        self, query: Query, candidates: list[Candidate], timings: dict[str, float]
+    ) -> RetrievalResult:
+        return RetrievalResult(
+            query_id=query.query_id,
+            candidates=candidates,
+            timings_ms=timings,
+            config_id=self.config.id,
+        )
+
+    def _execute(
+        self, queries: Sequence[Query], timings: dict[str, float]
+    ) -> list[list[Candidate]]:
+        cfg = self.config
+        variants = [self._variants(q, timings) for q in queries]
+        flat = [(i, suffix, v) for i, vs in enumerate(variants) for suffix, v in vs.items()]
+
+        lists: list[dict[str, list[Candidate]]] = [{} for _ in queries]
+        for name, retriever in self._retrievers.items():
+            k = cfg.retrievers[name].top_k
+            with _timed(timings, name):
+                if len(flat) == 1:
+                    found = [retriever.search(flat[0][2], k)]
+                else:
+                    found = retriever.search_batch([v for _, _, v in flat], k)
+            for (i, suffix, _), candidates in zip(flat, found, strict=True):
+                lists[i][name + suffix] = check_ranking(name, candidates, k)
+
+        ranked = [self._fuse(by_name, timings) for by_name in lists]
+        if self._reranker and cfg.rerank:
+            for i, query in enumerate(queries):
+                pool = ranked[i][: cfg.rerank.top_k]
                 with _timed(timings, "rerank"):
                     # Rerank against the user's own words, not a rewrite.
-                    candidates = self._reranker.rerank(
-                        query, candidates[: cfg.rerank.top_k], cfg.rerank.out_k
-                    )
-        return RetrievalResult(
-            query_id=query.query_id, candidates=candidates, timings_ms=timings, config_id=cfg.id
+                    out = self._reranker.rerank(query, pool, cfg.rerank.out_k)
+                ranked[i] = check_ranking(
+                    "rerank", out, cfg.rerank.out_k, allowed=[c.passage_id for c in pool]
+                )
+        return ranked
+
+    def _fuse(
+        self, lists: dict[str, list[Candidate]], timings: dict[str, float]
+    ) -> list[Candidate]:
+        if not (self._fuser and self.config.fusion):
+            (only,) = lists.values()
+            return only
+        k = self.config.fusion.top_k
+        with _timed(timings, "fusion"):
+            fused = self._fuser.fuse(lists, k)
+        return check_ranking(
+            "fusion", fused, k, allowed={c.passage_id for lst in lists.values() for c in lst}
         )
 
     def _variants(self, query: Query, timings: dict[str, float]) -> dict[str, Query]:
@@ -77,20 +121,28 @@ class Pipeline:
             return {"": query}
         with _timed(timings, "rewrite"):
             texts = self._rewriter.rewrite(query)
-        variants = {
-            f"@rw{i}": query.model_copy(
+        keep_original = self.config.rewrite.keep_original
+        # A repeated query would be counted twice by fusion, so drop blanks and repeats.
+        seen = {_normalized(query.text)} if keep_original else set()
+        variants: dict[str, Query] = {"": query} if keep_original else {}
+        for text in texts:
+            if not text.strip() or _normalized(text) in seen:
+                continue
+            seen.add(_normalized(text))
+            suffix = f"@rw{len(variants) + (0 if keep_original else 1)}"
+            variants[suffix] = query.model_copy(
                 update={
-                    "query_id": f"{query.query_id}@rw{i}",
+                    "query_id": query.query_id + suffix,
                     "text": text,
                     "parent_query_id": query.query_id,
                 }
             )
-            for i, text in enumerate(texts, start=1)
-        }
         # A rewriter that returns nothing must not leave the user with no search.
-        if self.config.rewrite.keep_original or not variants:
-            variants = {"": query, **variants}
-        return variants
+        return variants or {"": query}
+
+
+def _normalized(text: str) -> str:
+    return " ".join(text.casefold().split())
 
 
 @contextmanager

@@ -1,0 +1,79 @@
+{
+  "measured_at": "2026-12-25T04:54:30+00:00",
+  "machine": "arm64 macOS 27.3",
+  "torch": "2.16.0",
+  "models": [
+    {
+      "model": "Snowflake/snowflake-arctic-embed-l-v2.0",
+      "revision": "ac6544c8a46e00af67e330e85a9028c66b8cfd9a",
+      "dim": 1024,
+      "passages_timed": 10000,
+      "batch_size": 32,
+      "batch_sweep_passages_per_s": {
+        "32": 51.5,
+        "128": 50.7
+      },
+      "passages_per_s": 51.9,
+      "passages_per_s_by_chunk": [
+        51.6,
+        51.9,
+        51.8,
+        52.0,
+        52.3
+      ],
+      "full_corpus_hours": 12.9,
+      "full_corpus_fp16_gb": 4.93,
+      "mean_tokens": 106.2,
+      "max_tokens": 146,
+      "min_cosine_fp16_mps_vs_fp32_cpu": 1.0
+    },
+    {
+      "model": "BAAI/bge-m3",
+      "revision": "5617a9f61b028005a4858fdac845db406aefb181",
+      "dim": 1024,
+      "passages_timed": 10000,
+      "batch_size": 32,
+      "batch_sweep_passages_per_s": {
+        "32": 52.2,
+        "128": 51.2
+      },
+      "passages_per_s": 52.2,
+      "passages_per_s_by_chunk": [
+        52.3,
+        52.4,
+        52.2,
+        52.0,
+        52.3
+      ],
+      "full_corpus_hours": 12.8,
+      "full_corpus_fp16_gb": 4.93,
+      "mean_tokens": 106.2,
+      "max_tokens": 146,
+      "min_cosine_fp16_mps_vs_fp32_cpu": 1.0
+    },
+    {
+      "model": "Snowflake/snowflake-arctic-embed-m-v1.5",
+      "revision": "e58a8f756156a1293d763f17e3aae643474e9b8a",
+      "dim": 768,
+      "passages_timed": 10000,
+      "batch_size": 32,
+      "batch_sweep_passages_per_s": {
+        "32": 172.7,
+        "128": 141.1
+      },
+      "passages_per_s": 175.2,
+      "passages_per_s_by_chunk": [
+        176.0,
+        178.7,
+        182.0,
+        169.9,
+        170.1
+      ],
+      "full_corpus_hours": 3.8,
+      "full_corpus_fp16_gb": 3.69,
+      "mean_tokens": 97.9,
+      "max_tokens": 265,
+      "min_cosine_fp16_mps_vs_fp32_cpu": 1.0
+    }
+  ]
+}

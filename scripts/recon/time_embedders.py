@@ -32,7 +32,11 @@ def sample(n: int) -> list[str]:
     # The file is grouped by subject, so the first n lines would not be representative.
     wanted = set(random.Random(0).sample(range(N_CORPUS), n))
     with CORPUS.open() as f:
-        return [json.loads(line)["text"] for i, line in enumerate(f) if i in wanted]
+        texts = [json.loads(line)["text"] for i, line in enumerate(f) if i in wanted]
+    # Shuffle too: in file order, later chunks are different subjects, which would look
+    # like the machine slowing down.
+    random.Random(1).shuffle(texts)
+    return texts
 
 
 def main(n: int) -> None:

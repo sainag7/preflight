@@ -38,7 +38,8 @@ class Embedder(Protocol):
 @runtime_checkable
 class Retriever(Protocol):
     """Results are sorted by descending score, ties broken by passage_id, so equal
-    scores cannot make a metric change between runs.
+    scores cannot make a metric change between runs. Every stage follows this rule
+    and the pipeline enforces it (`retrieve/checks.py`).
     """
 
     def search(self, query: Query, k: int) -> list[Candidate]: ...
@@ -64,6 +65,8 @@ class QueryRewriter(Protocol):
 
 @runtime_checkable
 class Reranker(Protocol):
+    """Returns its own scores: keeping the input scores would contradict the new order."""
+
     def rerank(self, query: Query, candidates: Sequence[Candidate], k: int) -> list[Candidate]: ...
 
 

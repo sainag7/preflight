@@ -65,4 +65,19 @@ class ReverseReranker:
 
     def rerank(self, query: Query, candidates: Sequence[Candidate], k: int) -> list[Candidate]:
         self.query, self.n_seen = query, len(candidates)
-        return list(reversed(candidates))[:k]
+        return [
+            c.model_copy(update={"score": float(-i)}) for i, c in enumerate(reversed(candidates))
+        ][:k]
+
+
+class RawRetriever:
+    """Returns exactly the given candidates, however wrong they are."""
+
+    def __init__(self, candidates: list[Candidate]) -> None:
+        self._candidates = candidates
+
+    def search(self, query: Query, k: int) -> list[Candidate]:
+        return self._candidates
+
+    def search_batch(self, queries: Sequence[Query], k: int) -> list[list[Candidate]]:
+        return [self._candidates for _ in queries]

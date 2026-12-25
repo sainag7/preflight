@@ -6,32 +6,32 @@ from typing import Any
 import pytest
 from pydantic import ValidationError
 
-from preflight.schemas import Answer, AnswerSentence, Candidate, RunManifest
+from preflight.schemas import Answer, AnswerSentence, Candidate, RunManifest, config_digest
 
 NOW = datetime(2026, 1, 1, tzinfo=UTC)
+
+
+CONFIG = {"id": "x", "corpus": "stella"}
+DATASET = {"name": "stella", "revision": "e6d07c0", "n_passages": 1, "is_full_corpus": True}
 
 
 def manifest(**changes: Any) -> RunManifest:
     base: dict[str, Any] = {
         "run_id": "r1",
-        "git_sha": "abc",
+        "git_sha": "a" * 40,
         "git_dirty": False,
         "command": "run",
-        "config": {},
-        "config_hash": "h",
-        "dataset": {
-            "name": "stella",
-            "revision": "e6d07c0",
-            "n_passages": 1,
-            "is_full_corpus": True,
-        },
+        "config": CONFIG,
+        "dataset": DATASET,
         "split": "full",
         "tuned_on": "none",
         "hardware": "test",
         "started_at": NOW,
         "finished_at": NOW,
     }
-    return RunManifest.model_validate(base | changes)
+    data = base | changes
+    data.setdefault("config_hash", config_digest(data["config"]))
+    return RunManifest.model_validate(data)
 
 
 def test_tuning_on_test_cannot_be_recorded():
@@ -39,10 +39,20 @@ def test_tuning_on_test_cannot_be_recorded():
         manifest(tuned_on="test")
 
 
-def test_split_runs_need_the_split_hash():
-    with pytest.raises(ValidationError, match="split file's hash"):
-        manifest(split="test")
+def test_split_and_tuned_runs_need_the_split_hash():
+    for changes in ({"split": "test"}, {"split": "dev"}, {"tuned_on": "dev"}):
+        with pytest.raises(ValidationError, match="split file's hash"):
+            manifest(**changes)
     assert manifest(split="test", split_hash="s").is_reportable
+
+
+def test_tuned_full_runs_carry_a_caveat():
+    assert manifest().caveat is None
+    assert manifest(split="test", tuned_on="dev", split_hash="s").caveat is None
+    assert "tuned" in (manifest(tuned_on="dev", split_hash="s").caveat or "")
+
+
+SMALL = DATASET | {"is_full_corpus": False}
 
 
 @pytest.mark.parametrize(
@@ -50,14 +60,7 @@ def test_split_runs_need_the_split_hash():
     [
         {"git_dirty": True},
         {"split": "dev", "split_hash": "s"},
-        {
-            "dataset": {
-                "name": "stella_dev_corpus",
-                "revision": "e6d07c0",
-                "n_passages": 1,
-                "is_full_corpus": False,
-            }
-        },
+        {"config": CONFIG | {"corpus": "stella_dev_corpus"}, "dataset": SMALL},
     ],
     ids=["dirty-git", "dev-split", "small-corpus"],
 )
@@ -66,11 +69,42 @@ def test_runs_that_cannot_back_a_headline(changes: dict[str, Any]):
     assert not manifest(**changes).is_reportable
 
 
-def test_manifest_rejects_bad_times():
-    with pytest.raises(ValidationError, match="before started_at"):
-        manifest(finished_at=NOW - timedelta(seconds=1))
+@pytest.mark.parametrize(
+    "changes",
+    [
+        {"config": CONFIG | {"corpus": "stella_dev_corpus"}},
+        {"config": CONFIG | {"corpus": "fixture"}},
+        {"config": CONFIG | {"corpus": "fixture"}, "split": "fixture"},
+        {"dataset": DATASET | {"n_passages": 0}},
+        {"dataset": DATASET | {"revision": "unknown"}},
+        {"config_hash": "zzz"},
+        {"git_sha": ""},
+        {"run_id": "a/b"},
+        {"started_at": datetime(2026, 1, 1)},
+        {"finished_at": NOW - timedelta(seconds=1)},
+    ],
+    ids=[
+        "dev-corpus-as-full",
+        "fixture-on-full-split",
+        "fixture-as-full-corpus",
+        "empty-corpus",
+        "unknown-revision",
+        "wrong-hash",
+        "no-commit",
+        "path-in-run-id",
+        "naive-time",
+        "ends-before-start",
+    ],
+)
+def test_mislabeled_manifests_are_rejected(changes: dict[str, Any]):
     with pytest.raises(ValidationError):
-        manifest(started_at=datetime(2026, 1, 1))
+        manifest(**changes)
+
+
+@pytest.mark.parametrize("score", [float("nan"), float("inf")])
+def test_scores_must_be_finite(score: float):
+    with pytest.raises(ValidationError):
+        Candidate(passage_id="p", score=score)
 
 
 def test_supported_sentence_needs_a_citation():

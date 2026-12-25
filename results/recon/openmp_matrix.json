@@ -1,0 +1,70 @@
+[
+  {
+    "order": "torch,lucene",
+    "outcome": "ok",
+    "checks": {
+      "order": "torch,lucene",
+      "openmp_users_loaded": [
+        "sklearn",
+        "torch"
+      ],
+      "torch cpu == numpy": true,
+      "torch mps == numpy": true,
+      "lucene finds the right doc": true
+    }
+  },
+  {
+    "order": "lucene,torch",
+    "outcome": "ok",
+    "checks": {
+      "order": "lucene,torch",
+      "openmp_users_loaded": [
+        "sklearn",
+        "torch"
+      ],
+      "torch cpu == numpy": true,
+      "torch mps == numpy": true,
+      "lucene finds the right doc": true
+    }
+  },
+  {
+    "order": "torch,sklearn",
+    "outcome": "ok",
+    "checks": {
+      "order": "torch,sklearn",
+      "openmp_users_loaded": [
+        "sklearn",
+        "torch"
+      ],
+      "torch cpu == numpy": true,
+      "torch mps == numpy": true,
+      "sklearn finds itself": true,
+      "torch cpu == numpy after sklearn": true,
+      "lucene finds the right doc": true
+    }
+  },
+  {
+    "order": "sklearn,torch",
+    "outcome": "ok",
+    "checks": {
+      "order": "sklearn,torch",
+      "openmp_users_loaded": [
+        "sklearn",
+        "torch"
+      ],
+      "torch cpu == numpy": true,
+      "torch mps == numpy": true,
+      "sklearn finds itself": true,
+      "torch cpu == numpy after sklearn": true,
+      "lucene finds the right doc": true
+    }
+  },
+  {
+    "order": "torch,faiss",
+    "outcome": "crashed (exit 134)"
+  },
+  {
+    "order": "faiss,torch",
+    "outcome": "hung (stopped after 60 s)"
+  }
+]

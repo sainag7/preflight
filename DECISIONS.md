@@ -30,13 +30,20 @@ independent makes intervals too narrow. **Cost:** wider, less flattering interva
 - `Query` gains `intent`, `source_doc_id`, `parent_query_id`; `Passage` gains `ordinal`, `locator`.
 - `LLMResponse` is new. `RunManifest` gains `split_hash`, `tuned_on`, `git_dirty`, `command`.
 - `tuned_on` accepts only `none` or `dev`, so tuning on test cannot be recorded.
+- `Pipeline.run_batch` ranks many queries at once and reports no timings, because a share of a
+  batch's time is not a latency.
+- Every stage's output is checked for length, duplicates, order and finite scores
+  (`retrieve/checks.py`). A duplicate hit would raise nDCG without any error.
+- A manifest records the code as it was when the run **started**, and rejects a config hash,
+  corpus or split that contradict each other.
 - Config uses a `retrievers` map instead of fixed `bm25` and `dense` keys, so a run can compare
   two dense models without a code change.
 
 ## D-006: No FAISS in the benchmark stack
 Exact search is a matrix product, done in NumPy or PyTorch over shards that fit in memory.
 **Why:** on this Mac, PyTorch and FAISS in one process crash or deadlock depending on import
-order, and Pyserini's guide warns the usual override can "silently produce incorrect results".
+order (`results/recon/openmp_matrix.json`), and Pyserini's guide warns the usual override can
+"silently produce incorrect results".
 **Cost:** we write about a page of top-k merging and must test it. FAISS returns in Phase 7 for
 the product's approximate index, in its own environment.
 

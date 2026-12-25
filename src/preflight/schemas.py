@@ -8,20 +8,32 @@ typo fails loudly instead of being dropped).
 
 from __future__ import annotations
 
+import hashlib
+import json
+from collections.abc import Mapping
 from datetime import date as Date
 from typing import Any, Literal, Self
 
-from pydantic import AwareDatetime, BaseModel, ConfigDict, Field, model_validator
+from pydantic import AwareDatetime, BaseModel, ConfigDict, Field, FiniteFloat, model_validator
 
 Source = Literal["stella", "ntrs", "llis", "standard"]
 QueryType = Literal["TCQ", "TAQ", "llis", "user"]
 Support = Literal["supported", "unsupported", "unverified"]
 
 
+Corpus = Literal["stella", "stella_dev_corpus", "product", "fixture"]
+
+
 class Contract(BaseModel):
     """Base for every shared type."""
 
     model_config = ConfigDict(frozen=True, extra="forbid")
+
+
+def config_digest(config: Mapping[str, Any]) -> str:
+    """Identity of a resolved config. The id is left out so a rename changes nothing."""
+    body = json.dumps({k: v for k, v in config.items() if k != "id"}, sort_keys=True)
+    return hashlib.sha256(body.encode()).hexdigest()[:16]
 
 
 class Document(Contract):
@@ -69,7 +81,8 @@ class Qrel(Contract):
 
 class Candidate(Contract):
     passage_id: str
-    score: float
+    # NaN compares false with everything, so one would silently scramble a sort.
+    score: FiniteFloat
     # Raw score per stage, kept for the "why this result" panel and for ablations.
     stage_scores: dict[str, float] = Field(default_factory=dict)
 
@@ -77,6 +90,7 @@ class Candidate(Contract):
 class RetrievalResult(Contract):
     query_id: str
     candidates: list[Candidate]
+    # Empty for batched runs: time per batch divided by its size is not a latency.
     timings_ms: dict[str, float]
     config_id: str
 
@@ -124,9 +138,9 @@ class LLMResponse(Contract):
 
 class DatasetRef(Contract):
     name: str
-    # A Hub commit or content hash. "main" is not reproducible.
-    revision: str = Field(min_length=7)
-    n_passages: int = Field(ge=0)
+    # A Hub commit or content hash: "main" or "unknown" would not be reproducible.
+    revision: str = Field(pattern=r"^([0-9a-f]{7,64}|fixture-\S+)$")
+    n_passages: int = Field(gt=0)
     # False for the 200k-distractor development corpus, whose scores are inflated.
     is_full_corpus: bool
 
@@ -134,8 +148,11 @@ class DatasetRef(Contract):
 class RunManifest(Contract):
     """Everything needed to reproduce or distrust a number."""
 
-    run_id: str
-    git_sha: str
+    # Becomes a directory name, so no path separators.
+    run_id: str = Field(pattern=r"^[A-Za-z0-9][A-Za-z0-9_.-]*$")
+    # The code as it was when the run *started*.
+    git_sha: str = Field(pattern=r"^[0-9a-f]{40}$")
+    # True if code was uncommitted, or changed at any point during the run.
     git_dirty: bool
     command: str
     config: dict[str, Any]
@@ -156,11 +173,26 @@ class RunManifest(Contract):
     def _consistent(self) -> Self:
         if self.finished_at < self.started_at:
             raise ValueError("finished_at is before started_at")
-        if self.split in ("dev", "test") and not self.split_hash:
-            raise ValueError("dev/test runs must record the split file's hash")
+        if config_digest(self.config) != self.config_hash:
+            raise ValueError("config_hash does not match config")
+        # A run tuned on dev is only meaningful if we know which queries dev was.
+        if (self.split in ("dev", "test") or self.tuned_on == "dev") and not self.split_hash:
+            raise ValueError("dev, test and tuned runs must record the split file's hash")
+        corpus = self.config.get("corpus")
+        if (corpus == "fixture") != (self.split == "fixture"):
+            raise ValueError("the fixture corpus and the fixture split go together")
+        if self.dataset.is_full_corpus and corpus not in ("stella", "product"):
+            raise ValueError(f"corpus '{corpus}' cannot be recorded as a full corpus")
         return self
 
     @property
     def is_reportable(self) -> bool:
         """Whether this run may back a headline number."""
         return not self.git_dirty and self.dataset.is_full_corpus and self.split in ("test", "full")
+
+    @property
+    def caveat(self) -> str | None:
+        """Text that must appear next to this run's numbers in any table."""
+        if self.tuned_on == "dev" and self.split == "full":
+            return "tuned on the dev part (about 30%) of these queries"
+        return None

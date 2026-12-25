@@ -1,4 +1,22 @@
 {
+ "dataset": "telepix/STELLA",
+ "revision": "e6d07c0aa574d503651810fc107e0df65f26d516",
+ "corpus_sha256": "726d974e7ab387550d09f21bbbf59cfbc2f15da5284e16233f9be56e5a7b33dc",
+ "queries": 1000,
+ "query_types": {
+  "TCQ": 500,
+  "TAQ": 500
+ },
+ "query_intents": {
+  "Definition / Principle": 200,
+  "Numerical / Specification": 200,
+  "Procedure / Operation": 200,
+  "Comparison / Trade-off": 200,
+  "Anomaly / Risk": 200
+ },
+ "relevant_per_query": [
+  1
+ ],
  "passages": 2405044,
  "unique_ids": 2405044,
  "fields": {

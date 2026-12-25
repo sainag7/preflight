@@ -19,6 +19,10 @@ and a manifest that records each run. There is no real retriever yet; tests use 
   number can be traced to exactly what produced it.
 - **The pipeline refuses mismatches.** If the config says "rerank" and no reranker is given, it
   stops. Otherwise results would carry the wrong label.
+- **Every ranked list is checked.** A duplicate or misordered hit doesn't crash; it just makes
+  nDCG wrong. The review found this gap, and `retrieve/checks.py` closes it.
+- **Git is read before the run, not after.** Otherwise a commit made mid-run would get credit for
+  results it didn't produce.
 - **Rules live in types where possible.** "Tuned on test" isn't a legal value, and a sentence with
   no citation can't be marked supported.
 

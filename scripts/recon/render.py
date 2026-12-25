@@ -14,6 +14,10 @@ def _load(name: str) -> Any:
     return json.loads((ROOT / "results" / name).read_text())
 
 
+def _counts(counts: dict[str, int]) -> str:
+    return ", ".join(f"{k} {v}" for k, v in counts.items())
+
+
 def corpus_block() -> str:
     p = _load("recon/stella_profile.json")
     dup, rel_dup = (
@@ -28,11 +32,17 @@ def corpus_block() -> str:
         ("Source documents", f"{p['documents']:,}"),
         ("Highest document number", f"{p['max_doc_number']:,}"),
         ("Mean length", f"{p['mean_words']} words"),
-        ("Passages whose text appears more than once", f"{dup:,} ({dup / p['passages']:.1%})"),
+        (
+            "Passages whose text repeats, ignoring case and spacing",
+            f"{dup:,} ({dup / p['passages']:.1%})",
+        ),
+        ("Queries", f"{p['queries']:,} ({_counts(p['query_types'])})"),
+        ("Queries per intent", _counts(p["query_intents"])),
+        ("Relevant passages per query", ", ".join(map(str, p["relevant_per_query"]))),
         ("Passages with queries", f"{p['relevant_passages']:,}"),
         ("... from distinct documents", f"{p['relevant_source_documents']:,}"),
         ("... most from a single document", str(biggest)),
-        ("... whose text also appears under another ID", str(rel_dup)),
+        ("... whose text repeats under another ID", str(rel_dup)),
     ]
     return "\n".join(["| Fact | Value |", "|---|---|", *(f"| {a} | {b} |" for a, b in rows)])
 
@@ -63,7 +73,20 @@ def throughput_block() -> str:
     return "\n".join(lines)
 
 
-BLOCKS = {"corpus": corpus_block, "published": published_block, "throughput": throughput_block}
+def openmp_block() -> str:
+    rows = _load("recon/openmp_matrix.json")
+    return "\n".join(
+        ["| Import order | Outcome |", "|---|---|"]
+        + [f"| {r['order'].replace(',', ', then ')} | {r['outcome']} |" for r in rows]
+    )
+
+
+BLOCKS = {
+    "corpus": corpus_block,
+    "published": published_block,
+    "throughput": throughput_block,
+    "openmp": openmp_block,
+}
 
 
 def render(text: str) -> str:

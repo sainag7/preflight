@@ -31,8 +31,23 @@ def test_every_committed_config_loads(path: Path):
         {"retrievers": {"bm25@rw1": ONE["bm25"]}},
         {"rerank": {"method": "m", "top_k": 5, "out_k": 10}},
         {"reranker": None},
+        {"rerank": {"method": "m", "top_k": 11, "out_k": 5}},
+        {"retrievers": {"total": ONE["bm25"]}},
+        {"id": "rung/0"},
+        {"id": "../escape"},
     ],
-    ids=["none", "two-no-fusion", "rewrite-no-fusion", "reserved-name", "out>top", "typo"],
+    ids=[
+        "none",
+        "two-no-fusion",
+        "rewrite-no-fusion",
+        "reserved-suffix",
+        "out>top",
+        "typo",
+        "rerank-deeper-than-pool",
+        "reserved-stage-name",
+        "slash-in-id",
+        "path-escape",
+    ],
 )
 def test_invalid_configs_fail(bad: dict[str, Any]):
     with pytest.raises(ValidationError):

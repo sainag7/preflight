@@ -7,15 +7,16 @@ in the run manifest.
 
 from __future__ import annotations
 
-import hashlib
-import json
 from pathlib import Path
-from typing import Any, Literal, Self
+from typing import Any, Self
 
 import yaml
 from pydantic import Field, model_validator
 
-from preflight.schemas import Contract
+from preflight.schemas import Contract, Corpus, config_digest
+
+# Used as keys next to retriever names in RetrievalResult.timings_ms.
+STAGE_NAMES = frozenset({"rewrite", "fusion", "rerank", "total"})
 
 
 class RetrieverConfig(Contract):
@@ -51,27 +52,39 @@ class RerankConfig(Contract):
 
 
 class PipelineConfig(Contract):
-    id: str
-    corpus: Literal["stella", "stella_dev_corpus", "product", "fixture"]
+    # Part of the run directory name, so no path separators.
+    id: str = Field(pattern=r"^[a-z0-9][a-z0-9_.-]*$")
+    corpus: Corpus
     retrievers: dict[str, RetrieverConfig] = Field(min_length=1)
     fusion: FusionConfig | None = None
     rewrite: RewriteConfig | None = None
     rerank: RerankConfig | None = None
 
     @model_validator(mode="after")
-    def _several_lists_need_fusion(self) -> Self:
-        if any("@" in name for name in self.retrievers):
-            raise ValueError("retriever names cannot contain '@' (reserved for rewrites)")
+    def _stages_fit_together(self) -> Self:
+        for name in self.retrievers:
+            if "@" in name or name in STAGE_NAMES:
+                raise ValueError(f"retriever name '{name}' is reserved")
         # A rewriter may return several queries, so it always needs a fuser.
         if (len(self.retrievers) > 1 or self.rewrite) and self.fusion is None:
             raise ValueError("more than one ranked list needs a fusion stage")
+        if self.rerank and self.rerank.top_k > self.pool_size:
+            # Otherwise a "rerank top 100" rung could quietly rerank only 10.
+            raise ValueError(
+                f"rerank.top_k={self.rerank.top_k}, but only {self.pool_size} candidates reach it"
+            )
         return self
 
     @property
+    def pool_size(self) -> int:
+        """The most candidates that can come out of retrieval, before reranking."""
+        if self.fusion:
+            return self.fusion.top_k
+        return next(iter(self.retrievers.values())).top_k
+
+    @property
     def config_hash(self) -> str:
-        """Identity of the resolved config; the id is excluded so renames don't matter."""
-        body = json.dumps(self.model_dump(mode="json", exclude={"id"}), sort_keys=True)
-        return hashlib.sha256(body.encode()).hexdigest()[:16]
+        return config_digest(self.model_dump(mode="json"))
 
     @classmethod
     def from_yaml(cls, path: str | Path) -> Self:
