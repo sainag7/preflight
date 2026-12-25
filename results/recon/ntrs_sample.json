@@ -1,0 +1,46 @@
+{
+  "url": "https://ntrs.nasa.gov/api/citations/search?q=avionics&page.size=100",
+  "fetched_at": "2026-12-25T04:57:39+00:00",
+  "records": 100,
+  "values": {
+    "distribution": {
+      "PUBLIC": 100
+    },
+    "disseminated": {
+      "DOCUMENT_AND_METADATA": 65,
+      "METADATA_ONLY": 35
+    },
+    "sensitiveInformation": {
+      "2": 96,
+      "0": 4
+    },
+    "exportControl.isExportControl": {
+      "NO": 96,
+      "UNSET": 4
+    },
+    "exportControl.ear": {
+      "NO": 96,
+      "UNSET": 4
+    },
+    "exportControl.itar": {
+      "NO": 96,
+      "UNSET": 4
+    },
+    "copyright.determinationType": {
+      "GOV_PUBLIC_USE_PERMITTED": 54,
+      "OTHER": 27,
+      "PUBLIC_USE_PERMITTED": 17,
+      "MAY_INCLUDE_COPYRIGHT_MATERIAL": 2
+    },
+    "copyright.containsThirdPartyMaterial": {
+      "False": 99,
+      "True": 1
+    },
+    "copyright.thirdPartyContentCondition": {
+      "NOT_SET": 100
+    },
+    "copyright.belongsToUsGov": {
+      "False": 100
+    }
+  }
+}

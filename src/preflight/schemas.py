@@ -23,6 +23,10 @@ Support = Literal["supported", "unsupported", "unverified"]
 
 Corpus = Literal["stella", "stella_dev_corpus", "product", "fixture"]
 
+# The one STELLA release we report on. Moving to another needs a DECISIONS.md entry.
+STELLA_REVISION = "e6d07c0aa574d503651810fc107e0df65f26d516"
+STELLA_PASSAGES = 2_405_044
+
 
 class Contract(BaseModel):
     """Base for every shared type."""
@@ -137,12 +141,27 @@ class LLMResponse(Contract):
 
 
 class DatasetRef(Contract):
-    name: str
+    name: Corpus
     # A Hub commit or content hash: "main" or "unknown" would not be reproducible.
     revision: str = Field(pattern=r"^([0-9a-f]{7,64}|fixture-\S+)$")
     n_passages: int = Field(gt=0)
     # False for the 200k-distractor development corpus, whose scores are inflated.
     is_full_corpus: bool
+
+    @model_validator(mode="after")
+    def _is_what_it_claims(self) -> Self:
+        if self.revision.startswith("fixture-") != (self.name == "fixture"):
+            raise ValueError("fixture revisions and the fixture corpus go together")
+        if self.is_full_corpus and self.name not in ("stella", "product"):
+            raise ValueError(f"corpus '{self.name}' cannot be recorded as a full corpus")
+        # A partly built index would otherwise score higher and look like progress.
+        if (
+            self.is_full_corpus
+            and self.name == "stella"
+            and (self.revision, self.n_passages) != (STELLA_REVISION, STELLA_PASSAGES)
+        ):
+            raise ValueError("full STELLA means every passage of the pinned revision")
+        return self
 
 
 class RunManifest(Contract):
@@ -179,10 +198,10 @@ class RunManifest(Contract):
         if (self.split in ("dev", "test") or self.tuned_on == "dev") and not self.split_hash:
             raise ValueError("dev, test and tuned runs must record the split file's hash")
         corpus = self.config.get("corpus")
+        if corpus != self.dataset.name:
+            raise ValueError(f"config says corpus '{corpus}', dataset is '{self.dataset.name}'")
         if (corpus == "fixture") != (self.split == "fixture"):
             raise ValueError("the fixture corpus and the fixture split go together")
-        if self.dataset.is_full_corpus and corpus not in ("stella", "product"):
-            raise ValueError(f"corpus '{corpus}' cannot be recorded as a full corpus")
         return self
 
     @property

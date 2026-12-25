@@ -12,8 +12,8 @@
 - [x] Stack check: Java 21, Pyserini and PyTorch work together; FAISS removed (D-006)
 - [x] STELLA downloaded and profiled
 - [x] Recon report
-- [ ] Embedding throughput measured
-- [ ] Independent review, and its must-fix findings closed
+- [x] Embedding throughput measured
+- [x] Independent review, and its must-fix findings closed
 - [ ] **Sai approves:** LLIS terms, LLM budget cap, where heavy compute runs
 
 ## Can start now, by Sai

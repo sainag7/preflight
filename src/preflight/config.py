@@ -78,9 +78,11 @@ class PipelineConfig(Contract):
     @property
     def pool_size(self) -> int:
         """The most candidates that can come out of retrieval, before reranking."""
-        if self.fusion:
-            return self.fusion.top_k
-        return next(iter(self.retrievers.values())).top_k
+        depth = sum(r.top_k for r in self.retrievers.values())
+        if not self.fusion:
+            return depth
+        # The number of rewrites isn't known here, so depth is only a cap without them.
+        return self.fusion.top_k if self.rewrite else min(self.fusion.top_k, depth)
 
     @property
     def config_hash(self) -> str:

@@ -32,6 +32,10 @@ def test_every_committed_config_loads(path: Path):
         {"rerank": {"method": "m", "top_k": 5, "out_k": 10}},
         {"reranker": None},
         {"rerank": {"method": "m", "top_k": 11, "out_k": 5}},
+        {
+            "fusion": {"method": "m", "top_k": 100},
+            "rerank": {"method": "m", "top_k": 50, "out_k": 5},
+        },
         {"retrievers": {"total": ONE["bm25"]}},
         {"id": "rung/0"},
         {"id": "../escape"},
@@ -44,6 +48,7 @@ def test_every_committed_config_loads(path: Path):
         "out>top",
         "typo",
         "rerank-deeper-than-pool",
+        "rerank-deeper-than-retrievers",
         "reserved-stage-name",
         "slash-in-id",
         "path-escape",

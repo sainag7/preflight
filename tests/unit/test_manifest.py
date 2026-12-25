@@ -11,12 +11,14 @@ from pydantic import ValidationError
 
 from preflight.config import PipelineConfig
 from preflight.manifest import RunStart, build_manifest, git_state, write_manifest
-from preflight.schemas import DatasetRef, RunManifest
+from preflight.schemas import STELLA_PASSAGES, STELLA_REVISION, DatasetRef, RunManifest
 
 CONFIG = PipelineConfig.model_validate(
     {"id": "t", "corpus": "stella", "retrievers": {"bm25": {"impl": "x", "top_k": 10}}}
 )
-DATASET = DatasetRef(name="stella", revision="e6d07c0", n_passages=1, is_full_corpus=True)
+DATASET = DatasetRef(
+    name="stella", revision=STELLA_REVISION, n_passages=STELLA_PASSAGES, is_full_corpus=True
+)
 
 
 def git(repo: Path, *args: str) -> None:
@@ -65,6 +67,7 @@ def test_only_code_changes_count_as_dirty(repo: Path):
     out.mkdir(parents=True)
     (out / "metrics.json").write_text("{}")
     assert not git_state(repo)[1]
+    git(repo, "config", "status.showUntrackedFiles", "no")
     (repo / "new.py").write_text("")
     assert git_state(repo)[1]
 

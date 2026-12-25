@@ -27,7 +27,7 @@ def test_fixture_run_writes_a_valid_manifest(
         start,
         config,
         dataset=DatasetRef(
-            name="stella_mini",
+            name="fixture",
             revision="fixture-v1",
             n_passages=len(passages),
             is_full_corpus=False,

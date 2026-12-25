@@ -127,9 +127,11 @@ parameter. The per-intent scores give ten extra numbers for diagnosing a gap.
 | `exportControl.isExportControl`, `.ear`, `.itar` | all `NO` |
 | `copyright.determinationType` | `GOV_PUBLIC_USE_PERMITTED` or `PUBLIC_USE_PERMITTED` |
 | `copyright.containsThirdPartyMaterial` | `false` |
+| `copyright.thirdPartyContentCondition` | `NOT_SET` or `ISSUE_RESOLVED` |
 
 Anything else, including a missing or `UNSET` field, gets title, abstract and a link only.
-I looked at 100 live records from one search ("avionics"). All had the copyright and export
+I looked at 100 live records from one search ("avionics"), counted in
+`results/recon/ntrs_sample.json`. All had the copyright and export
 fields, although some are missing from the OpenAPI spec. A few had `UNSET` export fields, and
 about a third were `METADATA_ONLY`. **Unresolved:** what the numeric `sensitiveInformation`
 codes mean. Settle that before Phase 4 ingests anything.
@@ -180,9 +182,12 @@ corpus and shuffled, so subject order can't look like slowdown. Raw data: `resul
   and its [license](https://huggingface.co/nvidia/llama-embed-nemotron-8b) limits it to
   non-commercial or research use. We cite its published score.
 
-**Library conflict found.** PyTorch and FAISS each ship their own OpenMP runtime on macOS, and
-Pyserini loads both by itself when both are installed. FAISS is therefore not a dependency
-(D-006). "ok" means every result matched NumPy's. Rerun: `uv run python
+- The cosine column compares 32 passages per model and is rounded to five decimals.
+
+**Library conflict found.** PyTorch and FAISS each ship their own OpenMP runtime on macOS. FAISS is
+therefore not a dependency (D-006). While both were installed, I also saw Pyserini load both by
+itself, so avoiding `import faiss` in our own code would not be enough. "ok" means the vector
+results matched NumPy's and Lucene returned the right document. Rerun: `uv run python
 scripts/recon/openmp_matrix.py`.
 
 <!-- generated:openmp -->

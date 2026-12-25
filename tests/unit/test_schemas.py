@@ -6,13 +6,26 @@ from typing import Any
 import pytest
 from pydantic import ValidationError
 
-from preflight.schemas import Answer, AnswerSentence, Candidate, RunManifest, config_digest
+from preflight.schemas import (
+    STELLA_PASSAGES,
+    STELLA_REVISION,
+    Answer,
+    AnswerSentence,
+    Candidate,
+    RunManifest,
+    config_digest,
+)
 
 NOW = datetime(2026, 1, 1, tzinfo=UTC)
 
 
 CONFIG = {"id": "x", "corpus": "stella"}
-DATASET = {"name": "stella", "revision": "e6d07c0", "n_passages": 1, "is_full_corpus": True}
+DATASET = {
+    "name": "stella",
+    "revision": STELLA_REVISION,
+    "n_passages": STELLA_PASSAGES,
+    "is_full_corpus": True,
+}
 
 
 def manifest(**changes: Any) -> RunManifest:
@@ -52,7 +65,8 @@ def test_tuned_full_runs_carry_a_caveat():
     assert "tuned" in (manifest(tuned_on="dev", split_hash="s").caveat or "")
 
 
-SMALL = DATASET | {"is_full_corpus": False}
+SMALL = DATASET | {"name": "stella_dev_corpus", "n_passages": 200_500, "is_full_corpus": False}
+FIXTURE = {"name": "fixture", "revision": "fixture-v1", "n_passages": 6, "is_full_corpus": False}
 
 
 @pytest.mark.parametrize(
@@ -75,6 +89,12 @@ def test_runs_that_cannot_back_a_headline(changes: dict[str, Any]):
         {"config": CONFIG | {"corpus": "stella_dev_corpus"}},
         {"config": CONFIG | {"corpus": "fixture"}},
         {"config": CONFIG | {"corpus": "fixture"}, "split": "fixture"},
+        {"dataset": SMALL},
+        {"dataset": SMALL | {"is_full_corpus": True}},
+        {"dataset": DATASET | {"n_passages": 200_500}},
+        {"dataset": DATASET | {"revision": "e6d07c0"}},
+        {"dataset": DATASET | {"revision": "fixture-v1", "is_full_corpus": False}},
+        {"config": CONFIG | {"corpus": "fixture"}, "dataset": FIXTURE},
         {"dataset": DATASET | {"n_passages": 0}},
         {"dataset": DATASET | {"revision": "unknown"}},
         {"config_hash": "zzz"},
@@ -87,6 +107,12 @@ def test_runs_that_cannot_back_a_headline(changes: dict[str, Any]):
         "dev-corpus-as-full",
         "fixture-on-full-split",
         "fixture-as-full-corpus",
+        "config-and-dataset-disagree",
+        "dev-dataset-as-full",
+        "partial-stella-as-full",
+        "other-revision-as-full",
+        "fixture-revision-on-stella",
+        "fixture-dataset-on-full-split",
         "empty-corpus",
         "unknown-revision",
         "wrong-hash",
