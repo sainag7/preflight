@@ -1,0 +1,6 @@
+{"_id": "TCQ_90001_0", "text": "How do vibration isolators reduce random vibration at the flight computer?", "metadata": {"query_intention": "Anomaly / Risk", "main_category": "engineering", "query_type": "TCQ", "lang": "en"}}
+{"_id": "TCQ_90002_0", "text": "Why did the pyrotechnic igniter cause a parachute deployment failure?", "metadata": {"query_intention": "Anomaly / Risk", "main_category": "engineering", "query_type": "TCQ", "lang": "en"}}
+{"_id": "TCQ_90004_1", "text": "Does fin thickness or sweep angle raise flutter speed more?", "metadata": {"query_intention": "Comparison / Trade-off", "main_category": "aeronautics", "query_type": "TCQ", "lang": "en"}}
+{"_id": "TAQ_90001_0", "text": "What goes wrong when electronics sit right beside the engine?", "metadata": {"query_intention": "Anomaly / Risk", "main_category": "engineering", "query_type": "TAQ", "lang": "en"}}
+{"_id": "TAQ_90002_0", "text": "Why might a recovery system not open on the way up?", "metadata": {"query_intention": "Anomaly / Risk", "main_category": "engineering", "query_type": "TAQ", "lang": "en"}}
+{"_id": "TAQ_90004_1", "text": "What is the best way to stop stabilizers from shaking apart?", "metadata": {"query_intention": "Comparison / Trade-off", "main_category": "aeronautics", "query_type": "TAQ", "lang": "en"}}

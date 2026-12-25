@@ -1,0 +1,5 @@
+# Exercises the pipeline on tests/fixtures. Not a real system; never reported.
+id: fixture_v1
+corpus: fixture
+retrievers:
+  overlap: {impl: token_overlap, top_k: 5}

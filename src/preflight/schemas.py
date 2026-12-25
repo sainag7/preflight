@@ -1,0 +1,166 @@
+"""Shared data contracts. Lead-owned: change only with a DECISIONS.md entry.
+
+Every workstream exchanges these types and nothing else, so parallel work can be
+integrated without renegotiating shapes. Models are frozen (a stage returns new
+objects instead of mutating another stage's output) and reject unknown fields (a
+typo fails loudly instead of being dropped).
+"""
+
+from __future__ import annotations
+
+from datetime import date as Date
+from typing import Any, Literal, Self
+
+from pydantic import AwareDatetime, BaseModel, ConfigDict, Field, model_validator
+
+Source = Literal["stella", "ntrs", "llis", "standard"]
+QueryType = Literal["TCQ", "TAQ", "llis", "user"]
+Support = Literal["supported", "unsupported", "unverified"]
+
+
+class Contract(BaseModel):
+    """Base for every shared type."""
+
+    model_config = ConfigDict(frozen=True, extra="forbid")
+
+
+class Document(Contract):
+    doc_id: str
+    source: Source
+    title: str = ""
+    # STELLA passages have no known public record, so a URL cannot be required.
+    url: str | None = None
+    date: Date | None = None
+    metadata: dict[str, Any] = Field(default_factory=dict)
+
+
+class Passage(Contract):
+    passage_id: str
+    doc_id: str
+    text: str
+    source: Source
+    section: str | None = None
+    # Position within the document, so neighbouring passages can be found.
+    ordinal: int | None = Field(default=None, ge=0)
+    # Human-readable place in the source, e.g. "p. 12" or "4.2.1". Standards are
+    # cited by clause, which a passage ID alone cannot express.
+    locator: str | None = None
+
+
+class Query(Contract):
+    query_id: str
+    text: str = Field(min_length=1)
+    qtype: QueryType
+    # The TCQ and TAQ queries for one STELLA passage share a group_id.
+    group_id: str | None = None
+    # Splits and resampling use the source document: passages from one document
+    # are correlated, and must never sit on both sides of the dev/test split.
+    source_doc_id: str | None = None
+    intent: str | None = None
+    # Set on rewritten queries, so traces show which query produced a candidate.
+    parent_query_id: str | None = None
+
+
+class Qrel(Contract):
+    query_id: str
+    passage_id: str
+    relevance: int = Field(ge=0)
+
+
+class Candidate(Contract):
+    passage_id: str
+    score: float
+    # Raw score per stage, kept for the "why this result" panel and for ablations.
+    stage_scores: dict[str, float] = Field(default_factory=dict)
+
+
+class RetrievalResult(Contract):
+    query_id: str
+    candidates: list[Candidate]
+    timings_ms: dict[str, float]
+    config_id: str
+
+
+class AnswerSentence(Contract):
+    text: str
+    citations: list[str] = Field(description="passage_ids")
+    support: Support = "unverified"
+    support_score: float | None = None
+
+    @model_validator(mode="after")
+    def _support_needs_a_citation(self) -> Self:
+        if self.support == "supported" and not self.citations:
+            raise ValueError("a sentence with no citations cannot be 'supported'")
+        return self
+
+
+class Answer(Contract):
+    sentences: list[AnswerSentence]
+    abstained: bool
+    abstain_reason: str | None = None
+    trace_id: str
+
+    @model_validator(mode="after")
+    def _abstention_is_explicit(self) -> Self:
+        if self.abstained and (self.sentences or not self.abstain_reason):
+            raise ValueError("an abstention has a reason and no sentences")
+        if not self.abstained and not self.sentences:
+            raise ValueError("an answer with no sentences must be an abstention")
+        return self
+
+
+class LLMResponse(Contract):
+    text: str
+    # Structured output, when a schema was requested.
+    parsed: dict[str, Any] | None = None
+    model_id: str
+    # Callers must check this: a refusal is a normal response, not an exception.
+    stop_reason: str
+    input_tokens: int = Field(ge=0)
+    output_tokens: int = Field(ge=0)
+    cost_usd: float = Field(ge=0)
+    cache_hit: bool = False
+
+
+class DatasetRef(Contract):
+    name: str
+    # A Hub commit or content hash. "main" is not reproducible.
+    revision: str = Field(min_length=7)
+    n_passages: int = Field(ge=0)
+    # False for the 200k-distractor development corpus, whose scores are inflated.
+    is_full_corpus: bool
+
+
+class RunManifest(Contract):
+    """Everything needed to reproduce or distrust a number."""
+
+    run_id: str
+    git_sha: str
+    git_dirty: bool
+    command: str
+    config: dict[str, Any]
+    config_hash: str
+    dataset: DatasetRef
+    split: Literal["dev", "test", "full", "fixture"]
+    split_hash: str | None = None
+    # "test" is deliberately not a legal value: tuning on the reporting split
+    # cannot even be recorded.
+    tuned_on: Literal["none", "dev"]
+    model_ids: dict[str, str] = Field(default_factory=dict, description="name -> pinned revision")
+    hardware: str
+    started_at: AwareDatetime
+    finished_at: AwareDatetime
+    llm_cost_usd: float = Field(default=0.0, ge=0)
+
+    @model_validator(mode="after")
+    def _consistent(self) -> Self:
+        if self.finished_at < self.started_at:
+            raise ValueError("finished_at is before started_at")
+        if self.split in ("dev", "test") and not self.split_hash:
+            raise ValueError("dev/test runs must record the split file's hash")
+        return self
+
+    @property
+    def is_reportable(self) -> bool:
+        """Whether this run may back a headline number."""
+        return not self.git_dirty and self.dataset.is_full_corpus and self.split in ("test", "full")

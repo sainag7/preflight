@@ -1,0 +1,24 @@
+# Hooks run the versions pinned in uv.lock (and Homebrew's gitleaks), so a commit
+# checks exactly what CI checks.
+repos:
+  - repo: local
+    hooks:
+      - id: gitleaks
+        name: gitleaks (secret scan)
+        entry: gitleaks git --pre-commit --staged --redact --no-banner
+        language: system
+        pass_filenames: false
+      - id: ruff-check
+        name: ruff check
+        entry: uv run --no-sync ruff check
+        language: system
+        types_or: [python, pyi]
+      - id: ruff-format
+        name: ruff format
+        entry: uv run --no-sync ruff format --check
+        language: system
+        types_or: [python, pyi]
+      - id: no-large-files
+        name: no files over 5 MB
+        entry: python3 -c "import os,sys; big=[f for f in sys.argv[1:] if os.path.getsize(f) > 5_000_000]; print(*big, sep='\n'); sys.exit(bool(big))"
+        language: system

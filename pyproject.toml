@@ -1,0 +1,59 @@
+[project]
+name = "preflight"
+version = "0.0.1"
+description = "Aerospace engineering retrieval over public NASA documents, benchmarked on STELLA."
+readme = "README.md"
+requires-python = ">=3.12,<3.13"
+dependencies = [
+    "numpy>=2",
+    "pydantic>=2.9",
+    "pyyaml>=6",
+]
+
+# Heavy retrieval dependencies are optional on purpose: the contracts, configs and
+# unit tests must install in seconds and run without a JVM or PyTorch.
+[project.optional-dependencies]
+bench = [
+    "faiss-cpu>=1.12",
+    "huggingface_hub>=0.30",
+    "pyarrow>=18",
+    "pyserini>=2.5",
+    "sentence-transformers>=5",
+    "torch>=2.9",
+]
+
+[dependency-groups]
+dev = [
+    "pre-commit>=4",
+    "pyright>=1.1.390",
+    "pytest>=8",
+    "pytest-socket>=0.7",
+    "ruff>=0.9",
+    "types-pyyaml>=6",
+]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/preflight"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "SIM", "RUF", "PT"]
+
+[tool.pyright]
+include = ["src", "scripts", "tests"]
+pythonVersion = "3.12"
+typeCheckingMode = "standard"
+# scripts/recon needs the optional bench extra, which CI does not install.
+exclude = ["scripts/recon", "**/__pycache__", ".venv"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+# --disable-socket makes any network access in a test an immediate failure.
+addopts = "-ra --strict-markers --disable-socket"

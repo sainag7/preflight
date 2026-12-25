@@ -1,0 +1,23 @@
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+.DS_Store
+.claude/
+
+# Secrets: only .env.example is committed.
+.env
+.env.*
+!.env.example
+
+# Corpora, embeddings and indexes are never committed; splits and eval sets are.
+data/*
+!data/splits/
+!data/evalsets/
+indexes/
+embeddings/
+
+# Web app
+node_modules/
+.next/
