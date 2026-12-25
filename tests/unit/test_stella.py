@@ -18,7 +18,7 @@ from preflight.data.stella import (
     load_queries,
 )
 from preflight.schemas import STELLA_PASSAGES, STELLA_REVISION, Passage
-from scripts.download_stella import SHA256, ensure_files
+from scripts.download_stella import SHA256, ensure_files, verify_files
 
 REPO = Path(__file__).resolve().parents[2]
 MINI = REPO / "tests" / "fixtures" / "stella_mini"
@@ -319,3 +319,9 @@ def test_the_data_doc_lists_the_hashes_and_revision_the_script_uses():
 def test_the_corpus_hash_is_the_one_that_was_profiled():
     profile = json.loads((REPO / "results" / "recon" / "stella_profile.json").read_text())
     assert SHA256["corpus.jsonl"] == profile["corpus_sha256"]
+
+
+def test_files_that_are_not_the_pinned_ones_cannot_back_a_run():
+    # The fixture has the right file names and format, but it is not STELLA.
+    with pytest.raises(ValueError, match="SHA-256"):
+        verify_files(MINI, ["queries_en.jsonl"])

@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import pytest
+
 from preflight.eval.harness import Metrics, QueryRow, summarize
 from preflight.eval.splits import load_split
 from preflight.paths import RUNS_DIR, SPLITS_DIR
@@ -27,6 +29,8 @@ def test_every_committed_metric_follows_from_its_per_query_rows():
             for line in (run.parent / "per_query.jsonl").read_text().splitlines()
         )
         metrics = Metrics.model_validate_json((run.parent / "metrics.json").read_text())
-        assert summarize(rows) == metrics.summaries, run
+        for ours, saved in zip(summarize(rows), metrics.summaries, strict=True):
+            # Approximate only because the last digits of a float sum differ between CPUs.
+            assert ours.model_dump() == pytest.approx(saved.model_dump(), abs=1e-9), run
         assert manifest.split_hash == split.hash
         assert {r.query_id for r in rows} == set(members[manifest.split]), run

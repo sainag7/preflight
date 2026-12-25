@@ -16,6 +16,7 @@ import pytest
 from preflight.index import bm25
 from preflight.index.bm25 import Hit, build_index, exact_top_k, write_shards
 from preflight.schemas import DatasetRef, IndexMeta, Passage
+from scripts import build_bm25
 from scripts.build_bm25 import build, main
 
 
@@ -184,7 +185,9 @@ def test_the_script_connects_the_loader_to_the_build(
         iter_dev_corpus=lambda: iter(passages),
         dataset_ref=lambda _, n: _dataset(n),
     )
-    monkeypatch.setitem(sys.modules, "preflight.data.stella", loader)
+    monkeypatch.setattr(build_bm25, "stella", loader)
+    # Hash checks have their own tests; here the files are six fake passages.
+    monkeypatch.setattr(build_bm25, "verify_files", lambda _: None)
     args = ["--corpus", corpus, "--index-dir", str(tmp_path / "ix")]
     if corpus == "stella":
         # Six passages are not STELLA, and only the published count is accepted.

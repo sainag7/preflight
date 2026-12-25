@@ -3,14 +3,15 @@
 from __future__ import annotations
 
 import argparse
-import importlib
 import shutil
 from collections.abc import Iterable, Sequence
 from pathlib import Path
 
+from preflight.data import stella
 from preflight.index.bm25 import META_FILE, build_index
-from preflight.paths import INDEX_DIR
+from preflight.paths import INDEX_DIR, STELLA_DIR
 from preflight.schemas import STELLA_PASSAGES, DatasetRef, IndexMeta, Passage
+from scripts.download_stella import verify_files
 
 
 def build(
@@ -48,9 +49,8 @@ def main(argv: Sequence[str] | None = None) -> None:
     # Before the corpus is read, so a refusal is immediate.
     refuse_overwrite(index_dir, args.force)
 
-    # Imported here because the build itself, and its tests, don't need the loader.
-    stella = importlib.import_module("preflight.data.stella")
-
+    # The index will claim to be the pinned revision, so prove it before indexing.
+    verify_files(STELLA_DIR)
     if args.corpus == "stella":
         passages, count = stella.iter_passages(), STELLA_PASSAGES
     else:

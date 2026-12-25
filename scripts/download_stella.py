@@ -7,7 +7,7 @@ Checks what is already there first, and downloads only missing files.
 from __future__ import annotations
 
 import hashlib
-from collections.abc import Callable, Mapping
+from collections.abc import Callable, Collection, Mapping
 from pathlib import Path
 
 from preflight.paths import STELLA_DIR
@@ -34,6 +34,12 @@ def verify(path: Path, expected: str) -> None:
         raise ValueError(
             f"{path} has SHA-256 {actual}, expected {expected}. Move it away and run again."
         )
+
+
+def verify_files(root: Path, names: Collection[str] = tuple(SHA256)) -> None:
+    """Raise unless these files are the pinned ones. Takes a few seconds for the corpus."""
+    for name in names:
+        verify(root / name, SHA256[name])
 
 
 def ensure_files(root: Path, expected: Mapping[str, str], fetch: Fetch) -> list[str]:
