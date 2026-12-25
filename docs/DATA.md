@@ -7,8 +7,40 @@
 | LLIS | **Blocked on Sai** | - | No explicit reuse terms found |
 | NASA standards | Phase 4 | - | Check each PDF's distribution statement |
 
-To fetch STELLA again:
+## Downloading STELLA
 ```bash
-uvx --from huggingface_hub hf download telepix/STELLA corpus.jsonl queries_en.jsonl qrels/test.tsv --repo-type dataset --revision e6d07c0aa574d503651810fc107e0df65f26d516 --local-dir data/raw/stella
+uv run --extra bench python -m scripts.download_stella
 ```
-`corpus.jsonl` SHA-256: `726d974e7ab387550d09f21bbbf59cfbc2f15da5284e16233f9be56e5a7b33dc`
+This fetches three files of `telepix/STELLA` at revision
+`e6d07c0aa574d503651810fc107e0df65f26d516` and checks each one's SHA-256:
+
+| File | SHA-256 |
+|---|---|
+| `corpus.jsonl` | `726d974e7ab387550d09f21bbbf59cfbc2f15da5284e16233f9be56e5a7b33dc` |
+| `queries_en.jsonl` | `e39b8a59346ec8ff2c4e9c5fde67cf63a6dd393605f361846df7b44ac543136e` |
+| `qrels/test.tsv` | `25c4cfecb12be14d3ba3461d83dfac4dfe82f3ce652e2cf6f798327786a6836d` |
+
+If all three are there and correct, it downloads nothing. If one is there but wrong, it stops and
+leaves the file alone. A test compares this table with the hashes in the script.
+
+Set `PREFLIGHT_DATA_DIR` to use a `data/` directory elsewhere, for example from a git worktree.
+
+## Loading STELLA
+`src/preflight/data/stella.py` turns the files into `Passage`, `Query` and `Qrel` objects.
+
+- `iter_passages` streams the corpus, which is about 1.1 GB. It never holds all of it in memory.
+- `engineering/16930_49.txt` is passage 49 of document `engineering/16930`.
+- `load_queries` also reads the labels, and checks that each query has exactly one relevant passage.
+- Malformed or repeated rows raise an error with the file and line. Nothing is skipped.
+- The loader does not check hashes. Run the download script for that.
+
+## Development corpus
+`iter_dev_corpus` gives every labelled passage plus 200,000 others, for quick iteration.
+**Its scores are inflated, because there is less to confuse a retriever. Never report them.**
+`dataset_ref` records it as not being the full corpus.
+
+- **How it is chosen:** hash the seed with each passage ID, then keep the 200,000 lowest hashes.
+- **Why it is reproducible:** the choice depends only on the seed and the IDs. File order, machine
+  and Python version don't matter. A test pins one sample.
+- A smaller sample with the same seed is always part of a larger one.
+- It reads the file twice, and fails if there are not enough passages to choose from.
