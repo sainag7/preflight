@@ -26,6 +26,8 @@ Corpus = Literal["stella", "stella_dev_corpus", "product", "fixture"]
 # The one STELLA release we report on. Moving to another needs a DECISIONS.md entry.
 STELLA_REVISION = "e6d07c0aa574d503651810fc107e0df65f26d516"
 STELLA_PASSAGES = 2_405_044
+# Of every passage's ID and text, in file order, as written for the indexer.
+STELLA_TEXT_SHA256 = "8770b75afbc09c711a0b79b6ade120a768cbd70dc2c6c8b0cef8f73af8fa906e"
 
 
 class Contract(BaseModel):
@@ -71,6 +73,7 @@ class Query(Contract):
     group_id: str | None = None
     # Splits and resampling use the source document: passages from one document
     # are correlated, and must never sit on both sides of the dev/test split.
+    # A report that STELLA holds under two IDs counts as one document.
     source_doc_id: str | None = None
     intent: str | None = None
     # Set on rewritten queries, so traces show which query produced a candidate.
@@ -164,6 +167,32 @@ class DatasetRef(Contract):
         return self
 
 
+class IndexMeta(Contract):
+    """Stored next to an index, so a run describes what it actually searched."""
+
+    dataset: DatasetRef
+    impl: str
+    impl_version: str
+    params: dict[str, Any] = Field(default_factory=dict)
+    hardware: str
+    built_at: AwareDatetime
+    build_seconds: float = Field(ge=0)
+    size_bytes: int = Field(gt=0)
+    # The code that built it, and what went in. A run's own commit says nothing about an
+    # index built earlier, or by a script outside the repo.
+    git_sha: str = Field(pattern=r"^[0-9a-f]{40}$")
+    git_dirty: bool
+    text_sha256: str = Field(pattern=r"^[0-9a-f]{64}$")
+
+    @model_validator(mode="after")
+    def _full_stella_has_exactly_its_text(self) -> Self:
+        # The right number of passages with altered text would still score differently.
+        d = self.dataset
+        if d.is_full_corpus and d.name == "stella" and self.text_sha256 != STELLA_TEXT_SHA256:
+            raise ValueError("the indexed text is not the pinned STELLA corpus")
+        return self
+
+
 class RunManifest(Contract):
     """Everything needed to reproduce or distrust a number."""
 
@@ -183,6 +212,7 @@ class RunManifest(Contract):
     # cannot even be recorded.
     tuned_on: Literal["none", "dev"]
     model_ids: dict[str, str] = Field(default_factory=dict, description="name -> pinned revision")
+    indexes: dict[str, IndexMeta] = Field(default_factory=dict, description="by retriever name")
     hardware: str
     started_at: AwareDatetime
     finished_at: AwareDatetime
@@ -202,12 +232,16 @@ class RunManifest(Contract):
             raise ValueError(f"config says corpus '{corpus}', dataset is '{self.dataset.name}'")
         if (corpus == "fixture") != (self.split == "fixture"):
             raise ValueError("the fixture corpus and the fixture split go together")
+        if any(index.dataset != self.dataset for index in self.indexes.values()):
+            raise ValueError("an index was built from another dataset")
         return self
 
     @property
     def is_reportable(self) -> bool:
         """Whether this run may back a headline number."""
-        return not self.git_dirty and self.dataset.is_full_corpus and self.split in ("test", "full")
+        clean_indexes = bool(self.indexes) and not any(i.git_dirty for i in self.indexes.values())
+        clean = not self.git_dirty and clean_indexes
+        return clean and self.dataset.is_full_corpus and self.split in ("test", "full")
 
     @property
     def caveat(self) -> str | None:

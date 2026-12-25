@@ -1,0 +1,125 @@
+"""Fill the generated blocks in docs/RESULTS.md from results/. Never edit those by hand.
+
+uv run python -m scripts.render_results
+"""
+
+from __future__ import annotations
+
+import json
+from pathlib import Path
+
+from preflight.eval.harness import Metrics, MetricSummary
+from preflight.paths import REPO_ROOT, RUNS_DIR
+from preflight.schemas import RunManifest
+from scripts.diagnose.bm25_gap import INTENTS
+
+DOC = REPO_ROOT / "docs" / "RESULTS.md"
+GAP = REPO_ROOT / "results" / "diagnostics" / "bm25_gap.json"
+CHECK = REPO_ROOT / "results" / "diagnostics" / "bm25_cross_check.json"
+METRICS = ("ndcg_at_10", "recall_at_100", "mrr_at_10")
+
+
+def load_run(config_id: str, split: str) -> tuple[RunManifest, Metrics]:
+    """The latest reportable run of a config. Refuses to fall back to one that isn't."""
+    runs: list[tuple[RunManifest, Path]] = []
+    for path in RUNS_DIR.glob("*/manifest.json"):
+        manifest = RunManifest.model_validate_json(path.read_text())
+        wanted = (manifest.config["id"], manifest.split) == (config_id, split)
+        if wanted and manifest.is_reportable:
+            runs.append((manifest, path))
+    if not runs:
+        raise ValueError(f"no reportable run of {config_id} on {split}")
+    manifest, path = max(runs, key=lambda run: run[0].started_at)
+    return manifest, Metrics.model_validate_json((path.parent / "metrics.json").read_text())
+
+
+def _cell(s: MetricSummary) -> str:
+    if s.ci_low is None or s.ci_high is None:
+        return f"{s.value:.3f}"
+    return f"{s.value:.3f} [{s.ci_low:.3f}, {s.ci_high:.3f}]"
+
+
+def scores_block(config_id: str, split: str) -> str:
+    manifest, metrics = load_run(config_id, split)
+    lines = ["| Queries | n | nDCG@10 | Recall@100 | MRR@10 |", "|---|---|---|---|---|"]
+    slices = [("**All**", None, None), ("TCQ", "TCQ", None), ("TAQ", "TAQ", None)]
+    slices += [(name, None, name) for name in INTENTS.values()]
+    for label, qtype, intent in slices:
+        found = [metrics.get(m, qtype, intent) for m in METRICS]  # pyright: ignore[reportArgumentType]
+        lines.append(f"| {label} | {found[0].n_queries} | {' | '.join(map(_cell, found))} |")
+    note = f"Run `{manifest.run_id}`, commit `{manifest.git_sha[:7]}`."
+    if manifest.caveat:
+        note += f" **Caveat:** {manifest.caveat}."
+    return "\n".join([*lines, "", note])
+
+
+def check_block() -> str:
+    check = json.loads(CHECK.read_text())
+    _, metrics = load_run("bm25_default", "full")
+    lines = ["| Path | nDCG@10 | Recall@100 |", "|---|---|---|"]
+    ours = [metrics.get("ndcg_at_10").value, metrics.get("recall_at_100").value]
+    lines.append(f"| Our code | {ours[0]:.4f} | {ours[1]:.4f} |")
+    lines.append(f"| Separate path | {check['ndcg_at_10']:.4f} | {check['recall_at_100']:.4f} |")
+    return "\n".join(lines)
+
+
+def gap_block() -> str:
+    gap = json.loads(GAP.read_text())
+    head = ["Setup", "k1 / b", "Overall", "TCQ", "TAQ", "Mean cell gap", "Largest"]
+    lines = [f"| {' | '.join(head)} |", "|---" * len(head) + "|"]
+    p = gap["published"]
+    published = [p["overall"], p["TCQ"]["Avg"], p["TAQ"]["Avg"]]
+    lines.append(
+        f"| **Published** | not stated | {' | '.join(f'{v:.3f}' for v in published)} | | |"
+    )
+    for r in gap["rows"]:
+        n, v = r["ndcg_at_10"], r["vs_published"]
+        values = [n["overall"], n["TCQ"]["Avg"], n["TAQ"]["Avg"]]
+        values += [v["mean_abs_cell_diff"], v["max_abs_cell_diff"]]
+        lines.append(
+            f"| {r['engine']}: {r['variant']} | {r['k1']} / {r['b']} "
+            f"| {' | '.join(f'{x:.3f}' for x in values)} |"
+        )
+    return "\n".join(lines)
+
+
+def cells_block() -> str:
+    """The published cells next to our baseline and the closest setup."""
+    gap = json.loads(GAP.read_text())
+    closest = min(gap["rows"], key=lambda r: r["vs_published"]["mean_abs_cell_diff"])
+    ours = gap["rows"][0]
+    lines = [
+        "| Cell | Published | Closest setup | Difference | Our baseline |",
+        "|---|---|---|---|---|",
+    ]
+    for t in ("TCQ", "TAQ"):
+        for short, name in INTENTS.items():
+            a, b, c = (
+                x[t][short] for x in (gap["published"], closest["ndcg_at_10"], ours["ndcg_at_10"])
+            )
+            lines.append(f"| {t}, {name} | {a:.3f} | {b:.3f} | {b - a:+.3f} | {c:.3f} |")
+    return "\n".join([*lines, "", f"Closest setup: {closest['engine']}, {closest['variant']}."])
+
+
+BLOCKS = {
+    "bm25-full": lambda: scores_block("bm25_default", "full"),
+    "bm25-test": lambda: scores_block("bm25_default", "test"),
+    "bm25-check": check_block,
+    "bm25-gap": gap_block,
+    "bm25-cells": cells_block,
+}
+
+
+def render(text: str) -> str:
+    for name, build in BLOCKS.items():
+        start, end = f"<!-- generated:{name} -->", f"<!-- /generated:{name} -->"
+        head, found_start, rest = text.partition(start)
+        _, found_end, tail = rest.partition(end)
+        if not (found_start and found_end):
+            raise ValueError(f"RESULTS.md has no '{name}' block")
+        text = f"{head}{start}\n{build()}\n{end}{tail}"
+    return text
+
+
+if __name__ == "__main__":
+    DOC.write_text(render(DOC.read_text()))
