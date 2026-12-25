@@ -9,3 +9,11 @@
   read git after the run. The review reproduced both.
 - **A failed run that looked finished.** The first embedding timing died because the model weights
   had not downloaded. A `grep` in the pipeline hid the exit code. Nothing was recorded from it.
+
+## Phase 1
+- **Matching the published BM25.** We missed the gate by a wide margin, upward. See `docs/RESULTS.md`.
+- **The first explanation was incomplete.** Splitting on spaces alone brought the average close to the
+  paper's, but the ten category scores didn't match. Stopping at the average would have been wrong.
+- **Pyserini's own searcher and command line.** They alter tied scores and download a file on import.
+- **A test that quietly read the real corpus.** It replaced the loader in a way that stopped working when
+  an import moved. It failed instead of passing, and now replaces the loader directly.

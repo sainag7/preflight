@@ -10,6 +10,7 @@ uv sync --extra bench         # adds Pyserini, PyTorch, sentence-transformers
 uv run pytest                 # no network, no API keys
 uv run ruff check && uv run ruff format --check && uv run pyright
 uv run python -m scripts.recon.render   # refresh generated tables in docs/RECON.md
+uv run python -m scripts.render_results # refresh generated tables in docs/RESULTS.md
 ```
 Pyserini needs Java 21: `brew install openjdk@21`, then `preflight.index.java.ensure_java21()`
 sets it for the process. Don't change the shell profile.

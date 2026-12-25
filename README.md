@@ -3,7 +3,7 @@
 Search NASA's public lessons, reports and standards in plain language. It is built for student
 rocket teams and benchmarked on [STELLA](https://huggingface.co/datasets/telepix/STELLA).
 
-**Status:** Phase 0 (scaffold and recon). There are no results yet. See [PROGRESS.md](PROGRESS.md).
+**Status:** Phase 1 (keyword-search baseline). See [results](docs/RESULTS.md) and [PROGRESS.md](PROGRESS.md).
 
 PreFlight is unofficial. It is not affiliated with or endorsed by NASA. It is a research aid that
 points to public documents, and does not replace a team's own safety review.

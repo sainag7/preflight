@@ -78,7 +78,8 @@ overall agree for all eight models, which `tests/unit/test_recon.py` checks.
 
 **Unresolved.** The paper describes BM25 only in general terms and cites Robertson et al.
 (1995). Its text does not mention Pyserini, Lucene, `k1`, or any other implementation or
-parameter. The per-intent scores give ten extra numbers for diagnosing a gap.
+parameter. The per-intent scores give ten extra numbers for diagnosing a gap. **Phase 1 update:** one
+setup reproduces all ten closely (`docs/RESULTS.md`).
 
 ## 4. LLIS
 

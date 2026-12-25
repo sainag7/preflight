@@ -60,3 +60,21 @@ an API key. **Cost:** repo size.
 ## D-009: At most two LLM judges
 **Why:** each needs 100 to 200 of Sai's labels. Two judges with honest intervals beat five with
 too few labels. **Cost:** rarer failure modes are counted by hand only.
+
+## D-010: The BM25 gate was missed upward, and the gap is explained
+Our untuned baseline scores far above the published one (`docs/RESULTS.md`). An independent path
+confirms our number, and `rank_bm25` with text split on spaces reproduces all ten published
+cells closely. **We keep the standard analyzer as rung 0:** weakening it to match the paper would
+make every later improvement look bigger than it is. **Cost:** a much harder baseline to beat.
+Reproducing Arctic-L in Phase 2 is a second check that our setup matches the paper's.
+
+## D-011: Pyserini's indexer and analyzer, but not its searcher
+Its searcher rounds scores and lowers tied ones, so a score can depend on a passage's neighbours.
+We read Lucene's raw scores and break ties by passage ID, which gives the same list however the
+index was built. Importing its search or index packages also downloads a file from GitHub, so we
+call the Java classes directly. **Cost:** about 60 lines, checked against Anserini's own ranking.
+
+## D-012: Our own metrics, checked against trec_eval
+Three short functions score the list in the order a user would see. trec_eval sorts by score again
+and breaks ties its own way. A test compares both on random rankings with `pytrec-eval-terrier`, a
+maintained build of the `pytrec_eval` named in the blueprint. It is a development dependency only.

@@ -29,3 +29,29 @@ and a manifest that records each run. There is no real retriever yet; tests use 
 **What recon changed.** The published table was fine and the blueprint misread it. Query passages
 share documents, so the split and statistics use documents. FAISS and PyTorch can't share a process
 on this Mac, so exact search won't use FAISS.
+
+## Phase 1: a baseline you can trust
+
+**What exists.** A STELLA loader, a dev/test split, metrics with intervals, a BM25 index, and one
+command that connects them and saves a traceable run.
+
+**How a number is made** (`scripts/run_eval.py`):
+1. Refuse to start if there is uncommitted code, or if the label files aren't the pinned ones.
+2. Load the queries and keep those in the chosen split.
+3. Build the pipeline from the YAML config (`retrieve/factory.py`).
+4. BM25 returns up to 1,000 passages per query (`index/bm25.py`).
+5. `eval/harness.py` finds the rank of the relevant passage and computes the metrics and intervals.
+6. Save `manifest.json`, `metrics.json` and `per_query.jsonl` together, or nothing at all.
+
+**The parts worth understanding**
+- **The split** (`eval/splits.py`) visits documents from largest to smallest and puts each on the side
+  that keeps every intent nearest 30% dev. Order comes from a hash, so file order doesn't matter.
+- **Ties** (`exact_top_k`). Many passages have identical text, so their scores tie. If ranks 1,000 and
+  1,001 tie, Lucene picks one arbitrarily. We fetch until the tie ends, sort by ID, then cut.
+- **Counting** happens three times: passages read, passages indexed, passages in the opened index. A
+  smaller corpus is easier, so losing passages would quietly raise the score.
+- **The bootstrap** (`eval/stats.py`) draws whole documents, because queries about one document
+  succeed or fail together.
+
+**What happened.** The baseline came out far above the paper's. `docs/RESULTS.md` has the
+investigation: check our number a second way, then find a setup that reproduces theirs.
