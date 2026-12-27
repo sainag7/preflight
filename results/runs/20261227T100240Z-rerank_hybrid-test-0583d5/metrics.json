@@ -1,0 +1,551 @@
+{
+  "config_id": "rerank_hybrid",
+  "intervals": {
+    "method": "percentile bootstrap over source documents",
+    "n_resamples": 1000,
+    "seed": 0,
+    "level": 0.95
+  },
+  "summaries": [
+    {
+      "metric": "ndcg_at_10",
+      "qtype": null,
+      "intent": null,
+      "value": 0.9087674300416833,
+      "ci_low": 0.8870942109819786,
+      "ci_high": 0.9262751568002724,
+      "n_queries": 700,
+      "n_documents": 284
+    },
+    {
+      "metric": "recall_at_100",
+      "qtype": null,
+      "intent": null,
+      "value": 0.9785714285714285,
+      "ci_low": 0.9671143897694823,
+      "ci_high": 0.988376257746385,
+      "n_queries": 700,
+      "n_documents": 284
+    },
+    {
+      "metric": "mrr_at_10",
+      "qtype": null,
+      "intent": null,
+      "value": 0.8892057823129252,
+      "ci_low": 0.8644516528812445,
+      "ci_high": 0.9109086730545878,
+      "n_queries": 700,
+      "n_documents": 284
+    },
+    {
+      "metric": "ndcg_at_10",
+      "qtype": null,
+      "intent": "Anomaly / Risk",
+      "value": 0.9521668648731053,
+      "ci_low": 0.9188441346595738,
+      "ci_high": 0.9812814446325535,
+      "n_queries": 140,
+      "n_documents": 55
+    },
+    {
+      "metric": "recall_at_100",
+      "qtype": null,
+      "intent": "Anomaly / Risk",
+      "value": 0.9857142857142858,
+      "ci_low": 0.9625,
+      "ci_high": 1.0,
+      "n_queries": 140,
+      "n_documents": 55
+    },
+    {
+      "metric": "mrr_at_10",
+      "qtype": null,
+      "intent": "Anomaly / Risk",
+      "value": 0.9430952380952381,
+      "ci_low": 0.9061979166666667,
+      "ci_high": 0.9776119402985075,
+      "n_queries": 140,
+      "n_documents": 55
+    },
+    {
+      "metric": "ndcg_at_10",
+      "qtype": null,
+      "intent": "Comparison / Trade-off",
+      "value": 0.9287055071516124,
+      "ci_low": 0.8940365849169842,
+      "ci_high": 0.9645730855773176,
+      "n_queries": 140,
+      "n_documents": 56
+    },
+    {
+      "metric": "recall_at_100",
+      "qtype": null,
+      "intent": "Comparison / Trade-off",
+      "value": 0.9857142857142858,
+      "ci_low": 0.9651162790697675,
+      "ci_high": 1.0,
+      "n_queries": 140,
+      "n_documents": 56
+    },
+    {
+      "metric": "mrr_at_10",
+      "qtype": null,
+      "intent": "Comparison / Trade-off",
+      "value": 0.9100170068027211,
+      "ci_low": 0.8682753446488912,
+      "ci_high": 0.9540637643062677,
+      "n_queries": 140,
+      "n_documents": 56
+    },
+    {
+      "metric": "ndcg_at_10",
+      "qtype": null,
+      "intent": "Definition / Principle",
+      "value": 0.8075568660542675,
+      "ci_low": 0.7526299496626238,
+      "ci_high": 0.8576964594592044,
+      "n_queries": 140,
+      "n_documents": 63
+    },
+    {
+      "metric": "recall_at_100",
+      "qtype": null,
+      "intent": "Definition / Principle",
+      "value": 0.9428571428571428,
+      "ci_low": 0.9044117647058824,
+      "ci_high": 0.9779491687979539,
+      "n_queries": 140,
+      "n_documents": 63
+    },
+    {
+      "metric": "mrr_at_10",
+      "qtype": null,
+      "intent": "Definition / Principle",
+      "value": 0.7744642857142857,
+      "ci_low": 0.7137248774509806,
+      "ci_high": 0.8316677171574559,
+      "n_queries": 140,
+      "n_documents": 63
+    },
+    {
+      "metric": "ndcg_at_10",
+      "qtype": null,
+      "intent": "Numerical / Specification",
+      "value": 0.9147338430855229,
+      "ci_low": 0.8739696211658909,
+      "ci_high": 0.9492779037524917,
+      "n_queries": 140,
+      "n_documents": 65
+    },
+    {
+      "metric": "recall_at_100",
+      "qtype": null,
+      "intent": "Numerical / Specification",
+      "value": 0.9857142857142858,
+      "ci_low": 0.9637681159420289,
+      "ci_high": 1.0,
+      "n_queries": 140,
+      "n_documents": 65
+    },
+    {
+      "metric": "mrr_at_10",
+      "qtype": null,
+      "intent": "Numerical / Specification",
+      "value": 0.8934523809523809,
+      "ci_low": 0.8425843253968254,
+      "ci_high": 0.9365678401470905,
+      "n_queries": 140,
+      "n_documents": 65
+    },
+    {
+      "metric": "ndcg_at_10",
+      "qtype": null,
+      "intent": "Procedure / Operation",
+      "value": 0.9406740690439085,
+      "ci_low": 0.9058834361065736,
+      "ci_high": 0.9698610813119033,
+      "n_queries": 140,
+      "n_documents": 60
+    },
+    {
+      "metric": "recall_at_100",
+      "qtype": null,
+      "intent": "Procedure / Operation",
+      "value": 0.9928571428571429,
+      "ci_low": 0.9765625,
+      "ci_high": 1.0,
+      "n_queries": 140,
+      "n_documents": 60
+    },
+    {
+      "metric": "mrr_at_10",
+      "qtype": null,
+      "intent": "Procedure / Operation",
+      "value": 0.925,
+      "ci_low": 0.8827708760245903,
+      "ci_high": 0.962126400996264,
+      "n_queries": 140,
+      "n_documents": 60
+    },
+    {
+      "metric": "ndcg_at_10",
+      "qtype": "TAQ",
+      "intent": null,
+      "value": 0.8724555957296731,
+      "ci_low": 0.8399602836657034,
+      "ci_high": 0.9003577392607778,
+      "n_queries": 350,
+      "n_documents": 284
+    },
+    {
+      "metric": "recall_at_100",
+      "qtype": "TAQ",
+      "intent": null,
+      "value": 0.9571428571428572,
+      "ci_low": 0.9342287795389645,
+      "ci_high": 0.97675251549277,
+      "n_queries": 350,
+      "n_documents": 284
+    },
+    {
+      "metric": "mrr_at_10",
+      "qtype": "TAQ",
+      "intent": null,
+      "value": 0.8490986394557822,
+      "ci_low": 0.8127898377271263,
+      "ci_high": 0.8803420137346589,
+      "n_queries": 350,
+      "n_documents": 284
+    },
+    {
+      "metric": "ndcg_at_10",
+      "qtype": "TAQ",
+      "intent": "Anomaly / Risk",
+      "value": 0.9325663152564131,
+      "ci_low": 0.8770840113969619,
+      "ci_high": 0.9786116610583644,
+      "n_queries": 70,
+      "n_documents": 55
+    },
+    {
+      "metric": "recall_at_100",
+      "qtype": "TAQ",
+      "intent": "Anomaly / Risk",
+      "value": 0.9714285714285714,
+      "ci_low": 0.925,
+      "ci_high": 1.0,
+      "n_queries": 70,
+      "n_documents": 55
+    },
+    {
+      "metric": "mrr_at_10",
+      "qtype": "TAQ",
+      "intent": "Anomaly / Risk",
+      "value": 0.9242857142857144,
+      "ci_low": 0.862421875,
+      "ci_high": 0.9742929782082325,
+      "n_queries": 70,
+      "n_documents": 55
+    },
+    {
+      "metric": "ndcg_at_10",
+      "qtype": "TAQ",
+      "intent": "Comparison / Trade-off",
+      "value": 0.8998985943239443,
+      "ci_low": 0.852364659573952,
+      "ci_high": 0.9530491420720317,
+      "n_queries": 70,
+      "n_documents": 56
+    },
+    {
+      "metric": "recall_at_100",
+      "qtype": "TAQ",
+      "intent": "Comparison / Trade-off",
+      "value": 0.9714285714285714,
+      "ci_low": 0.9302325581395349,
+      "ci_high": 1.0,
+      "n_queries": 70,
+      "n_documents": 56
+    },
+    {
+      "metric": "mrr_at_10",
+      "qtype": "TAQ",
+      "intent": "Comparison / Trade-off",
+      "value": 0.8763265306122449,
+      "ci_low": 0.8193703231292516,
+      "ci_high": 0.9398357963875206,
+      "n_queries": 70,
+      "n_documents": 56
+    },
+    {
+      "metric": "ndcg_at_10",
+      "qtype": "TAQ",
+      "intent": "Definition / Principle",
+      "value": 0.7223152014306627,
+      "ci_low": 0.6282642815250341,
+      "ci_high": 0.8038663886800913,
+      "n_queries": 70,
+      "n_documents": 63
+    },
+    {
+      "metric": "recall_at_100",
+      "qtype": "TAQ",
+      "intent": "Definition / Principle",
+      "value": 0.8857142857142857,
+      "ci_low": 0.8088235294117647,
+      "ci_high": 0.9558983375959079,
+      "n_queries": 70,
+      "n_documents": 63
+    },
+    {
+      "metric": "mrr_at_10",
+      "qtype": "TAQ",
+      "intent": "Definition / Principle",
+      "value": 0.6829761904761904,
+      "ci_low": 0.5811523364920105,
+      "ci_high": 0.7708459595959596,
+      "n_queries": 70,
+      "n_documents": 63
+    },
+    {
+      "metric": "ndcg_at_10",
+      "qtype": "TAQ",
+      "intent": "Numerical / Specification",
+      "value": 0.8863819449709874,
+      "ci_low": 0.8283707369052713,
+      "ci_high": 0.9344710638013759,
+      "n_queries": 70,
+      "n_documents": 65
+    },
+    {
+      "metric": "recall_at_100",
+      "qtype": "TAQ",
+      "intent": "Numerical / Specification",
+      "value": 0.9714285714285714,
+      "ci_low": 0.927536231884058,
+      "ci_high": 1.0,
+      "n_queries": 70,
+      "n_documents": 65
+    },
+    {
+      "metric": "mrr_at_10",
+      "qtype": "TAQ",
+      "intent": "Numerical / Specification",
+      "value": 0.8583333333333334,
+      "ci_low": 0.7874364590093013,
+      "ci_high": 0.9166666666666666,
+      "n_queries": 70,
+      "n_documents": 65
+    },
+    {
+      "metric": "ndcg_at_10",
+      "qtype": "TAQ",
+      "intent": "Procedure / Operation",
+      "value": 0.9211159226663579,
+      "ci_low": 0.8668434279454561,
+      "ci_high": 0.9674509179138044,
+      "n_queries": 70,
+      "n_documents": 60
+    },
+    {
+      "metric": "recall_at_100",
+      "qtype": "TAQ",
+      "intent": "Procedure / Operation",
+      "value": 0.9857142857142858,
+      "ci_low": 0.953125,
+      "ci_high": 1.0,
+      "n_queries": 70,
+      "n_documents": 60
+    },
+    {
+      "metric": "mrr_at_10",
+      "qtype": "TAQ",
+      "intent": "Procedure / Operation",
+      "value": 0.9035714285714286,
+      "ci_low": 0.8437383395522389,
+      "ci_high": 0.9577611502347417,
+      "n_queries": 70,
+      "n_documents": 60
+    },
+    {
+      "metric": "ndcg_at_10",
+      "qtype": "TCQ",
+      "intent": null,
+      "value": 0.9450792643536935,
+      "ci_low": 0.9281264884505329,
+      "ci_high": 0.96052432872987,
+      "n_queries": 350,
+      "n_documents": 284
+    },
+    {
+      "metric": "recall_at_100",
+      "qtype": "TCQ",
+      "intent": null,
+      "value": 1.0,
+      "ci_low": 1.0,
+      "ci_high": 1.0,
+      "n_queries": 350,
+      "n_documents": 284
+    },
+    {
+      "metric": "mrr_at_10",
+      "qtype": "TCQ",
+      "intent": null,
+      "value": 0.9293129251700679,
+      "ci_low": 0.9084480243821258,
+      "ci_high": 0.9491300440466042,
+      "n_queries": 350,
+      "n_documents": 284
+    },
+    {
+      "metric": "ndcg_at_10",
+      "qtype": "TCQ",
+      "intent": "Anomaly / Risk",
+      "value": 0.9717674144897975,
+      "ci_low": 0.9494013446440338,
+      "ci_high": 0.9939496680913353,
+      "n_queries": 70,
+      "n_documents": 55
+    },
+    {
+      "metric": "recall_at_100",
+      "qtype": "TCQ",
+      "intent": "Anomaly / Risk",
+      "value": 1.0,
+      "ci_low": 1.0,
+      "ci_high": 1.0,
+      "n_queries": 70,
+      "n_documents": 55
+    },
+    {
+      "metric": "mrr_at_10",
+      "qtype": "TCQ",
+      "intent": "Anomaly / Risk",
+      "value": 0.9619047619047618,
+      "ci_low": 0.9318927488282326,
+      "ci_high": 0.9918032786885246,
+      "n_queries": 70,
+      "n_documents": 55
+    },
+    {
+      "metric": "ndcg_at_10",
+      "qtype": "TCQ",
+      "intent": "Comparison / Trade-off",
+      "value": 0.9575124199792806,
+      "ci_low": 0.9258928583043571,
+      "ci_high": 0.9855154958928576,
+      "n_queries": 70,
+      "n_documents": 56
+    },
+    {
+      "metric": "recall_at_100",
+      "qtype": "TCQ",
+      "intent": "Comparison / Trade-off",
+      "value": 1.0,
+      "ci_low": 1.0,
+      "ci_high": 1.0,
+      "n_queries": 70,
+      "n_documents": 56
+    },
+    {
+      "metric": "mrr_at_10",
+      "qtype": "TCQ",
+      "intent": "Comparison / Trade-off",
+      "value": 0.9437074829931973,
+      "ci_low": 0.9011232466393921,
+      "ci_high": 0.9805635245901639,
+      "n_queries": 70,
+      "n_documents": 56
+    },
+    {
+      "metric": "ndcg_at_10",
+      "qtype": "TCQ",
+      "intent": "Definition / Principle",
+      "value": 0.8927985306778722,
+      "ci_low": 0.8338726831848661,
+      "ci_high": 0.9421664729792385,
+      "n_queries": 70,
+      "n_documents": 63
+    },
+    {
+      "metric": "recall_at_100",
+      "qtype": "TCQ",
+      "intent": "Definition / Principle",
+      "value": 1.0,
+      "ci_low": 1.0,
+      "ci_high": 1.0,
+      "n_queries": 70,
+      "n_documents": 63
+    },
+    {
+      "metric": "mrr_at_10",
+      "qtype": "TCQ",
+      "intent": "Definition / Principle",
+      "value": 0.8659523809523809,
+      "ci_low": 0.7972687594268477,
+      "ci_high": 0.9241060606060606,
+      "n_queries": 70,
+      "n_documents": 63
+    },
+    {
+      "metric": "ndcg_at_10",
+      "qtype": "TCQ",
+      "intent": "Numerical / Specification",
+      "value": 0.9430857412000582,
+      "ci_low": 0.8990337817262852,
+      "ci_high": 0.9779895633419907,
+      "n_queries": 70,
+      "n_documents": 65
+    },
+    {
+      "metric": "recall_at_100",
+      "qtype": "TCQ",
+      "intent": "Numerical / Specification",
+      "value": 1.0,
+      "ci_low": 1.0,
+      "ci_high": 1.0,
+      "n_queries": 70,
+      "n_documents": 65
+    },
+    {
+      "metric": "mrr_at_10",
+      "qtype": "TCQ",
+      "intent": "Numerical / Specification",
+      "value": 0.9285714285714286,
+      "ci_low": 0.8768103184323331,
+      "ci_high": 0.9718407668231612,
+      "n_queries": 70,
+      "n_documents": 65
+    },
+    {
+      "metric": "ndcg_at_10",
+      "qtype": "TCQ",
+      "intent": "Procedure / Operation",
+      "value": 0.9602322154214591,
+      "ci_low": 0.930432908791446,
+      "ci_high": 0.9852453397399196,
+      "n_queries": 70,
+      "n_documents": 60
+    },
+    {
+      "metric": "recall_at_100",
+      "qtype": "TCQ",
+      "intent": "Procedure / Operation",
+      "value": 1.0,
+      "ci_low": 1.0,
+      "ci_high": 1.0,
+      "n_queries": 70,
+      "n_documents": 60
+    },
+    {
+      "metric": "mrr_at_10",
+      "qtype": "TCQ",
+      "intent": "Procedure / Operation",
+      "value": 0.9464285714285714,
+      "ci_low": 0.9066562499999999,
+      "ci_high": 0.9800192307692307,
+      "n_queries": 70,
+      "n_documents": 60
+    }
+  ]
+}
