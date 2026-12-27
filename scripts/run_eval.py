@@ -19,7 +19,7 @@ from preflight.eval.harness import evaluate, write_run
 from preflight.eval.splits import check_split, load_split
 from preflight.manifest import RunStart, build_manifest
 from preflight.paths import INDEX_DIR, RUNS_DIR, SPLITS_DIR, STELLA_DIR
-from preflight.retrieve.factory import build_pipeline, shared_dataset
+from preflight.retrieve.factory import build_pipeline, model_ids, shared_dataset
 from scripts.download_stella import verify_files
 
 SPLIT_FILE = SPLITS_DIR / "stella_split_v2.json"
@@ -61,6 +61,7 @@ def main(argv: list[str]) -> int:
         tuned_on=args.tuned_on,
         command=shlex.join(["python", "-m", "scripts.run_eval", *argv]),
         indexes=metas,
+        model_ids=model_ids(config),
     )
     run_dir = write_run(manifest, evaluation, args.runs_dir)
     print(f"{run_dir}  reportable={manifest.is_reportable}")

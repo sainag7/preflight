@@ -1,0 +1,202 @@
+"""The LLM client against a fake API. These tests are what stands between a bug and a bill."""
+
+from __future__ import annotations
+
+from concurrent.futures import ThreadPoolExecutor
+from pathlib import Path
+from types import SimpleNamespace
+from typing import Any
+
+import pytest
+
+from preflight.interfaces import LLMClient
+from preflight.llm import budget as budget_module
+from preflight.llm.budget import PRICES, Budget, BudgetExceeded, Price
+from preflight.llm.cache import DiskCache
+from preflight.llm.client import AnthropicClient
+
+HAIKU = "claude-haiku-5-5"
+SCHEMA = {"type": "object", "properties": {"n": {"type": "integer"}}, "required": ["n"]}
+
+
+class StatusError(Exception):
+    def __init__(self, status_code: int) -> None:
+        super().__init__(status_code)
+        self.status_code = status_code
+
+
+class FakeAPI:
+    """Fails with each of `errors` in turn, then answers."""
+
+    def __init__(self, text: str = "hello", stop: str = "end_turn", errors: Any = ()) -> None:
+        self.text, self.stop, self.errors = text, stop, list(errors)
+        self.requests: list[dict[str, Any]] = []
+
+    def __call__(self, **request: Any) -> Any:
+        self.requests.append(request)
+        if self.errors:
+            raise self.errors.pop(0)
+        return SimpleNamespace(
+            content=[
+                SimpleNamespace(type="thinking", thinking=""),
+                SimpleNamespace(type="text", text=self.text),
+            ],
+            usage=SimpleNamespace(input_tokens=1000, output_tokens=100),
+            stop_reason=self.stop,
+            model=HAIKU,
+        )
+
+
+COST = (1000 * 0.10 + 100 * 0.50) / 1e6
+
+
+def _client(tmp_path: Path, api: FakeAPI, cap: float = 1.0) -> tuple[AnthropicClient, Budget]:
+    budget = Budget(cap, tmp_path / "ledger.jsonl")
+    client = AnthropicClient(api, budget, DiskCache(tmp_path / "cache"), sleep=lambda _: None)
+    return client, budget
+
+
+def test_a_call_is_paid_once_and_then_comes_from_the_cache(tmp_path: Path):
+    api = FakeAPI()
+    client, budget = _client(tmp_path, api)
+    assert isinstance(client, LLMClient)
+    first = client.complete(model=HAIKU, prompt="hi", max_tokens=200)
+    again = client.complete(model=HAIKU, prompt="hi", max_tokens=200)
+    assert (first.text, first.cost_usd, first.cache_hit) == ("hello", pytest.approx(COST), False)
+    assert again == first.model_copy(update={"cache_hit": True})
+    assert len(api.requests) == 1
+    assert budget.spent() == pytest.approx(COST)
+
+
+@pytest.mark.parametrize(
+    "change",
+    [
+        {"model": "claude-sonnet-5-6"},
+        {"prompt": "other"},
+        {"system": "s"},
+        {"max_tokens": 201},
+        {"schema": SCHEMA},
+        {"params": {"output_config": {"effort": "low"}}},
+    ],
+)
+def test_anything_that_changes_the_request_misses_the_cache(tmp_path: Path, change: dict):
+    api = FakeAPI(text='{"n": 1}')
+    client, _ = _client(tmp_path, api)
+    base: dict[str, Any] = {"model": HAIKU, "prompt": "hi", "max_tokens": 200}
+    client.complete(**base)
+    client.complete(**base | change)
+    assert len(api.requests) == 2
+
+
+def test_nothing_is_sent_when_the_call_could_pass_the_cap(tmp_path: Path):
+    api = FakeAPI()
+    client, budget = _client(tmp_path, api, cap=0.0)
+    with pytest.raises(BudgetExceeded, match=r"\$0.00 cap"):
+        client.complete(model=HAIKU, prompt="hi", max_tokens=1)
+    assert api.requests == []
+    assert budget.spent() == 0
+
+
+def test_the_reservation_is_at_least_what_the_prompt_can_cost(tmp_path: Path):
+    """One byte per token is the worst case, so non-English text must count by bytes."""
+    prompt = "é" * 50_000
+    price = PRICES[HAIKU]
+    just_short = price.cost(100_000, 10)
+    client, _ = _client(tmp_path, FakeAPI(), cap=just_short)
+    with pytest.raises(BudgetExceeded):
+        client.complete(model=HAIKU, prompt=prompt, max_tokens=10)
+
+
+def test_the_cap_covers_earlier_runs_and_parallel_ones(tmp_path: Path):
+    Budget(1.0, tmp_path / "l").reserve(0.95)
+    with pytest.raises(BudgetExceeded):
+        Budget(1.0, tmp_path / "l").reserve(0.06)
+
+    def attempt(_: int) -> bool:
+        try:
+            Budget(1.0, tmp_path / "parallel").reserve(0.3)
+        except BudgetExceeded:
+            return False
+        return True
+
+    with ThreadPoolExecutor(8) as pool:
+        assert sum(pool.map(attempt, range(20))) == 3
+
+
+def test_busy_servers_are_retried_and_a_refused_request_costs_nothing(tmp_path: Path):
+    api = FakeAPI(errors=[StatusError(529), StatusError(429)])
+    client, budget = _client(tmp_path, api)
+    client.complete(model=HAIKU, prompt="hi", max_tokens=200)
+    assert len(api.requests) == 3
+    assert budget.spent() == pytest.approx(COST)
+
+    api = FakeAPI(errors=[StatusError(400)])
+    client, budget = _client(tmp_path / "b", api)
+    with pytest.raises(StatusError):
+        client.complete(model=HAIKU, prompt="hi", max_tokens=200)
+    assert (len(api.requests), budget.spent()) == (1, 0)
+
+
+def test_a_timeout_keeps_its_reservation_and_is_not_repeated(tmp_path: Path):
+    """The server may have answered and billed it."""
+    api = FakeAPI(errors=[TimeoutError()])
+    client, budget = _client(tmp_path, api)
+    with pytest.raises(TimeoutError):
+        client.complete(model=HAIKU, prompt="hi", max_tokens=200)
+    assert len(api.requests) == 1
+    assert budget.spent() > 0
+
+
+@pytest.mark.parametrize(
+    ("stop", "parsed", "calls"),
+    [
+        ("end_turn", {"n": 1}, 1),
+        ("refusal", None, 1),
+        ("max_tokens", None, 1),
+        # Sending it again can succeed, so it is not saved.
+        ("schema_enforcement_failed", None, 2),
+    ],
+)
+def test_only_a_finished_answer_is_parsed(tmp_path: Path, stop: str, parsed: Any, calls: int):
+    api = FakeAPI(text='{"n": 1}', stop=stop)
+    client, _ = _client(tmp_path, api)
+    for _ in range(2):
+        found = client.complete(model=HAIKU, prompt="hi", max_tokens=200, schema=SCHEMA)
+        assert (found.parsed, found.stop_reason) == (parsed, stop)
+    assert len(api.requests) == calls
+    assert api.requests[0]["output_config"]["format"] == {"type": "json_schema", "schema": SCHEMA}
+
+
+def test_costs_that_cannot_be_capped_are_refused(tmp_path: Path):
+    client, _ = _client(tmp_path, FakeAPI())
+    with pytest.raises(ValueError, match="no price"):
+        client.complete(model="claude-unknown", prompt="hi", max_tokens=1)
+    with pytest.raises(ValueError, match="tools"):
+        client.complete(model=HAIKU, prompt="hi", max_tokens=1, params={"tools": []})
+
+
+def test_long_prompts_cost_more_on_haiku():
+    price = Price(1, 10, long_input=2, long_output=20)
+    assert price.cost(100_000, 1000) == pytest.approx(0.11)
+    assert price.cost(100_001, 1000) == pytest.approx(0.220002)
+
+
+def test_the_cap_comes_from_the_environment_and_defaults_to_nothing(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+):
+    monkeypatch.setattr(budget_module, "DATA_DIR", tmp_path)
+    monkeypatch.setattr(budget_module, "REPO_ROOT", tmp_path)
+    monkeypatch.delenv("PREFLIGHT_DATA_DIR", raising=False)
+    monkeypatch.delenv("PREFLIGHT_LLM_BUDGET_USD", raising=False)
+    assert Budget.from_env().cap_usd == 0
+    monkeypatch.setenv("PREFLIGHT_LLM_BUDGET_USD", "2.5")
+    assert Budget.from_env().cap_usd == 2.5
+    for bad in ("nan", "inf", "-1"):
+        monkeypatch.setenv("PREFLIGHT_LLM_BUDGET_USD", bad)
+        with pytest.raises(ValueError, match="cap"):
+            Budget.from_env()
+    # In a worktree a fresh ledger would forget what was already spent.
+    (tmp_path / ".git").write_text("gitdir: elsewhere")
+    monkeypatch.setenv("PREFLIGHT_LLM_BUDGET_USD", "1")
+    with pytest.raises(RuntimeError, match="PREFLIGHT_DATA_DIR"):
+        Budget.from_env()

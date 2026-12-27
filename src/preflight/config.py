@@ -16,7 +16,8 @@ from pydantic import Field, model_validator
 from preflight.schemas import Contract, Corpus, config_digest
 
 # Used as keys next to retriever names in RetrievalResult.timings_ms.
-STAGE_NAMES = frozenset({"rewrite", "fusion", "rerank", "total"})
+# "passages" is the text store, listed next to the retrievers in a manifest.
+STAGE_NAMES = frozenset({"rewrite", "fusion", "rerank", "total", "passages"})
 
 
 class RetrieverConfig(Contract):

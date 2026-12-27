@@ -16,8 +16,7 @@ The file is `data/splits/stella_split_v2.json`, and its hash is in the manifest 
 ## Metrics
 - **Primary:** nDCG@10. **Secondary:** Recall@100, MRR@10. Each overall, by TCQ/TAQ, and by intent.
 - 95% bootstrap intervals and paired permutation tests, both resampling source documents.
-- Index size is in each manifest. Per-stage p50 and p95 latency and LLM cost per 1,000 queries are
-  measured in Phase 3.
+- Per-stage p50 and p95 latency, index size, and LLM cost per 1,000 queries.
 
 ## Phase 2 plan, written before any full-corpus dense score existed
 The rules below have not changed since. Two notes were added after the review. A quick setup check on dev
@@ -40,6 +39,35 @@ of the six is "the hybrid". Weight 0 means fusion doesn't help, and that would b
 We say one system is better only if the corrected p-value is below 0.05. Results by query type, other
 metrics and an even-weight RRF hybrid are shown for context, without claims.
 
+## Phase 3 plan, written before any reranker score existed
+Sai set the LLM budget to $0 for now, so this part covers only what runs locally. Query rewriting and LLM
+reranking wait for a budget and get their own plan. Before writing this we timed the three models on 100
+passages without looking at relevance.
+
+**Starting points:** BM25, and the Phase 2 hybrid (D-018).
+
+**Tuning,** on dev only (`scripts/tune_rerank.py`). For each starting point, try three cross-encoders (small,
+medium, large), reading the top 50 or top 100, with the cross-encoder's share of the final score from 0.1 to
+1.0 in steps of 0.1. Among settings within 0.005 of the best dev nDCG@10, take the fastest: smaller model
+first, then fewer passages, then the higher score, then the smaller share. This gives three systems:
+- `rerank_bm25` and `rerank_hybrid`: the choice for each starting point
+- `rerank_alone`: the choice among settings where the cross-encoder's share is 1.0, from either start
+
+**Test comparisons,** nDCG@10 on the 700 test queries, with Holm's correction. If tuning makes two of them the
+same pair, that pair is counted once.
+1. reranked BM25 against BM25
+2. reranked hybrid against the hybrid
+3. **reranked hybrid against BM25** (everything against nothing)
+4. reranked hybrid against reranked BM25 (is dense search worth it once there is a reranker?)
+5. the cross-encoder's own order against BM25
+
+**The default system** is chosen on dev, not on test. Start with BM25 and go through reranked BM25, the
+hybrid and the reranked hybrid in that order. Move to the next one only if it beats the current choice on
+dev with p below 0.05. Test results are reported whatever they say, and don't change the choice.
+
+**Latency** (`scripts/measure_latency.py`): 100 dev queries, one at a time, on Sai's Mac with nothing else of
+ours running. p50 and p95 for each stage. LLM cost per 1,000 queries comes from the run manifests.
+
 ## What counts as a reportable number
 `RunManifest.is_reportable` must be true: full corpus, the test or full split, an index of STELLA's exact
 text built from committed code, and code that did not change between the start and end of the run.
@@ -52,6 +80,10 @@ uv run --extra bench python -m scripts.run_eval --config configs/bm25_default.ya
 uv run --extra bench python -m scripts.build_dense --model arctic-embed-l-v2.0 --corpus stella  # hours
 uv run --extra bench python -m scripts.tune_fusion
 uv run --extra bench python -m scripts.run_eval --config configs/hybrid_normalized_avg.yaml --split test --tuned-on dev
+uv run --extra bench python -m scripts.build_passages --corpus stella
+uv run --extra bench python -m scripts.tune_rerank  # about 35 minutes
+uv run --extra bench python -m scripts.run_eval --config configs/rerank_hybrid.yaml --split test --tuned-on dev
+uv run --extra bench python -m scripts.measure_latency --config configs/rerank_hybrid.yaml
 uv run python -m scripts.render_results
 ```
 

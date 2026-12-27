@@ -8,12 +8,14 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from preflight.config import PipelineConfig, RetrieverConfig
+from preflight.config import PipelineConfig, RerankConfig, RetrieverConfig
 from preflight.index.bm25 import BM25Retriever
 from preflight.index.dense import DenseRetriever
+from preflight.index.store import PassageStore
 from preflight.paths import INDEX_DIR
 from preflight.retrieve.fusion import make_fuser
 from preflight.retrieve.pipeline import Pipeline
+from preflight.retrieve.rerank import RERANKERS, CrossEncoderReranker, CrossEncoderScorer
 from preflight.schemas import Corpus, DatasetRef, IndexMeta
 
 
@@ -35,19 +37,43 @@ def make_retriever(
     return BM25Retriever(path, **cfg.params)
 
 
+def store_path(corpus: Corpus, index_root: Path = INDEX_DIR) -> Path:
+    return index_root / f"passages-{corpus}"
+
+
+def make_reranker(cfg: RerankConfig, store: PassageStore) -> CrossEncoderReranker:
+    if cfg.method != "cross_encoder":
+        raise ValueError(f"unknown rerank method '{cfg.method}'")
+    params = dict(cfg.params)
+    weight = params.pop("weight")
+    return CrossEncoderReranker(CrossEncoderScorer(**params), store, weight=weight)
+
+
+def model_ids(config: PipelineConfig) -> dict[str, str]:
+    """Pinned models that no index records. The embedder is in its index's metadata."""
+    if not config.rerank:
+        return {}
+    return {"rerank": RERANKERS[config.rerank.params["model"]].model_id}
+
+
 def build_pipeline(
     config: PipelineConfig, index_root: Path = INDEX_DIR
 ) -> tuple[Pipeline, dict[str, IndexMeta]]:
     """Return the pipeline and what each of its indexes says it contains."""
-    if config.rewrite or config.rerank:
-        raise NotImplementedError("rewriting and reranking arrive in Phase 3")
+    if config.rewrite:
+        raise NotImplementedError("query rewriting needs an LLM budget, which is not set yet")
     fuser = make_fuser(config.fusion) if config.fusion else None
     retrievers = {
         name: make_retriever(cfg, config.corpus, index_root)
         for name, cfg in config.retrievers.items()
     }
-    pipeline = Pipeline(config, retrievers, fuser=fuser)
-    return pipeline, {name: r.meta for name, r in retrievers.items()}
+    metas = {name: r.meta for name, r in retrievers.items()}
+    reranker = None
+    if config.rerank:
+        store = PassageStore(store_path(config.corpus, index_root))
+        reranker = make_reranker(config.rerank, store)
+        metas["passages"] = store.meta
+    return Pipeline(config, retrievers, fuser=fuser, reranker=reranker), metas
 
 
 def shared_dataset(metas: dict[str, IndexMeta]) -> DatasetRef:
