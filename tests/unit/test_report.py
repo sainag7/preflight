@@ -90,7 +90,7 @@ def test_runs_that_are_not_comparable_are_refused():
         compare(_run("a", [1, 2, 1]), _run("b", [1, 2]))
 
 
-def test_a_run_that_cannot_be_reported_is_not_used(tmp_path: Path):
+def test_a_run_that_cannot_be_traced_is_not_used(tmp_path: Path):
     run = _run("a", [1, 2])
     directory = tmp_path / run.manifest.run_id
     directory.mkdir()
@@ -101,7 +101,7 @@ def test_a_run_that_cannot_be_reported_is_not_used(tmp_path: Path):
     )
     with pytest.raises(ValueError, match="no usable run"):
         load_run(tmp_path, "a", "test")
-    assert load_run(tmp_path, "a", "test", reportable=False) == run
+    assert load_run(tmp_path, "a", "test", traceable=False) == run
 
 
 def test_holm_by_hand():

@@ -21,3 +21,15 @@
   1.0 and counted as reportable. Indexes now carry a fingerprint of their text.
 - **A test that quietly read the real corpus.** It replaced the loader in a way that stopped working when
   an import moved. It failed instead of passing, and now replaces the loader directly.
+
+## Phase 2
+- **Fusion.** The hybrid looked better than BM25 on dev. On test the gain nearly vanished and is not
+  reliable. See `docs/RESULTS.md`.
+- **RRF.** With two of the three models, tuning gave the dense side no weight at all. With equal weights
+  it scored below BM25 alone.
+- **Half-precision vector lengths.** They were off by about 0.0002, enough to swap near-ties. Vectors are now
+  normalized again in single precision.
+- **Running tests during the embedding job.** The Mac was already short of memory, and two parts of the job
+  took up to twice as long.
+- **A batch of runs that never started.** The script wasn't executable, and the wrapper still reported
+  success. The missing runs gave it away, and the wrapper now passes failures on.

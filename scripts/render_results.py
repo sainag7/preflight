@@ -108,6 +108,7 @@ BLOCKS = {
     "fusion-tuning": lambda: hybrid.tuning_block(hybrid.load_tuning()),
     "ladder-test": lambda: hybrid.ladder_block(saved_run, "test"),
     "ladder-dev": lambda: hybrid.ladder_block(saved_run, "dev"),
+    "hybrid-full": lambda: scores_block("hybrid_normalized_avg", "full"),
     "comparisons": lambda: hybrid.comparisons_block(saved_run, hybrid.load_tuning()),
 }
 

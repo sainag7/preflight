@@ -108,3 +108,12 @@ precision left lengths off by about 0.0002, enough to swap near-ties.
 ## D-017: Embedding runs from its own worktree and can be resumed
 It takes about 30 hours. Vectors are saved every 20,000 passages. A build resumes only if the commit,
 model, library versions and corpus are unchanged, so one index can't mix two setups.
+
+## D-018: Both BM25 and the hybrid go into Phase 3
+Dev chose the hybrid, and test showed no reliable gain over BM25. Dropping the hybrid because of the test
+result would be tuning on test, and calling it better would be false. So Phase 3 tries rewriting and
+reranking on both, and dev decides. If the hybrid still adds nothing reliable, the simpler BM25 wins.
+
+## D-019: Dev runs can appear in tables but never back a claim
+`is_traceable` means committed code, clean indexes and the full corpus. `is_reportable` also requires the
+test or full split.

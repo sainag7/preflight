@@ -45,6 +45,9 @@ The 200k-distractor development corpus is for iteration only.
 ```bash
 uv run --extra bench python -m scripts.build_bm25 --corpus stella
 uv run --extra bench python -m scripts.run_eval --config configs/bm25_default.yaml --split full --tuned-on none
+uv run --extra bench python -m scripts.build_dense --model arctic-embed-l-v2.0 --corpus stella  # hours
+uv run --extra bench python -m scripts.tune_fusion
+uv run --extra bench python -m scripts.run_eval --config configs/hybrid_normalized_avg.yaml --split test --tuned-on dev
 uv run python -m scripts.render_results
 ```
 

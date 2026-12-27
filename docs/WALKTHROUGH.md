@@ -58,3 +58,38 @@ command that connects them and saves a traceable run.
 
 **What happened.** The baseline came out far above the paper's. `docs/RESULTS.md` has the
 investigation: check our number a second way, then find a setup that reproduces theirs.
+
+## Phase 2: does meaning help keywords?
+
+**What exists.** Three embedding models over the full corpus, exact dense search, two ways to merge
+rankings, and paired comparisons between systems.
+
+**How the vectors are made** (`scripts/build_dense.py`, `index/vectors.py`):
+1. Read passages in file order, 20,000 at a time, and embed them on the GPU.
+2. Check that every vector is finite and of length 1, then save the group and rename it into place.
+3. After an interruption, skip saved groups. Stop if the commit, model, libraries or corpus changed.
+4. When every passage is counted, write the metadata and give the index its final name.
+
+The job runs from its own git worktree, so editing code elsewhere doesn't affect it:
+```bash
+git worktree add --detach .claude/worktrees/embed-job HEAD
+cd .claude/worktrees/embed-job && uv sync --extra bench
+export PREFLIGHT_DATA_DIR=<main checkout>/data PREFLIGHT_INDEX_DIR=<main checkout>/indexes
+caffeinate -is uv run python -m scripts.build_dense --model arctic-embed-l-v2.0 --corpus stella
+```
+
+**How a hybrid search works**
+1. BM25 and dense search each return 1,000 passages.
+2. Dense search (`index/dense.py`) compares the query with every passage in single precision, keeps those
+   that could make the top 1,000, and scores them again in double precision.
+3. `retrieve/fusion.py` rescales each list to 0..1 and adds them with weights. RRF uses positions instead.
+
+**The parts worth understanding**
+- **Query prefixes.** Arctic models expect a short prefix on queries only. Leaving it out raises no error
+  and lowers accuracy, so it lives in the model registry (`index/embed.py`).
+- **Reproduce first.** Two models have published scores. Matching them shows that the prefix, pooling,
+  precision and search are right before anything is built on top.
+- **The plan came first.** With 66 setups to try, one will look good by luck. Tuning uses dev, and only five
+  comparisons were allowed on test (`eval/report.py`).
+
+**What happened.** The hybrid won on dev and roughly tied with BM25 on test.

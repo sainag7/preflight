@@ -1,5 +1,8 @@
 # Results
 
+**So far:** plain BM25 is still our best-supported system. Adding a dense model gave no reliable gain on
+the test queries.
+
 Tables are generated from `results/` by `python -m scripts.render_results`; a test checks that they
 match. Brackets are 95% intervals from resampling source documents (D-004).
 
@@ -120,9 +123,110 @@ Two things hold that setup back:
   a setup. Our baseline was committed before any run and has not changed, even though one variant
   scored slightly higher.
 
-## What it means for the project
+## What the baseline means for the project
 - Plain BM25, set up normally, scores above every model in the paper's Table 6 overall. The best of
   them, Nemotron, still leads on paraphrased Comparison and Numerical queries. The high
   score says as much about STELLA as about BM25: its queries reuse many of the passages' words.
 - There is little left to gain on keyword-style (TCQ) queries. The room is in paraphrased (TAQ) ones.
 - Adding a weaker dense model could lower the score. Phase 2 has to test that, not assume a gain.
+
+## Dense search and fusion
+
+The question was whether combining BM25 with a dense model beats BM25 alone. The setup checks, tuning
+rules and test comparisons were written in `EVAL.md` before any full-corpus dense score existed.
+
+**Setup check.** Two of our three models have published STELLA scores, and we reproduce both. nDCG@10 on
+all 1,000 queries:
+<!-- generated:dense-setup -->
+| Model | Queries | Published | Ours | Difference | Within 0.02? |
+|---|---|---|---|---|---|
+| Arctic-L v2.0 | All | 0.672 | 0.672 | -0.000 | yes |
+| | TCQ | 0.785 | 0.785 | +0.000 | |
+| | TAQ | 0.558 | 0.559 | +0.001 | |
+| BGE-M3 | All | 0.628 | 0.630 | +0.002 | yes |
+| | TCQ | 0.764 | 0.766 | +0.002 | |
+| | TAQ | 0.492 | 0.493 | +0.001 | |
+<!-- /generated:dense-setup -->
+
+**Tuning, on dev only.** nDCG@10 by weight given to the dense model. 0.0 is BM25 alone, 1.0 is dense alone,
+and bold is the choice:
+<!-- generated:fusion-tuning -->
+| Embedder and method | 0.0 | 0.1 | 0.2 | 0.3 | 0.4 | 0.5 | 0.6 | 0.7 | 0.8 | 0.9 | 1.0 |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| Arctic-L v2.0, rrf | 0.867 | **0.868** | 0.855 | 0.845 | 0.836 | 0.833 | 0.812 | 0.794 | 0.777 | 0.754 | 0.712 |
+| Arctic-L v2.0, normalized_avg | 0.867 | 0.872 | 0.875 | 0.884 | **0.894** | 0.875 | 0.857 | 0.830 | 0.800 | 0.746 | 0.712 |
+| Arctic-M v1.5, rrf | **0.867** | 0.865 | 0.859 | 0.848 | 0.838 | 0.827 | 0.808 | 0.790 | 0.779 | 0.761 | 0.714 |
+| Arctic-M v1.5, normalized_avg | 0.867 | 0.868 | 0.872 | 0.875 | **0.876** | 0.874 | 0.856 | 0.825 | 0.789 | 0.751 | 0.714 |
+| BGE-M3, rrf | **0.867** | 0.862 | 0.851 | 0.834 | 0.824 | 0.812 | 0.785 | 0.765 | 0.744 | 0.707 | 0.653 |
+| BGE-M3, normalized_avg | 0.867 | 0.872 | 0.872 | **0.875** | 0.871 | 0.859 | 0.838 | 0.796 | 0.746 | 0.707 | 0.653 |
+<!-- /generated:fusion-tuning -->
+
+Normalized averaging with Arctic-L did best, so that is "the hybrid". The tuned RRF rows give the dense
+model little or no weight.
+
+**Test queries:**
+<!-- generated:ladder-test -->
+| System | nDCG@10 | TCQ | TAQ | Recall@100 | MRR@10 |
+|---|---|---|---|---|---|
+| BM25 | 0.846 [0.821, 0.871] | 0.921 | 0.772 | 0.976 | 0.819 |
+| Arctic-L v2.0 | 0.655 [0.623, 0.685] | 0.774 | 0.536 | 0.906 | 0.606 |
+| Arctic-M v1.5 | 0.660 [0.629, 0.695] | 0.763 | 0.557 | 0.906 | 0.617 |
+| BGE-M3 | 0.620 [0.587, 0.653] | 0.759 | 0.480 | 0.869 | 0.573 |
+| BM25 + dense, RRF, equal weights | 0.786 [0.758, 0.811] | 0.864 | 0.708 | 0.984 | 0.745 |
+| BM25 + dense, RRF, tuned | 0.838 [0.813, 0.861] | 0.909 | 0.767 | 0.977 | 0.805 |
+| BM25 + dense, normalized average, tuned | 0.851 [0.828, 0.872] | 0.918 | 0.784 | 0.987 | 0.820 |
+<!-- /generated:ladder-test -->
+
+**The five planned comparisons,** on test, with Holm's correction for making five:
+<!-- generated:comparisons -->
+| Comparison | Difference in nDCG@10 | p | p, corrected | Verdict |
+|---|---|---|---|---|
+| Arctic-L v2.0 vs BM25 | -0.191 [-0.226, -0.162] | 0.0001 | 0.0005 | worse |
+| Arctic-M v1.5 vs BM25 | -0.186 [-0.220, -0.154] | 0.0001 | 0.0005 | worse |
+| BGE-M3 vs BM25 | -0.227 [-0.263, -0.194] | 0.0001 | 0.0005 | worse |
+| BM25 + dense, normalized average, tuned vs BM25 | +0.005 [-0.010, +0.019] | 0.5180 | 0.5180 | no reliable difference |
+| BM25 + dense, normalized average, tuned vs BM25 + dense, RRF, tuned | +0.013 [+0.004, +0.022] | 0.0083 | 0.0166 | better |
+<!-- /generated:comparisons -->
+
+**What this shows**
+- **Fusion does not reliably beat BM25 here.** Most of the gain seen on dev did not carry over to test.
+  Choosing the best of 66 setups on 300 queries favors lucky ones, which is why test was kept apart.
+- **Each dense model alone is clearly worse than BM25.**
+- **The method matters.** Normalized averaging beat tuned RRF. RRF uses only positions, so it can't tell a
+  clear BM25 win from a narrow one.
+- As observations only, without a planned test: RRF with equal weights, a common default, scored below
+  BM25 alone. The hybrid found slightly more of the relevant passages in its top 100, which could help a
+  reranker.
+
+**What it doesn't show.** STELLA's queries share many words with their passages, which favors BM25. Dense
+search may matter more for questions written by people. The interval also leaves room for a small gain
+or a small loss.
+
+**Dev queries,** where the choices were made. Not evidence of a gain:
+<!-- generated:ladder-dev -->
+| System | nDCG@10 | TCQ | TAQ | Recall@100 | MRR@10 |
+|---|---|---|---|---|---|
+| BM25 | 0.867 [0.836, 0.900] | 0.959 | 0.776 | 0.973 | 0.847 |
+| Arctic-L v2.0 | 0.712 [0.662, 0.759] | 0.811 | 0.613 | 0.953 | 0.673 |
+| Arctic-M v1.5 | 0.714 [0.668, 0.763] | 0.809 | 0.620 | 0.943 | 0.675 |
+| BGE-M3 | 0.653 [0.602, 0.704] | 0.782 | 0.525 | 0.910 | 0.612 |
+| BM25 + dense, RRF, equal weights | 0.833 [0.794, 0.869] | 0.909 | 0.756 | 0.987 | 0.796 |
+| BM25 + dense, RRF, tuned | 0.868 [0.839, 0.899] | 0.955 | 0.781 | 0.977 | 0.844 |
+| BM25 + dense, normalized average, tuned | 0.894 [0.863, 0.924] | 0.949 | 0.839 | 0.983 | 0.872 |
+<!-- /generated:ladder-dev -->
+
+**The hybrid on all 1,000 queries,** for comparison with the paper only:
+<!-- generated:hybrid-full -->
+| Queries | n | nDCG@10 | Recall@100 | MRR@10 |
+|---|---|---|---|---|
+| **All** | 1000 | 0.864 [0.844, 0.881] | 0.986 [0.978, 0.993] | 0.836 [0.812, 0.855] |
+| TCQ | 500 | 0.927 [0.912, 0.943] | 1.000 [1.000, 1.000] | 0.906 [0.885, 0.926] |
+| TAQ | 500 | 0.801 [0.772, 0.830] | 0.972 [0.957, 0.986] | 0.766 [0.734, 0.799] |
+| Anomaly / Risk | 200 | 0.928 [0.895, 0.956] | 0.990 [0.974, 1.000] | 0.913 [0.875, 0.946] |
+| Comparison / Trade-off | 200 | 0.881 [0.842, 0.924] | 0.990 [0.977, 1.000] | 0.856 [0.811, 0.905] |
+| Definition / Principle | 200 | 0.773 [0.722, 0.819] | 0.970 [0.944, 0.990] | 0.726 [0.670, 0.779] |
+| Numerical / Specification | 200 | 0.832 [0.789, 0.874] | 0.990 [0.974, 1.000] | 0.801 [0.748, 0.848] |
+| Procedure / Operation | 200 | 0.905 [0.868, 0.938] | 0.990 [0.973, 1.000] | 0.884 [0.840, 0.923] |
+
+Run `20261227T035619Z-hybrid_normalized_avg-full-33a09a`, commit `83c1648`. **Caveat:** tuned on the dev part (about 30%) of these queries.
+<!-- /generated:hybrid-full -->

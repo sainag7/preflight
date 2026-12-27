@@ -50,3 +50,27 @@ the index could change the metric. I break ties by passage ID, including at the 
 The paraphrased queries, where BM25 is clearly weaker. And STELLA's queries were written by an LLM that
 was reading the passage, so they share its words. Real students won't have the passage in front of
 them, which is why I report their questions separately.
+
+## Phase 2
+
+**1. You spent 30 hours embedding and got no reliable gain. Was it wasted?**
+No. The question was whether dense search helps on this benchmark, and now there is an answer with an
+interval. Many projects add a vector database without measuring it. I also know the result isn't a setup
+error, because the same code reproduces two published scores.
+
+**2. Why did the hybrid win on dev but not on test?**
+I tried 66 setups on 300 queries and kept the best, so part of its lead was luck. That is what a held-out
+test set is for. Reporting the dev number would have been wrong.
+
+**3. Why did normalized averaging beat RRF?**
+RRF keeps only positions. When BM25 is very sure of its first result, RRF treats that like any other first
+place, and a weaker model can outvote it. Normalized scores keep the size of the lead.
+
+**4. Why correct for five comparisons?**
+Each test has a chance of a false alarm, and five tests have five chances. Holm's method raises the
+p-values to account for that. The five were written down before the results, so I couldn't pick the
+flattering ones.
+
+**5. How do you search 2.4 million vectors without a vector database?**
+Exact search is one matrix product, done in blocks read from disk. It avoids approximation error in the
+benchmark. For a live app I would test an approximate index and report how much accuracy it loses.

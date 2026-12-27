@@ -32,14 +32,14 @@ class Comparison(Contract):
     n_queries: int
 
 
-def load_run(runs_dir: Path, config_id: str, split: str, *, reportable: bool = True) -> Run:
-    """The latest run of a config on a split. Never falls back to one that can't be reported."""
+def load_run(runs_dir: Path, config_id: str, split: str, *, traceable: bool = True) -> Run:
+    """The latest run of a config on a split. Never falls back to one that can't be traced."""
     found = []
     for path in runs_dir.glob("*/manifest.json"):
         manifest = RunManifest.model_validate_json(path.read_text())
         if (manifest.config["id"], manifest.split) != (config_id, split):
             continue
-        if manifest.is_reportable or not reportable:
+        if manifest.is_traceable or not traceable:
             found.append((manifest.started_at, path.parent, manifest))
     if not found:
         raise ValueError(f"no usable run of {config_id} on {split}")
