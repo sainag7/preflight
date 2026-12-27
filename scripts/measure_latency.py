@@ -22,6 +22,8 @@ from preflight.eval.splits import load_split
 from preflight.manifest import RunStart, describe_hardware
 from preflight.paths import REPO_ROOT, SPLITS_DIR
 from preflight.retrieve.factory import build_pipeline
+from preflight.retrieve.pipeline import Pipeline
+from preflight.schemas import Query
 from scripts.tune_fusion import dev_only
 
 OUT_DIR = REPO_ROOT / "results" / "latency"
@@ -41,6 +43,11 @@ def summarize(timings: Sequence[dict[str, float]]) -> dict[str, dict[str, float]
     }
 
 
+def time_queries(pipeline: Pipeline, queries: Sequence[Query]) -> list[dict[str, float]]:
+    """Each query's stage timings, run one at a time, without the warm-up queries."""
+    return [pipeline.run(q).timings_ms for q in queries][WARM_UP:]
+
+
 def main(argv: Sequence[str] | None = None) -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--config", type=Path, required=True)
@@ -53,7 +60,7 @@ def main(argv: Sequence[str] | None = None) -> None:
     # A fixed random sample, so every config answers the same queries in the same order.
     sample = random.Random(0).sample(dev, QUERIES + WARM_UP)
     pipeline, metas = build_pipeline(config)
-    timings = [pipeline.run(q).timings_ms for q in sample][WARM_UP:]
+    timings = time_queries(pipeline, sample)
     out = {
         "provenance": {
             "git_sha": start.git_sha,

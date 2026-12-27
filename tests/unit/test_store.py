@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import hashlib
+import sqlite3
 from pathlib import Path
 
 import pytest
@@ -8,6 +9,7 @@ import pytest
 from preflight.index.fingerprint import passage_row
 from preflight.index.store import PassageStore, build_store
 from preflight.schemas import DatasetRef, Passage
+from scripts import build_passages
 
 
 def _dataset(n: int) -> DatasetRef:
@@ -29,6 +31,22 @@ def test_an_unknown_id_is_an_error_not_a_gap(passages: list[Passage], tmp_path: 
     build_store(passages, tmp_path / "s", _dataset(len(passages)))
     with pytest.raises(KeyError, match="nope"):
         PassageStore(tmp_path / "s").texts([passages[0].passage_id, "nope"])
+
+
+def test_the_store_cannot_be_changed_through_the_reader(passages: list[Passage], tmp_path: Path):
+    build_store(passages, tmp_path / "s", _dataset(len(passages)))
+    with pytest.raises(sqlite3.OperationalError, match="readonly"):
+        PassageStore(tmp_path / "s")._db.execute("DELETE FROM passages")
+
+
+def test_the_corpus_is_verified_before_it_is_stored(monkeypatch: pytest.MonkeyPatch):
+    def corrupt(_: Path) -> None:
+        raise ValueError("wrong hash")
+
+    monkeypatch.setattr(build_passages, "verify_files", corrupt)
+    monkeypatch.setattr(build_passages, "build_store", lambda *_: pytest.fail("built anyway"))
+    with pytest.raises(ValueError, match="wrong hash"):
+        build_passages.main(["--corpus", "stella"])
 
 
 def test_an_incomplete_build_leaves_nothing_behind(passages: list[Passage], tmp_path: Path):

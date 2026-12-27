@@ -165,7 +165,7 @@ class VectorIndex:
 
     def blocks(self) -> Iterator[Vectors]:
         # Read whole files here instead of the memory maps. A full scan through the maps took
-        # several times longer when the index did not fit in memory (docs/RESULTS.md).
+        # several times longer when the index did not fit in memory (D-024).
         for path in self._paths:
             yield np.load(path)
 

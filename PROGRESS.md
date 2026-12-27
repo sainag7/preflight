@@ -51,7 +51,7 @@
 - [x] Default system chosen on dev: BM25 plus the medium cross-encoder (D-022)
 - [x] Latency per stage, disk and cost measured
 - [x] LLM client with a spending cap, a ledger and a cache. Never called for real
-- [ ] Independent review (`docs/REVIEWS/phase-3.md`)
+- [x] Independent review: results reproduced with separate code; findings closed (`docs/REVIEWS/phase-3.md`)
 - [ ] **Query rewriting (rung 3): not done.** Needs an LLM budget
 - [ ] **LLM reranking (rung 5): not done.** Needs an LLM budget
 - [ ] **Sai approves**

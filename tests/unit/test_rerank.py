@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import sys
+import time
 from collections.abc import Sequence
 from pathlib import Path
 from types import SimpleNamespace
@@ -15,6 +16,7 @@ from preflight.retrieve.checks import check_ranking
 from preflight.retrieve.pipeline import Pipeline
 from preflight.retrieve.rerank import RERANKERS, CrossEncoderReranker, CrossEncoderScorer, blend
 from preflight.schemas import Candidate, Query
+from scripts.measure_latency import WARM_UP, time_queries
 from tests.fakes import RawRetriever
 from tests.unit.test_factory import FakeBM25, _meta
 
@@ -178,6 +180,33 @@ def test_the_manifest_names_the_pinned_reranker():
     }
     # Copied from the Hub. A changed revision would silently change scores.
     assert [s.revision[:8] for s in RERANKERS.values()] == ["233902d2", "f7481e60", "953dc6f6"]
+
+
+def test_the_whole_pool_is_read_before_the_list_is_cut():
+    """The best passage is third in the pool. Cutting first would lose it."""
+    assert [c.passage_id for c in _rerank(1.0, k=1)] == ["c"]
+
+
+def test_the_total_time_includes_reranking():
+    config = PipelineConfig.model_validate(
+        {
+            "id": "x",
+            "corpus": "fixture",
+            "retrievers": {"bm25": {"impl": "fake", "top_k": 4}},
+            "rerank": {"method": "cross_encoder", "top_k": 4, "out_k": 4},
+        }
+    )
+
+    class SlowScorer(FakeScorer):
+        def scores(self, query: str, passages: Sequence[str]) -> list[float]:
+            time.sleep(0.02)
+            return super().scores(query, passages)
+
+    reranker = CrossEncoderReranker(SlowScorer(), FakeStore(), weight=1)
+    pipeline = Pipeline(config, {"bm25": RawRetriever(POOL)}, reranker=reranker)
+    found = time_queries(pipeline, [QUERY] * (WARM_UP + 2))
+    assert len(found) == 2
+    assert all(t["total"] >= t["rerank"] >= 20 for t in found)
 
 
 def test_a_reranked_pipeline_reads_only_the_top_of_the_list():

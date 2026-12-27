@@ -15,7 +15,7 @@ from preflight.interfaces import LLMClient
 from preflight.llm import budget as budget_module
 from preflight.llm.budget import PRICES, Budget, BudgetExceeded, Price
 from preflight.llm.cache import DiskCache
-from preflight.llm.client import AnthropicClient
+from preflight.llm.client import OVERHEAD_TOKENS, AnthropicClient
 
 HAIKU = "claude-haiku-5-5"
 SCHEMA = {"type": "object", "properties": {"n": {"type": "integer"}}, "required": ["n"]}
@@ -122,7 +122,8 @@ def test_tokens_from_prompt_caching_are_paid_for_too(tmp_path: Path):
     api.usage.cache_read_input_tokens = 700
     client, budget = _client(tmp_path, api)
     assert client.complete(model=HAIKU, prompt="hi", max_tokens=200).input_tokens == 2000
-    assert budget.spent() == pytest.approx(PRICES[HAIKU].cost(2000, 100))
+    # Writing to the prompt cache can cost double.
+    assert budget.spent() == pytest.approx(PRICES[HAIKU].cost(2300, 100))
 
 
 def test_the_real_client_never_repeats_a_request_on_its_own(
@@ -208,6 +209,114 @@ def test_only_a_finished_answer_is_parsed(tmp_path: Path, stop: str, parsed: Any
         assert (found.parsed, found.stop_reason) == (parsed, stop)
     assert len(api.requests) == calls
     assert api.requests[0]["output_config"]["format"] == {"type": "json_schema", "schema": SCHEMA}
+
+
+@pytest.mark.parametrize("status", [200, 408, 500, 502, 503, 504, None])
+def test_a_failure_that_may_have_been_billed_keeps_its_reservation(tmp_path: Path, status: Any):
+    """200 is a reply that the SDK could not read: the work was done and billed."""
+    error = TimeoutError() if status is None else StatusError(status)
+    api = FakeAPI(errors=[error] * 9)
+    client, budget = _client(tmp_path, api)
+    with pytest.raises(type(error)):
+        client.complete(model=HAIKU, prompt="hi", max_tokens=200)
+    one = budget.spent() / len(api.requests)
+    assert one >= PRICES[HAIKU].cost(OVERHEAD_TOKENS, 200)
+    # Every attempt may have been billed, so every attempt is counted.
+    assert len(api.requests) == (5 if status in {500, 502, 503, 504} else 1)
+
+
+def test_a_retry_after_a_server_error_must_fit_under_the_cap_too(tmp_path: Path):
+    api = FakeAPI(errors=[StatusError(504)] * 9)
+    most = PRICES[HAIKU].cost(OVERHEAD_TOKENS + 300, 200)
+    client, budget = _client(tmp_path, api, cap=1.5 * most)
+    with pytest.raises(BudgetExceeded):
+        client.complete(model=HAIKU, prompt="hi", max_tokens=200)
+    assert len(api.requests) == 1
+    assert budget.spent() <= budget.cap_usd
+
+
+def test_retries_wait_longer_each_time_and_then_give_up(tmp_path: Path):
+    waits: list[float] = []
+    api = FakeAPI(errors=[StatusError(429)] * 9)
+    budget = Budget(1.0, tmp_path / "ledger.jsonl")
+    client = AnthropicClient(api, budget, DiskCache(tmp_path / "cache"), sleep=waits.append)
+    with pytest.raises(StatusError):
+        client.complete(model=HAIKU, prompt="hi", max_tokens=200)
+    assert (len(api.requests), waits, budget.spent()) == (5, [2, 4, 8, 16], 0)
+
+
+@pytest.mark.parametrize("bad", [float("nan"), float("inf"), -1.0])
+def test_a_bad_amount_never_reaches_the_ledger(tmp_path: Path, bad: float):
+    budget = Budget(1.0, tmp_path / "ledger.jsonl")
+    with pytest.raises(ValueError, match="amount"):
+        budget.reserve(bad)
+    receipt = budget.reserve(0.5)
+    with pytest.raises(ValueError, match="amount"):
+        budget.settle(receipt, bad)
+    assert budget.spent() == 0.5
+
+
+@pytest.mark.parametrize("max_tokens", [0, -(10**9)])
+def test_a_nonsense_answer_length_is_not_sent(tmp_path: Path, max_tokens: int):
+    api = FakeAPI()
+    client, _ = _client(tmp_path, api)
+    with pytest.raises(ValueError, match="max_tokens"):
+        client.complete(model=HAIKU, prompt="hi", max_tokens=max_tokens)
+    assert api.requests == []
+
+
+def test_a_call_that_costs_more_than_reserved_is_recorded_and_stops_the_run(tmp_path: Path):
+    api = FakeAPI()
+    api.usage.output_tokens = 1_000_000
+    client, budget = _client(tmp_path, api)
+    with pytest.raises(BudgetExceeded, match="only"):
+        client.complete(model=HAIKU, prompt="hi", max_tokens=200)
+    assert budget.spent() == pytest.approx(PRICES[HAIKU].cost(1000, 1_000_000))
+    # It was paid for, so the answer is kept.
+    assert client.complete(model=HAIKU, prompt="hi", max_tokens=200).cache_hit
+
+
+@pytest.mark.parametrize(
+    "extra",
+    [
+        {"system": "x" * 100_000},
+        {"schema": SCHEMA | {"description": "x" * 100_000}},
+        {},
+    ],
+    ids=["system", "schema", "what the API adds"],
+)
+def test_the_reservation_counts_everything_that_is_sent(tmp_path: Path, extra: dict[str, Any]):
+    tokens = 100_000 if extra else OVERHEAD_TOKENS
+    client, _ = _client(tmp_path, FakeAPI(), cap=PRICES[HAIKU].cost(tokens, 10))
+    with pytest.raises(BudgetExceeded):
+        client.complete(model=HAIKU, prompt="hi", max_tokens=10, **extra)
+
+
+def test_us_only_routing_is_never_used_because_it_costs_more(tmp_path: Path):
+    api = FakeAPI()
+    client, _ = _client(tmp_path, api)
+    client.complete(model=HAIKU, prompt="hi", max_tokens=200)
+    assert api.requests[0]["inference_geo"] == "global"
+
+
+def test_prices_are_the_published_ones():
+    """Copied from the pricing page on 2026-12-27. Check it again before changing either copy."""
+    million = {m: (p.input, p.output, p.long_input, p.long_output) for m, p in PRICES.items()}
+    assert million == {
+        "claude-haiku-5-5": (0.10, 0.50, 0.50, 2.50),
+        "claude-sonnet-5-6": (2, 10, None, None),
+        "claude-opus-5-6": (4, 20, None, None),
+    }
+
+
+def test_threads_can_save_the_same_answer_at_once(tmp_path: Path):
+    client, _ = _client(tmp_path, FakeAPI())
+    saved = client.complete(model=HAIKU, prompt="hi", max_tokens=200)
+    cache = DiskCache(tmp_path / "shared")
+    with ThreadPoolExecutor(8) as pool:
+        list(pool.map(lambda _: cache.put({"a": 1}, saved), range(200)))
+    assert cache.get({"a": 1}) == saved
+    assert [p.suffix for p in (tmp_path / "shared").rglob("*") if p.is_file()] == [".json"]
 
 
 def test_costs_that_cannot_be_capped_are_refused(tmp_path: Path):

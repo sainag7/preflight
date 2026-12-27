@@ -318,6 +318,8 @@ scored lower.
 - Disk covers the search indexes and the passage text, not the models' weights.
 - Dense search is slow because it reads every stored vector from disk for each query. An approximate index
   should be much faster, but we have not measured one.
+- Dense times vary between runs, depending on how much memory is free. The last two rows do the same work, so
+  the difference between them is noise.
 - BM25 takes longer inside the hybrid. A likely cause is that the dense vectors push its index out of memory.
 
 **What this shows**
@@ -362,3 +364,9 @@ test results were known, so that the default has a number to compare:
 
 Run `20261227T105452Z-rerank_bm25-full-05f08e`, commit `13292dc`. **Caveat:** tuned on the dev part (about 30%) of these queries.
 <!-- /generated:rerank-full -->
+
+We had already run the reranked hybrid on all 1,000 queries, because we expected it to be the main system. It
+scores about the same, and the run changed no choice:
+<!-- generated:rerank-hybrid-full -->
+nDCG@10 0.919 [0.904, 0.934], run `20261227T101915Z-rerank_hybrid-full-0583d5`.
+<!-- /generated:rerank-hybrid-full -->

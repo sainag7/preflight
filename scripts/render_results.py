@@ -51,6 +51,12 @@ def scores_block(config_id: str, split: str) -> str:
     return "\n".join([*lines, "", note])
 
 
+def headline(config_id: str, split: str) -> str:
+    """One sentence for a run that is worth disclosing but not a table."""
+    manifest, metrics = load_run(config_id, split)
+    return f"nDCG@10 {_cell(metrics.get('ndcg_at_10'))}, run `{manifest.run_id}`."
+
+
 def check_block() -> str:
     check = json.loads(CHECK.read_text())
     _, metrics = load_run("bm25_default", "full")
@@ -118,6 +124,7 @@ BLOCKS = {
     "rerank-latency": lambda: rerank.latency_block(saved_run),
     "rerank-dev": lambda: rerank.ladder_block(saved_run, "dev"),
     "rerank-full": lambda: scores_block("rerank_bm25", "full"),
+    "rerank-hybrid-full": lambda: headline("rerank_hybrid", "full"),
 }
 
 

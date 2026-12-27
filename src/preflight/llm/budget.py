@@ -1,8 +1,8 @@
 """A hard cap on paid LLM calls, checked before each call and remembered between runs.
 
 Before a call, the most it could cost is reserved in a ledger file. Afterwards the real cost
-replaces the reservation. A crash in between leaves the reservation in place, so the total can
-be too high but never too low.
+replaces the reservation. If the real cost is unknown, because of a crash, a timeout or a server
+error, the reservation stays. So the total errs on the high side, as long as `PRICES` is right.
 """
 
 from __future__ import annotations
@@ -73,6 +73,7 @@ class Budget:
 
     def reserve(self, most_usd: float) -> str:
         """Set money aside, or raise if the call could pass the cap. Returns a receipt."""
+        _check(most_usd)
         with self._locked() as f:
             spent = _total(f)
             if spent + most_usd > self.cap_usd:
@@ -85,8 +86,16 @@ class Budget:
             return receipt
 
     def settle(self, receipt: str, actual_usd: float) -> None:
+        """Replace a reservation with the real cost. Raises if it was more than reserved."""
+        _check(actual_usd)
         with self._locked() as f:
+            reserved = _entries(f)[receipt]
             _append(f, receipt, actual_usd, "settled")
+        # Recorded first, then reported: a wrong price or ceiling must stop the run, not hide.
+        if actual_usd > reserved:
+            raise BudgetExceeded(
+                f"a call cost ${actual_usd:.4f} but only ${reserved:.4f} was reserved"
+            )
 
     @contextmanager
     def _locked(self) -> Iterator[IO[str]]:
@@ -97,13 +106,24 @@ class Budget:
             yield f
 
 
+def _check(usd: float) -> None:
+    # NaN compares false with everything, so one in the ledger would switch the cap off.
+    if not (math.isfinite(usd) and usd >= 0):
+        raise ValueError(f"an amount must be zero or more, got {usd}")
+
+
 def _total(f: IO[str]) -> float:
+    return sum(_entries(f).values())
+
+
+def _entries(f: IO[str]) -> dict[str, float]:
+    """The latest amount for each receipt."""
     f.seek(0)
     latest: dict[str, float] = {}
     for line in f:
         entry = json.loads(line)
         latest[entry["receipt"]] = entry["usd"]
-    return sum(latest.values())
+    return latest
 
 
 def _append(f: IO[str], receipt: str, usd: float, state: str) -> None:

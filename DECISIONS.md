@@ -142,9 +142,13 @@ without loading the corpus. The file records its commit and text fingerprint lik
 
 ## D-024: Dense search reads whole vector files instead of mapping them
 Memory-mapped files were read in small pieces, and a query spent most of its time waiting for the disk.
-Reading each file whole was several times faster. Rerunning the hybrid on dev gave a byte-identical file.
+Reading each file whole was several times faster in a quick check, whose timings we did not save. Rerunning
+the hybrid on dev gave a byte-identical file.
 
 ## D-025: Paid LLM calls need a cap, and the cap is $0
 Sai set $0 for now, so query rewriting and LLM reranking are not done. The client reserves the most a call
-could cost before sending it, keeps a ledger between runs, and refuses models without a known price.
+could cost before sending it, keeps a ledger between runs, and refuses models without a known price. A
+timeout or server error counts as billed, because the docs don't say that it isn't.
+**Limits:** the prices are a copy that can go out of date, and a second clone of the repo would start its own
+empty ledger. Set a spending limit in the Claude Console too, as a backstop.
 `anthropic` is an optional extra, approved by Sai. The client has been tested only against fakes.

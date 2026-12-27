@@ -7,7 +7,7 @@ from __future__ import annotations
 
 import hashlib
 import json
-import os
+import uuid
 from collections.abc import Mapping
 from pathlib import Path
 from typing import Any
@@ -30,8 +30,9 @@ class DiskCache:
         path.parent.mkdir(parents=True, exist_ok=True)
         # The request is stored too, so a saved answer can be read and checked on its own.
         body = {"request": request, "response": response.model_dump()}
-        # Renamed into place, so a crash can't leave half a file that later fails to load.
-        partial = path.with_suffix(f".{os.getpid()}.partial")
+        # Renamed into place, so a crash can't leave half a file that later fails to load. The
+        # random name keeps threads that ask the same thing from sharing one partial file.
+        partial = path.with_suffix(f".{uuid.uuid4().hex}.partial")
         partial.write_text(json.dumps(body, indent=1, ensure_ascii=False) + "\n")
         partial.rename(path)
 

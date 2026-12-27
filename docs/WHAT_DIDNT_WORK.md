@@ -42,9 +42,12 @@
 - **The biggest reranker.** It scored below the medium one from both starting points on dev.
 - **The hybrid, again.** With a reranker on top, dense search still added nothing reliable, and it is the
   slowest part of a search.
-- **Dev scores were flattering again.** Both reranked systems scored lower on test than on dev, and so did
+- **Dev scores were flattering again.** All three reranked systems scored lower on test than on dev, and so did
   plain BM25, which has no tuned settings. So part of the drop is just harder queries.
-- **Memory-mapped vectors.** One dense query took many seconds, mostly waiting for the disk (D-024).
+- **Memory-mapped vectors.** One dense query took many seconds, mostly waiting for the disk (D-024). We
+  did not save those timings.
 - **Tests that missed real breaks.** We broke the new code on purpose in 26 ways, and 10 passed every test.
   Among them were the ledger's lock and the reranker's pinned version. Tests now catch all ten.
+- **The first spending guard.** We said its total could never be too low. The review showed that it could:
+  server errors and unreadable replies were recorded as free. It had never made a real call. Fixed.
 - **Query rewriting and LLM reranking** were not tried. The LLM budget is $0.

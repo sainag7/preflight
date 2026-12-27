@@ -19,6 +19,9 @@ from preflight.schemas import LLMResponse
 # allows for what the API adds around it, such as its instructions for structured output.
 OVERHEAD_TOKENS = 2_000
 RETRY_STATUS = frozenset({429, 500, 502, 503, 504, 529})
+# Statuses that say the request was turned away before any work was done. The docs don't say
+# whether other errors, such as a server that ran out of time, are billed, so we assume they are.
+FREE_STATUS = frozenset({400, 401, 402, 403, 404, 413, 422, 429, 529})
 ATTEMPTS = 5
 
 
@@ -63,9 +66,13 @@ class AnthropicClient:
     ) -> LLMResponse:
         if model not in PRICES:
             raise ValueError(f"no price for '{model}', so its cost can't be capped")
+        if max_tokens < 1:
+            raise ValueError(f"max_tokens must be at least 1, got {max_tokens}")
         request: dict[str, Any] = {
             "model": model,
             "max_tokens": max_tokens,
+            # A workspace can default to US-only inference, which costs more than `PRICES` says.
+            "inference_geo": "global",
             "messages": [{"role": "user", "content": prompt}],
         }
         if system is not None:
@@ -84,40 +91,40 @@ class AnthropicClient:
         if saved := self._cache.get(request):
             return saved.model_copy(update={"cache_hit": True})
         ceiling = len(json.dumps(request, ensure_ascii=False).encode()) + OVERHEAD_TOKENS
-        receipt = self._budget.reserve(PRICES[model].cost(ceiling, max_tokens))
-        message = self._send(request, receipt)
+        message, receipt = self._send(request, PRICES[model].cost(ceiling, max_tokens))
         response = _read(message, model, has_schema=schema is not None)
-        self._budget.settle(receipt, response.cost_usd)
-        # The API says that sending such a request again can succeed, so don't keep the failure.
+        # Saved before settling, so an answer that was paid for is kept even if settling raises.
+        # The API says that sending a failed schema again can succeed, so don't keep that one.
         if response.stop_reason != "schema_enforcement_failed":
             self._cache.put(request, response)
+        self._budget.settle(receipt, response.cost_usd)
         return response
 
-    def _send(self, request: dict[str, Any], receipt: str) -> Any:
+    def _send(self, request: dict[str, Any], most_usd: float) -> tuple[Any, str]:
+        """The reply and the receipt for it. Every attempt reserves its own money."""
         for attempt in range(1, ATTEMPTS + 1):
+            receipt = self._budget.reserve(most_usd)
             try:
-                return self._create(**request)
+                return self._create(**request), receipt
             except Exception as error:
                 status = getattr(error, "status_code", None)
-                if status in RETRY_STATUS and attempt < ATTEMPTS:
-                    self._sleep(2.0**attempt)
-                    continue
-                # An error status means the request was refused and not billed. Anything else,
-                # such as a timeout, may have been billed, so its reservation stays.
-                if status is not None:
+                # Otherwise it may have been billed, so its reservation stays.
+                if status in FREE_STATUS:
                     self._budget.settle(receipt, 0.0)
-                raise
+                if status not in RETRY_STATUS or attempt == ATTEMPTS:
+                    raise
+                self._sleep(2.0**attempt)
         raise AssertionError("unreachable")
 
 
 def _read(message: Any, model: str, *, has_schema: bool) -> LLMResponse:
     text = "".join(b.text for b in message.content if b.type == "text")
     usage = message.usage
-    # We never ask for prompt caching. If it happens anyway, count those tokens at full price.
-    cached = (getattr(usage, "cache_creation_input_tokens", None) or 0) + (
-        getattr(usage, "cache_read_input_tokens", None) or 0
-    )
-    input_tokens = usage.input_tokens + cached
+    # We never ask for prompt caching. If it happens anyway, count reads at full price and
+    # writes at double, the most either can cost.
+    written = getattr(usage, "cache_creation_input_tokens", None) or 0
+    read = getattr(usage, "cache_read_input_tokens", None) or 0
+    input_tokens = usage.input_tokens + written + read
     # Only a finished answer is sure to match the schema. A refusal or a cut-off one is not.
     finished = has_schema and message.stop_reason == "end_turn"
     return LLMResponse(
@@ -127,5 +134,5 @@ def _read(message: Any, model: str, *, has_schema: bool) -> LLMResponse:
         stop_reason=message.stop_reason,
         input_tokens=input_tokens,
         output_tokens=usage.output_tokens,
-        cost_usd=PRICES[model].cost(input_tokens, usage.output_tokens),
+        cost_usd=PRICES[model].cost(input_tokens + written, usage.output_tokens),
     )

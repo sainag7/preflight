@@ -113,7 +113,8 @@ can't spend more than a cap. The cap is $0 for now, so query rewriting and LLM r
 - **Batches follow the first stage's order.** Padding shifts scores slightly, so with fixed batches the top 50
   score the same whether 50 or 100 passages are read.
 - **The spending cap** (`llm/budget.py`). Before a call, the most it could cost is reserved in a ledger. The
-  real cost replaces it afterwards. A crash or timeout leaves the reservation, so the total is never too low.
+  real cost replaces it afterwards. A crash, timeout or server error leaves the reservation, because the call may have
+  been billed. A call that costs more than its reservation stops the run.
 - **The LLM cache** (`llm/cache.py`). Models don't repeat themselves exactly. Saved answers make a rerun free
   and identical.
 
