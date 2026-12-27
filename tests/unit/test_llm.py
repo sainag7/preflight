@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import sys
+import time
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 from types import SimpleNamespace
@@ -31,6 +33,7 @@ class FakeAPI:
     def __init__(self, text: str = "hello", stop: str = "end_turn", errors: Any = ()) -> None:
         self.text, self.stop, self.errors = text, stop, list(errors)
         self.requests: list[dict[str, Any]] = []
+        self.usage = SimpleNamespace(input_tokens=1000, output_tokens=100)
 
     def __call__(self, **request: Any) -> Any:
         self.requests.append(request)
@@ -41,7 +44,7 @@ class FakeAPI:
                 SimpleNamespace(type="thinking", thinking=""),
                 SimpleNamespace(type="text", text=self.text),
             ],
-            usage=SimpleNamespace(input_tokens=1000, output_tokens=100),
+            usage=self.usage,
             stop_reason=self.stop,
             model=HAIKU,
         )
@@ -107,10 +110,50 @@ def test_the_reservation_is_at_least_what_the_prompt_can_cost(tmp_path: Path):
         client.complete(model=HAIKU, prompt=prompt, max_tokens=10)
 
 
-def test_the_cap_covers_earlier_runs_and_parallel_ones(tmp_path: Path):
+def test_the_reservation_covers_the_longest_possible_answer(tmp_path: Path):
+    client, _ = _client(tmp_path, FakeAPI(), cap=PRICES[HAIKU].cost(0, 1_000_000))
+    with pytest.raises(BudgetExceeded):
+        client.complete(model=HAIKU, prompt="hi", max_tokens=1_000_000)
+
+
+def test_tokens_from_prompt_caching_are_paid_for_too(tmp_path: Path):
+    api = FakeAPI()
+    api.usage.cache_creation_input_tokens = 300
+    api.usage.cache_read_input_tokens = 700
+    client, budget = _client(tmp_path, api)
+    assert client.complete(model=HAIKU, prompt="hi", max_tokens=200).input_tokens == 2000
+    assert budget.spent() == pytest.approx(PRICES[HAIKU].cost(2000, 100))
+
+
+def test_the_real_client_never_repeats_a_request_on_its_own(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+):
+    """The SDK retries after a timeout, and that call may already have been billed."""
+    settings: dict[str, Any] = {}
+    sdk = SimpleNamespace(messages=SimpleNamespace(create=FakeAPI()))
+    fake = SimpleNamespace(Anthropic=lambda **kwargs: settings.update(kwargs) or sdk)
+    monkeypatch.setitem(sys.modules, "anthropic", fake)
+    monkeypatch.setenv("PREFLIGHT_DATA_DIR", str(tmp_path))
+    AnthropicClient.from_env()
+    assert settings == {"max_retries": 0}
+
+
+def test_the_cap_covers_earlier_runs_and_parallel_ones(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+):
     Budget(1.0, tmp_path / "l").reserve(0.95)
     with pytest.raises(BudgetExceeded):
         Budget(1.0, tmp_path / "l").reserve(0.06)
+
+    # A pause between reading the total and adding to it, where a missing lock would show.
+    total = budget_module._total
+
+    def slow_total(f: Any) -> float:
+        found = total(f)
+        time.sleep(0.005)
+        return found
+
+    monkeypatch.setattr(budget_module, "_total", slow_total)
 
     def attempt(_: int) -> bool:
         try:

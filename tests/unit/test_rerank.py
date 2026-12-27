@@ -1,6 +1,9 @@
 from __future__ import annotations
 
+import sys
 from collections.abc import Sequence
+from pathlib import Path
+from types import SimpleNamespace
 from typing import Any
 
 import pytest
@@ -13,6 +16,7 @@ from preflight.retrieve.pipeline import Pipeline
 from preflight.retrieve.rerank import RERANKERS, CrossEncoderReranker, CrossEncoderScorer, blend
 from preflight.schemas import Candidate, Query
 from tests.fakes import RawRetriever
+from tests.unit.test_factory import FakeBM25, _meta
 
 QUERY = Query(query_id="q", text="fin flutter", qtype="user")
 POOL = [
@@ -64,6 +68,34 @@ def test_the_weight_goes_from_the_old_order_to_the_new_one():
     assert [c.passage_id for c in _rerank(1)] == ["c", "b", "d", "a"]
     for weight in (0, 0.5, 1):
         check_ranking("rerank", _rerank(weight, k=2), 2, allowed=["a", "b", "c", "d"])
+
+
+def test_equal_scores_are_ordered_by_id_whatever_came_first():
+    pool = [Candidate(passage_id=p, score=1.0) for p in ("z", "y", "x")]
+    assert [c.passage_id for c in blend(pool, [2.0, 2.0, 2.0], 0.5)] == ["x", "y", "z"]
+
+
+def test_the_model_is_loaded_with_the_pinned_settings(monkeypatch: pytest.MonkeyPatch):
+    """Each of these changes scores without raising an error."""
+    seen: dict[str, Any] = {}
+    raw = object()
+    torch = SimpleNamespace(
+        float16="half", float32="single", nn=SimpleNamespace(Identity=lambda: raw)
+    )
+    package = SimpleNamespace(CrossEncoder=lambda name, **kwargs: seen.update(kwargs, name=name))
+    monkeypatch.setitem(sys.modules, "torch", torch)
+    monkeypatch.setitem(sys.modules, "sentence_transformers", package)
+    for device, dtype in (("mps", "half"), ("cpu", "single")):
+        CrossEncoderScorer("bge-v2-m3", device=device, batch_size=25, max_length=512)
+        assert seen == {
+            "name": "BAAI/bge-reranker-v2-m3",
+            "revision": "953dc6f6f85a1b2dbfca4c34a2796e7dde08d41e",
+            "device": device,
+            "max_length": 512,
+            "local_files_only": True,
+            "model_kwargs": {"dtype": dtype},
+            "activation_fn": raw,
+        }
 
 
 def test_bad_input_is_refused():
@@ -164,3 +196,29 @@ def test_a_reranked_pipeline_reads_only_the_top_of_the_list():
     assert [c.passage_id for c in found.candidates] == ["c", "b", "a"]
     assert scorer.queries == ["fin flutter"]
     assert "rerank" in found.timings_ms
+
+
+def test_a_built_pipeline_records_which_texts_the_reranker_read(monkeypatch: pytest.MonkeyPatch):
+    opened: list[Path] = []
+
+    class Store(FakeStore):
+        meta = _meta(7)
+
+        def __init__(self, path: Path) -> None:
+            opened.append(path)
+
+    monkeypatch.setattr(factory, "BM25Retriever", FakeBM25)
+    monkeypatch.setattr(factory, "PassageStore", Store)
+    monkeypatch.setattr(factory, "CrossEncoderScorer", lambda *_, **__: FakeScorer())
+    config = PipelineConfig.model_validate(
+        {
+            "id": "x",
+            "corpus": "stella",
+            "retrievers": {"bm25": {"impl": "pyserini_bm25", "top_k": 50}},
+            "rerank": _config(PARAMS).model_dump(),
+        }
+    )
+    _, metas = factory.build_pipeline(config, Path("/ix"))
+    assert opened == [Path("/ix/passages-stella")]
+    assert metas["passages"] == Store.meta
+    assert set(metas) == {"bm25", "passages"}
