@@ -16,7 +16,7 @@ from collections.abc import Sequence
 from preflight.config import FusionConfig, PipelineConfig
 from preflight.data.stella import load_qrels, load_queries
 from preflight.eval.harness import evaluate
-from preflight.eval.splits import check_split, load_split
+from preflight.eval.splits import Split, check_split, load_split
 from preflight.manifest import RunStart
 from preflight.paths import INDEX_DIR, REPO_ROOT, SPLITS_DIR, STELLA_DIR
 from preflight.retrieve.factory import make_retriever
@@ -29,11 +29,19 @@ DENSE_CONFIGS = ("dense_arctic_l", "dense_arctic_m", "dense_bge_m3")
 METHODS = ("rrf", "normalized_avg")
 # Tenths, so that weights are exact in the configs.
 GRID = tuple(range(11))
+# The usual constant, not tuned (EVAL.md).
+RRF_K = 60
 
 
 def fusion_config(method: str, dense_tenths: int) -> FusionConfig:
     weights = {"bm25": (10 - dense_tenths) / 10, "dense": dense_tenths / 10}
-    return FusionConfig(method=method, top_k=1000, params={"weights": weights})
+    constant = {"k": RRF_K} if method == "rrf" else {}
+    return FusionConfig(method=method, top_k=1000, params={"weights": weights} | constant)
+
+
+def dev_only(queries: Sequence[Query], split: Split) -> list[Query]:
+    keep = set(split.dev)
+    return [q for q in queries if q.query_id in keep]
 
 
 def choose(rows: Sequence[dict]) -> dict:
@@ -65,8 +73,7 @@ def main() -> None:
     split = load_split(SPLITS_DIR / "stella_split_v2.json")
     everything = load_queries()
     check_split(split, everything)
-    dev = set(split.dev)
-    queries = [q for q in everything if q.query_id in dev]
+    queries = dev_only(everything, split)
 
     def search(config_id: str) -> list[list[Candidate]]:
         config = PipelineConfig.from_yaml(REPO_ROOT / "configs" / f"{config_id}.yaml")

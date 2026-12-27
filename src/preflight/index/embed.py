@@ -97,7 +97,7 @@ class SentenceTransformerEmbedder:
         if self.device == "mps":
             # Otherwise the allocator's cache keeps growing over a long run.
             self._torch.mps.empty_cache()
-        # Normalized again because lengths computed in half precision are off by about 0.0002,
-        # enough to swap passages with nearly equal scores.
+        # Normalized again because the model does it in half precision, which is less exact.
+        # Storing passages in half precision brings part of that error back (D-016).
         vectors = np.asarray(vectors, dtype=np.float32)
         return vectors / np.linalg.norm(vectors, axis=1, keepdims=True)

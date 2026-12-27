@@ -39,7 +39,8 @@
 - [x] Published Arctic-L and BGE-M3 scores reproduced
 - [x] Fusion tuned on dev; five planned test comparisons run. No reliable gain over BM25
       (`docs/RESULTS.md`)
-- [ ] Independent review
+- [x] Independent review: every headline number reproduced with separate code; findings closed
+      (`docs/REVIEWS/phase-2.md`)
 - [ ] **Sai approves**
 
 ## Decisions waiting for Sai
@@ -47,5 +48,6 @@
 - **Before Phase 4:** LLIS reuse terms. No scraping until then.
 
 ## Next: Phase 3
+First, measure single-query latency: the reviewer saw a hybrid query take many seconds on a busy Mac.
 Query rewriting, reranking, latency and cost. BM25 and the hybrid both go in as starting points, and dev
 decides between them (D-018).

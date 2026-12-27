@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from datetime import UTC, datetime
+from datetime import UTC, datetime, timedelta
 from pathlib import Path
 
 import pytest
@@ -90,18 +90,32 @@ def test_runs_that_are_not_comparable_are_refused():
         compare(_run("a", [1, 2, 1]), _run("b", [1, 2]))
 
 
-def test_a_run_that_cannot_be_traced_is_not_used(tmp_path: Path):
-    run = _run("a", [1, 2])
-    directory = tmp_path / run.manifest.run_id
+def _save(run: Run, runs_dir: Path) -> None:
+    directory = runs_dir / run.manifest.run_id
     directory.mkdir()
     (directory / "manifest.json").write_text(run.manifest.model_dump_json())
     (directory / "metrics.json").write_text(run.metrics.model_dump_json())
     (directory / "per_query.jsonl").write_text(
         "\n".join(r.model_dump_json() for r in run.rows) + "\n"
     )
+
+
+def test_a_run_that_cannot_be_traced_is_not_used(tmp_path: Path):
+    run = _run("a", [1, 2])
+    _save(run, tmp_path)
     with pytest.raises(ValueError, match="no usable run"):
         load_run(tmp_path, "a", "test")
     assert load_run(tmp_path, "a", "test", traceable=False) == run
+
+
+def test_the_latest_run_is_used(tmp_path: Path):
+    run = _run("a", [1, 2])
+    # Named so that neither alphabetical nor creation order gives the right answer by luck.
+    for name, days in (("r-b", 1), ("r-a", 2), ("r-c", 0)):
+        start = run.manifest.started_at + timedelta(days=days)
+        update = {"run_id": name, "started_at": start, "finished_at": start}
+        _save(run.model_copy(update={"manifest": run.manifest.model_copy(update=update)}), tmp_path)
+    assert load_run(tmp_path, "a", "test", traceable=False).manifest.run_id == "r-a"
 
 
 def test_holm_by_hand():

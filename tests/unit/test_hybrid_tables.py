@@ -9,6 +9,7 @@ import pytest
 from preflight.eval.harness import evaluate
 from preflight.eval.report import Run
 from preflight.schemas import Candidate, Qrel, Query, RetrievalResult
+from scripts import hybrid_tables
 from scripts.hybrid_tables import (
     DENSE,
     NAMES,
@@ -91,9 +92,18 @@ def test_verdicts_follow_direction_and_corrected_p():
     assert verdicts == [same, same, "worse", "better", "better"]
 
 
+def test_the_verdict_uses_the_corrected_p(monkeypatch: pytest.MonkeyPatch):
+    c = planned_comparisons(load, TUNING)[3][0].model_copy(update={"p_value": 0.03})
+    monkeypatch.setattr(hybrid_tables, "planned_comparisons", lambda *_: [(c, 0.09), (c, 0.04)])
+    lines = comparisons_block(load, TUNING).splitlines()[2:]
+    assert ["no reliable difference" in line for line in lines] == [True, False]
+
+
 def test_every_system_and_weight_appears():
     ladder = ladder_block(load, "test")
     assert all(f"| {name} |" in ladder for name in NAMES.values())
+    assert "flattering" in ladder_block(load, "dev")
+    assert "flattering" not in ladder
     assert tuning_block(TUNING).count("**0.600**") == 6
 
 

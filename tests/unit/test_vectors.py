@@ -128,3 +128,22 @@ def test_a_missing_shard_is_noticed_on_opening(passages: list[Passage], tmp_path
     (tmp_path / "ix" / "00001.npy").unlink()
     with pytest.raises(ValueError, match="expected 6"):
         VectorIndex(tmp_path / "ix")
+
+
+class Broken(HashEmbedder):
+    def embed_passages(self, texts: Any) -> Any:
+        return np.full((len(texts), self.dim), np.nan)
+
+
+def test_a_build_stops_on_broken_vectors(passages: list[Passage], tmp_path: Path):
+    with pytest.raises(ValueError, match="length 1"):
+        _build(passages, tmp_path / "ix", Broken())
+    assert not list(tmp_path.rglob("*.npy"))
+
+
+def test_a_resumed_build_checks_what_it_finds(passages: list[Passage], tmp_path: Path):
+    with pytest.raises(KeyboardInterrupt):
+        _build(passages, tmp_path / "ix", Interrupted(fail_after=1))
+    np.save(tmp_path / ".ix.building" / "00000.npy", np.zeros((4, HashEmbedder.dim)))
+    with pytest.raises(ValueError, match="length 1"):
+        _build(passages, tmp_path / "ix")

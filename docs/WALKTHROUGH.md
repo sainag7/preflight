@@ -90,6 +90,6 @@ caffeinate -is uv run python -m scripts.build_dense --model arctic-embed-l-v2.0 
 - **Reproduce first.** Two models have published scores. Matching them shows that the prefix, pooling,
   precision and search are right before anything is built on top.
 - **The plan came first.** With 66 setups to try, one will look good by luck. Tuning uses dev, and only five
-  comparisons were allowed on test (`eval/report.py`).
+  comparisons were allowed on test (`scripts/hybrid_tables.py`).
 
 **What happened.** The hybrid won on dev and roughly tied with BM25 on test.

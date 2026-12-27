@@ -164,6 +164,9 @@ and bold is the choice:
 Normalized averaging with Arctic-L did best, so that is "the hybrid". The tuned RRF rows give the dense
 model little or no weight.
 
+**Order of events.** As planned, Arctic-L and BGE-M3 were scored alone on all 1,000 queries, test included,
+before tuning. No hybrid touched test until its config was committed, and tuning read dev only.
+
 **Test queries:**
 <!-- generated:ladder-test -->
 | System | nDCG@10 | TCQ | TAQ | Recall@100 | MRR@10 |
@@ -190,10 +193,13 @@ model little or no weight.
 
 **What this shows**
 - **Fusion does not reliably beat BM25 here.** Most of the gain seen on dev did not carry over to test.
-  Choosing the best of 66 setups on 300 queries favors lucky ones, which is why test was kept apart.
+  Choosing the best of 66 setups favors lucky ones, and 300 queries are a small sample. The review estimates
+  that sampling explains more of the drop than choosing does.
 - **Each dense model alone is clearly worse than BM25.**
-- **The method matters.** Normalized averaging beat tuned RRF. RRF uses only positions, so it can't tell a
-  clear BM25 win from a narrow one.
+- **The method matters.** Normalized averaging beat tuned RRF. Checked afterwards: most of its advantage comes
+  from queries BM25 got wrong, where it moves more right answers to first place. A likely reason is that RRF
+  uses only positions. It can't tell a clear BM25 win from a narrow one, so tuning gave the dense model
+  little say.
 - As observations only, without a planned test: RRF with equal weights, a common default, scored below
   BM25 alone. The hybrid found slightly more of the relevant passages in its top 100, which could help a
   reranker.
@@ -202,7 +208,7 @@ model little or no weight.
 search may matter more for questions written by people. The interval also leaves room for a small gain
 or a small loss.
 
-**Dev queries,** where the choices were made. Not evidence of a gain:
+**Dev queries:**
 <!-- generated:ladder-dev -->
 | System | nDCG@10 | TCQ | TAQ | Recall@100 | MRR@10 |
 |---|---|---|---|---|---|
@@ -213,6 +219,8 @@ or a small loss.
 | BM25 + dense, RRF, equal weights | 0.833 [0.794, 0.869] | 0.909 | 0.756 | 0.987 | 0.796 |
 | BM25 + dense, RRF, tuned | 0.868 [0.839, 0.899] | 0.955 | 0.781 | 0.977 | 0.844 |
 | BM25 + dense, normalized average, tuned | 0.894 [0.863, 0.924] | 0.949 | 0.839 | 0.983 | 0.872 |
+
+Settings were chosen on these queries, so the hybrid scores are flattering.
 <!-- /generated:ladder-dev -->
 
 **The hybrid on all 1,000 queries,** for comparison with the paper only:

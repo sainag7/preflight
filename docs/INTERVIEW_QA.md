@@ -55,16 +55,20 @@ them, which is why I report their questions separately.
 
 **1. You spent 30 hours embedding and got no reliable gain. Was it wasted?**
 No. The question was whether dense search helps on this benchmark, and now there is an answer with an
-interval. Many projects add a vector database without measuring it. I also know the result isn't a setup
-error, because the same code reproduces two published scores.
+interval. Many projects add a vector database without measuring it. A setup error is unlikely: the same
+code reproduces two published scores, and a reviewer got the same hybrid score with separate search and
+fusion code.
 
 **2. Why did the hybrid win on dev but not on test?**
-I tried 66 setups on 300 queries and kept the best, so part of its lead was luck. That is what a held-out
-test set is for. Reporting the dev number would have been wrong.
+Two reasons. I kept the best of 66 setups, so part of its lead was luck. And 300 queries are a small sample,
+so scores differ between sets anyway; that is probably the larger part. A held-out test set guards against
+both.
 
 **3. Why did normalized averaging beat RRF?**
-RRF keeps only positions. When BM25 is very sure of its first result, RRF treats that like any other first
-place, and a weaker model can outvote it. Normalized scores keep the size of the lead.
+My first guess was that RRF overturns BM25's confident answers. The data said no: that almost never
+happens. Most of the difference is on queries BM25 got wrong. RRF only sees positions, so protecting BM25 meant
+giving the dense model very little weight, and then it could rarely help. Scores show when BM25's lead is
+narrow. That is my best explanation, found after the test, not a planned result.
 
 **4. Why correct for five comparisons?**
 Each test has a chance of a false alarm, and five tests have five chances. Holm's method raises the

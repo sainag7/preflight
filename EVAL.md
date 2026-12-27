@@ -19,7 +19,11 @@ The file is `data/splits/stella_split_v2.json`, and its hash is in the manifest 
 - Index size is in each manifest. Per-stage p50 and p95 latency and LLM cost per 1,000 queries are
   measured in Phase 3.
 
-## Phase 2 plan, written before any dense score existed
+## Phase 2 plan, written before any full-corpus dense score existed
+The rules below have not changed since. Two notes were added after the review. A quick setup check on dev
+queries and a few thousand passages (`scripts/diagnose/embedding_check.py`) ran before the plan was
+written. Tuning started alongside the BGE-M3 setup check instead of after it; the check passed.
+
 **Setup checks,** on all 1,000 queries: Arctic-L within 0.02 of its published nDCG@10 (0.672) and BGE-M3
 within 0.02 of its own (0.628). If one misses, explain it before using that model.
 

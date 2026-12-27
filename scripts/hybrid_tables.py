@@ -84,19 +84,16 @@ def ladder_block(load: Load, split: str) -> str:
         "| System | nDCG@10 | TCQ | TAQ | Recall@100 | MRR@10 |",
         "|---|---|---|---|---|---|",
     ]
-    caveats = set()
     for config_id, name in NAMES.items():
-        run = load(config_id, split)
-        m = run.metrics
-        if run.manifest.caveat:
-            name += " *"
-            caveats.add(run.manifest.caveat)
+        m = load(config_id, split).metrics
         lines.append(
             f"| {name} | {_interval(m.get('ndcg_at_10'))} | {m.get('ndcg_at_10', 'TCQ').value:.3f} "
             f"| {m.get('ndcg_at_10', 'TAQ').value:.3f} | {m.get('recall_at_100').value:.3f} "
             f"| {m.get('mrr_at_10').value:.3f} |"
         )
-    return "\n".join([*lines, *(f"\n\\* {c}." for c in sorted(caveats))])
+    if split == "dev":
+        lines += ["", "Settings were chosen on these queries, so the hybrid scores are flattering."]
+    return "\n".join(lines)
 
 
 def tuning_block(tuning: dict[str, Any]) -> str:

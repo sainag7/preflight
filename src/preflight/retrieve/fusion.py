@@ -55,9 +55,12 @@ class _WeightedFuser:
 
 
 class RRFFuser(_WeightedFuser):
-    """weight / (k + rank). A larger k makes the top ranks count for less."""
+    """weight / (k + rank). A larger k makes the top ranks count for less.
 
-    def __init__(self, weights: Mapping[str, float], k: int = 60) -> None:
+    `k` has no default, so the config, and with it the manifest, always records it.
+    """
+
+    def __init__(self, weights: Mapping[str, float], *, k: int) -> None:
         super().__init__(weights)
         if k < 0:
             raise ValueError("k must not be negative")
