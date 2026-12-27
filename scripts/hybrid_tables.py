@@ -118,17 +118,21 @@ def tuning_block(tuning: dict[str, Any]) -> str:
 
 
 def comparisons_block(load: Load, tuning: dict[str, Any]) -> str:
+    return comparison_rows(planned_comparisons(load, tuning), NAMES)
+
+
+def comparison_rows(found: list[tuple[Comparison, float]], names: dict[str, str]) -> str:
     lines = [
         "| Comparison | Difference in nDCG@10 | p | p, corrected | Verdict |",
         "|---|---|---|---|---|",
     ]
-    for c, corrected in planned_comparisons(load, tuning):
+    for c, corrected in found:
         if corrected >= 0.05:
             verdict = "no reliable difference"
         else:
             verdict = f"{'better' if c.difference > 0 else 'worse'}"
         lines.append(
-            f"| {NAMES[c.b]} vs {NAMES[c.a]} "
+            f"| {names[c.b]} vs {names[c.a]} "
             f"| {c.difference:+.3f} [{c.ci_low:+.3f}, {c.ci_high:+.3f}] "
             f"| {c.p_value:.4f} | {corrected:.4f} | {verdict} |"
         )
