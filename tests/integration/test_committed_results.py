@@ -6,12 +6,15 @@ import json
 
 import pytest
 
+from preflight.config import PipelineConfig
 from preflight.eval.harness import Metrics, QueryRow, summarize
 from preflight.eval.splits import load_split
-from preflight.paths import RUNS_DIR, SPLITS_DIR
+from preflight.paths import REPO_ROOT, RUNS_DIR, SPLITS_DIR
 from preflight.schemas import RunManifest
 from scripts.diagnose.bm25_gap import BASELINE
+from scripts.hybrid_tables import hybrids, load_tuning
 from scripts.render_results import CHECK, DOC, GAP, load_run, render
+from scripts.tune_fusion import DENSE_CONFIGS, GRID, METHODS, choose, fusion_config
 
 # Published numbers refer to this split. Changing it needs a new file, not a new hash here.
 SPLIT_V2 = "d8158ea01e07e970"
@@ -60,3 +63,41 @@ def test_a_separate_searcher_and_scorer_agree_with_the_real_run():
     # Not exact: Anserini and trec_eval each order ties in their own way.
     assert check["ndcg_at_10"] == pytest.approx(metrics.get("ndcg_at_10").value, abs=1e-3)
     assert check["recall_at_100"] == pytest.approx(metrics.get("recall_at_100").value, abs=1e-3)
+
+
+def test_tuning_saw_only_dev_and_chose_by_the_rule():
+    tuning, split = load_tuning(), load_split(SPLITS_DIR / "stella_split_v2.json")
+    assert (tuning["split_hash"], tuning["queries"]) == (split.hash, len(split.dev))
+    assert tuning["provenance"]["git_dirty"] is False
+    setups = [(d, m) for d in DENSE_CONFIGS for m in METHODS]
+    tried = [(r["dense"], r["method"], r["dense_tenths"]) for r in tuning["rows"]]
+    assert tried == [(d, m, t) for d, m in setups for t in GRID]
+    chosen = [
+        choose([r for r in tuning["rows"] if (r["dense"], r["method"]) == setup])
+        for setup in setups
+    ]
+    assert (chosen, choose(chosen)) == (tuning["chosen"], tuning["best"])
+
+
+def test_the_hybrid_configs_are_what_tuning_chose():
+    tuning = load_tuning()
+    embedder = tuning["best"]["dense"]
+    dense = PipelineConfig.from_yaml(REPO_ROOT / "configs" / f"{embedder}.yaml")
+    bm25 = PipelineConfig.from_yaml(REPO_ROOT / "configs" / "bm25_default.yaml")
+    weights = {r["method"]: r["dense_tenths"] for r in tuning["chosen"] if r["dense"] == embedder}
+    expected = {f"hybrid_{method}": (method, tenths) for method, tenths in weights.items()}
+    assert set(hybrids(tuning)) == set(expected)
+    for config_id, (method, tenths) in (expected | {"hybrid_rrf_even": ("rrf", 5)}).items():
+        config = PipelineConfig.from_yaml(REPO_ROOT / "configs" / f"{config_id}.yaml")
+        assert config.id == config_id
+        assert config.retrievers == bm25.retrievers | dense.retrievers
+        assert config.fusion == fusion_config(method, tenths)
+
+
+def test_a_hybrid_run_scores_what_tuning_said_it_would():
+    """The benchmark pipeline and the tuning script are separate callers of the same parts."""
+    tuning = load_tuning()
+    for row in tuning["chosen"]:
+        if row["dense"] == tuning["best"]["dense"]:
+            _, metrics = load_run(f"hybrid_{row['method']}", "dev")
+            assert metrics.get("ndcg_at_10").value == pytest.approx(row["ndcg_at_10"], abs=1e-12)

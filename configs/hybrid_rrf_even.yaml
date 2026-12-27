@@ -1,0 +1,7 @@
+# Rung 2. Common default: equal weights. Only the embedder was chosen on dev.
+id: hybrid_rrf_even
+corpus: stella
+retrievers:
+  bm25: {impl: pyserini_bm25, top_k: 1000, params: {k1: 0.9, b: 0.4}}
+  dense: {impl: dense_exact, top_k: 1000, params: {model: arctic-embed-l-v2.0}}
+fusion: {method: rrf, top_k: 1000, params: {weights: {bm25: 0.5, dense: 0.5}}}

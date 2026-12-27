@@ -6,11 +6,13 @@ uv run python -m scripts.render_results
 from __future__ import annotations
 
 import json
-from pathlib import Path
 
+from preflight.eval import report
 from preflight.eval.harness import Metrics, MetricSummary
+from preflight.eval.report import Run
 from preflight.paths import REPO_ROOT, RUNS_DIR
 from preflight.schemas import RunManifest
+from scripts import hybrid_tables as hybrid
 from scripts.diagnose.bm25_gap import INTENTS
 
 DOC = REPO_ROOT / "docs" / "RESULTS.md"
@@ -20,17 +22,12 @@ METRICS = ("ndcg_at_10", "recall_at_100", "mrr_at_10")
 
 
 def load_run(config_id: str, split: str) -> tuple[RunManifest, Metrics]:
-    """The latest reportable run of a config. Refuses to fall back to one that isn't."""
-    runs: list[tuple[RunManifest, Path]] = []
-    for path in RUNS_DIR.glob("*/manifest.json"):
-        manifest = RunManifest.model_validate_json(path.read_text())
-        wanted = (manifest.config["id"], manifest.split) == (config_id, split)
-        if wanted and manifest.is_reportable:
-            runs.append((manifest, path))
-    if not runs:
-        raise ValueError(f"no reportable run of {config_id} on {split}")
-    manifest, path = max(runs, key=lambda run: run[0].started_at)
-    return manifest, Metrics.model_validate_json((path.parent / "metrics.json").read_text())
+    run = saved_run(config_id, split)
+    return run.manifest, run.metrics
+
+
+def saved_run(config_id: str, split: str) -> Run:
+    return report.load_run(RUNS_DIR, config_id, split)
 
 
 def _cell(s: MetricSummary) -> str:
@@ -107,6 +104,11 @@ BLOCKS = {
     "bm25-check": check_block,
     "bm25-gap": gap_block,
     "bm25-cells": cells_block,
+    "dense-setup": lambda: hybrid.setup_block(saved_run),
+    "fusion-tuning": lambda: hybrid.tuning_block(hybrid.load_tuning()),
+    "ladder-test": lambda: hybrid.ladder_block(saved_run, "test"),
+    "ladder-dev": lambda: hybrid.ladder_block(saved_run, "dev"),
+    "comparisons": lambda: hybrid.comparisons_block(saved_run, hybrid.load_tuning()),
 }
 
 
