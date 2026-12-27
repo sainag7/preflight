@@ -1,0 +1,12 @@
+# Rung 4. The cross-encoder's own order; the hybrid only picks the candidates. Chosen on dev: results/tuning/rerank_dev.json.
+id: rerank_alone
+corpus: stella
+retrievers:
+  bm25: {impl: pyserini_bm25, top_k: 1000, params: {k1: 0.9, b: 0.4}}
+  dense: {impl: dense_exact, top_k: 1000, params: {model: arctic-embed-l-v2.0}}
+fusion: {method: normalized_avg, top_k: 1000, params: {weights: {bm25: 0.6, dense: 0.4}}}
+rerank:
+  method: cross_encoder
+  top_k: 50
+  out_k: 50
+  params: {model: gte-modernbert, weight: 1.0, device: mps, batch_size: 25, max_length: 512}

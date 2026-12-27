@@ -11,6 +11,7 @@ from preflight.eval.harness import Metrics, QueryRow, summarize
 from preflight.eval.splits import load_split
 from preflight.paths import REPO_ROOT, RUNS_DIR, SPLITS_DIR
 from preflight.schemas import RunManifest
+from scripts import rerank_tables, tune_rerank
 from scripts.diagnose.bm25_gap import BASELINE
 from scripts.hybrid_tables import hybrids, load_tuning
 from scripts.render_results import CHECK, DOC, GAP, load_run, render
@@ -101,3 +102,42 @@ def test_a_hybrid_run_scores_what_tuning_said_it_would():
         if row["dense"] == tuning["best"]["dense"]:
             _, metrics = load_run(f"hybrid_{row['method']}", "dev")
             assert metrics.get("ndcg_at_10").value == pytest.approx(row["ndcg_at_10"], abs=1e-12)
+
+
+def test_reranking_was_tuned_on_dev_and_chosen_by_the_rule():
+    tuning, split = rerank_tables.load_tuning(), load_split(SPLITS_DIR / "stella_split_v2.json")
+    assert (tuning["split_hash"], tuning["queries"]) == (split.hash, len(split.dev))
+    assert tuning["provenance"]["git_dirty"] is False
+    assert (tuning["fixed"], tuning["tolerance"]) == (tune_rerank.FIXED, tune_rerank.TOLERANCE)
+    tried = [(r["model"], r["start"], r["depth"], r["tenths"]) for r in tuning["rows"]]
+    assert tried == [
+        (m, s, d, t)
+        for m in tune_rerank.MODELS
+        for s in tune_rerank.STARTS
+        for d in tune_rerank.DEPTHS
+        for t in tune_rerank.GRID
+    ]
+    assert tune_rerank.choices(tuning["rows"]) == tuning["chosen"]
+
+
+def test_the_rerank_configs_are_what_tuning_chose():
+    for config_id, row in rerank_tables.load_tuning()["chosen"].items():
+        config = PipelineConfig.from_yaml(REPO_ROOT / "configs" / f"{config_id}.yaml")
+        start = PipelineConfig.from_yaml(REPO_ROOT / "configs" / f"{row['start']}.yaml")
+        assert config.id == config_id
+        assert (config.retrievers, config.fusion) == (start.retrievers, start.fusion)
+        assert config.rerank == tune_rerank.rerank_config(row["model"], row["depth"], row["tenths"])
+
+
+def test_a_reranked_run_scores_what_tuning_said_it_would():
+    for config_id, row in rerank_tables.load_tuning()["chosen"].items():
+        _, metrics = load_run(config_id, "dev")
+        assert metrics.get("ndcg_at_10").value == pytest.approx(row["ndcg_at_10"], abs=1e-12)
+
+
+def test_latency_was_measured_on_the_configs_we_report():
+    for config_id in rerank_tables.NAMES:
+        saved = rerank_tables.load_latency(config_id)
+        config = PipelineConfig.from_yaml(REPO_ROOT / "configs" / f"{config_id}.yaml")
+        assert (saved["config_id"], saved["config_hash"]) == (config_id, config.config_hash)
+        assert (saved["provenance"]["git_dirty"], saved["queries"]) == (False, 100)
