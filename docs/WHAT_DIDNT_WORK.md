@@ -37,3 +37,14 @@
   took up to twice as long.
 - **A batch of runs that never started.** The script wasn't executable, and the wrapper still reported
   success. The missing runs gave it away, and the wrapper now passes failures on.
+
+## Phase 3
+- **The biggest reranker.** It scored below the medium one from both starting points on dev.
+- **The hybrid, again.** With a reranker on top, dense search still added nothing reliable, and it is the
+  slowest part of a search.
+- **Dev scores were flattering again.** Both reranked systems scored lower on test than on dev, and so did
+  plain BM25, which has no tuned settings. So part of the drop is just harder queries.
+- **Memory-mapped vectors.** One dense query took many seconds, mostly waiting for the disk (D-024).
+- **Tests that missed real breaks.** We broke the new code on purpose in 26 ways, and 10 passed every test.
+  Among them were the ledger's lock and the reranker's pinned version. Tests now catch all ten.
+- **Query rewriting and LLM reranking** were not tried. The LLM budget is $0.

@@ -1,7 +1,7 @@
 # Results
 
-**So far:** plain BM25 is still our best-supported system. Adding a dense model gave no reliable gain on
-the test queries.
+**So far:** BM25 followed by a local cross-encoder is our default system. The reranker gives a clear gain on
+the test queries. Adding a dense model gives none we can rely on, with or without the reranker.
 
 Tables are generated from `results/` by `python -m scripts.render_results`; a test checks that they
 match. Brackets are 95% intervals from resampling source documents (D-004).
@@ -238,3 +238,127 @@ Settings were chosen on these queries, so the hybrid scores are flattering.
 
 Run `20261227T035619Z-hybrid_normalized_avg-full-33a09a`, commit `83c1648`. **Caveat:** tuned on the dev part (about 30%) of these queries.
 <!-- /generated:hybrid-full -->
+
+## Reranking, latency and cost
+
+The question was whether a cross-encoder, which reads the query and a passage together, improves the order.
+Everything here runs locally. The rules and test comparisons were written in `EVAL.md` before any reranker
+score existed. **Not done:** query rewriting and LLM reranking, because the LLM budget is $0 for now.
+
+**Tuning, on dev only.** nDCG@10 by the cross-encoder's share of the final score. Bold marks the choice for
+each starting point. The last number in a row's name is how many passages the model reads:
+<!-- generated:rerank-tuning -->
+| Start, model, passages read | 0.1 | 0.2 | 0.3 | 0.4 | 0.5 | 0.6 | 0.7 | 0.8 | 0.9 | 1.0 |
+|---|---|---|---|---|---|---|---|---|---|---|
+| BM25, minilm-l6, 50 | 0.869 | 0.870 | 0.868 | 0.873 | 0.878 | 0.882 | 0.881 | 0.880 | 0.870 | 0.857 |
+| BM25, minilm-l6, 100 | 0.869 | 0.868 | 0.868 | 0.873 | 0.881 | 0.887 | 0.886 | 0.887 | 0.875 | 0.862 |
+| Hybrid, minilm-l6, 50 | 0.894 | 0.893 | 0.894 | 0.898 | 0.896 | 0.899 | 0.889 | 0.885 | 0.878 | 0.866 |
+| Hybrid, minilm-l6, 100 | 0.894 | 0.895 | 0.894 | 0.896 | 0.898 | 0.898 | 0.892 | 0.885 | 0.876 | 0.865 |
+| BM25, gte-modernbert, 50 | 0.870 | 0.876 | 0.880 | 0.887 | 0.901 | 0.912 | 0.920 | 0.926 | 0.926 | 0.919 |
+| BM25, gte-modernbert, 100 | 0.871 | 0.876 | 0.880 | 0.888 | 0.897 | 0.912 | 0.924 | **0.935** | 0.935 | 0.924 |
+| Hybrid, gte-modernbert, 50 | 0.901 | 0.903 | 0.912 | 0.919 | 0.929 | 0.936 | 0.939 | 0.943 | **0.944** | 0.929 |
+| Hybrid, gte-modernbert, 100 | 0.901 | 0.904 | 0.910 | 0.923 | 0.931 | 0.937 | 0.938 | 0.944 | 0.944 | 0.930 |
+| BM25, bge-v2-m3, 50 | 0.873 | 0.878 | 0.882 | 0.884 | 0.889 | 0.894 | 0.896 | 0.895 | 0.882 | 0.869 |
+| BM25, bge-v2-m3, 100 | 0.874 | 0.878 | 0.883 | 0.885 | 0.896 | 0.901 | 0.904 | 0.903 | 0.888 | 0.868 |
+| Hybrid, bge-v2-m3, 50 | 0.900 | 0.904 | 0.912 | 0.919 | 0.920 | 0.924 | 0.919 | 0.912 | 0.902 | 0.874 |
+| Hybrid, bge-v2-m3, 100 | 0.899 | 0.905 | 0.911 | 0.918 | 0.922 | 0.924 | 0.921 | 0.912 | 0.901 | 0.869 |
+<!-- /generated:rerank-tuning -->
+
+The medium-sized model (gte-modernbert) did best from both starting points. The largest one (bge-v2-m3)
+scored lower.
+
+**The default system,** chosen on dev by the rule in `EVAL.md`:
+<!-- generated:rerank-default -->
+| Step, on dev | Difference in nDCG@10 | p | Result |
+|---|---|---|---|
+| BM25, reranked vs BM25 | +0.068 [+0.044, +0.092] | 0.0001 | move to BM25, reranked |
+| Hybrid vs BM25, reranked | -0.041 [-0.059, -0.024] | 0.0001 | keep BM25, reranked |
+| Hybrid, reranked vs BM25, reranked | +0.009 [-0.005, +0.024] | 0.2821 | keep BM25, reranked |
+
+**Default system: BM25, reranked** (`configs/rerank_bm25.yaml`).
+<!-- /generated:rerank-default -->
+
+**Test queries:**
+<!-- generated:rerank-test -->
+| System | nDCG@10 | TCQ | TAQ | Recall@100 | MRR@10 |
+|---|---|---|---|---|---|
+| BM25 | 0.846 [0.821, 0.871] | 0.921 | 0.772 | 0.976 | 0.819 |
+| BM25, reranked | 0.912 [0.892, 0.930] | 0.948 | 0.876 | 0.976 | 0.895 |
+| Hybrid | 0.851 [0.828, 0.872] | 0.918 | 0.784 | 0.987 | 0.820 |
+| Hybrid, reranked | 0.909 [0.887, 0.926] | 0.945 | 0.872 | n/a | 0.889 |
+| Cross-encoder's own order | 0.908 [0.886, 0.927] | 0.946 | 0.870 | n/a | 0.889 |
+<!-- /generated:rerank-test -->
+
+"n/a" means the system returns only 50 passages.
+
+**The five planned comparisons,** on test, with Holm's correction for making five:
+<!-- generated:rerank-comparisons -->
+| Comparison | Difference in nDCG@10 | p | p, corrected | Verdict |
+|---|---|---|---|---|
+| BM25, reranked vs BM25 | +0.066 [+0.048, +0.084] | 0.0001 | 0.0005 | better |
+| Hybrid, reranked vs Hybrid | +0.058 [+0.043, +0.074] | 0.0001 | 0.0005 | better |
+| Hybrid, reranked vs BM25 | +0.062 [+0.043, +0.081] | 0.0001 | 0.0005 | better |
+| Hybrid, reranked vs BM25, reranked | -0.003 [-0.011, +0.004] | 0.3559 | 0.3559 | no reliable difference |
+| Cross-encoder's own order vs BM25 | +0.062 [+0.041, +0.082] | 0.0001 | 0.0005 | better |
+<!-- /generated:rerank-comparisons -->
+
+**Speed and cost:**
+<!-- generated:rerank-latency -->
+| System | Total p50 | Total p95 | BM25 p50 | Dense p50 | Rerank p50 | Disk | LLM cost per 1,000 queries |
+|---|---|---|---|---|---|---|---|
+| BM25 | 0.02 s | 0.03 s | 0.02 s |  |  | 0.3 GB | $0.00 |
+| BM25, reranked | 1.11 s | 1.18 s | 0.01 s |  | 1.09 s | 1.5 GB | $0.00 |
+| Hybrid | 3.51 s | 4.76 s | 0.07 s | 3.41 s |  | 5.2 GB | $0.00 |
+| Hybrid, reranked | 3.91 s | 5.37 s | 0.08 s | 3.07 s | 0.72 s | 6.5 GB | $0.00 |
+| Cross-encoder's own order | 4.44 s | 5.91 s | 0.08 s | 3.63 s | 0.73 s | 6.5 GB | $0.00 |
+
+100 dev queries, one at a time, on: Apple M3 Pro, 11 cores, 18 GB, Darwin 27.3.0.
+<!-- /generated:rerank-latency -->
+
+- Disk covers the search indexes and the passage text, not the models' weights.
+- Dense search is slow because it reads every stored vector from disk for each query. An approximate index
+  should be much faster, but we have not measured one.
+- BM25 takes longer inside the hybrid. A likely cause is that the dense vectors push its index out of memory.
+
+**What this shows**
+- **Reranking clearly helps.** It is the first step that beats plain BM25 on test. Most of the gain is on
+  paraphrased (TAQ) queries, where BM25 was weakest.
+- **Dense search isn't worth it here once there is a reranker.** It showed no reliable gain, and it takes
+  several times as long and more disk. The interval still allows a small gain or loss.
+- **The dev rule and the test agree** on the default. Test played no part in choosing it.
+- As an observation only: ignoring the first stage's score did about as well on test as mixing it in. On dev,
+  mixing looked better.
+
+**What it doesn't show.** STELLA has one labeled passage per query, and its queries were written by an LLM
+from that passage. A cross-encoder may gain less on questions written by people. One Mac's timings don't
+predict a server's.
+
+**Dev queries:**
+<!-- generated:rerank-dev -->
+| System | nDCG@10 | TCQ | TAQ | Recall@100 | MRR@10 |
+|---|---|---|---|---|---|
+| BM25 | 0.867 [0.836, 0.900] | 0.959 | 0.776 | 0.973 | 0.847 |
+| BM25, reranked | 0.935 [0.913, 0.958] | 0.969 | 0.901 | 0.973 | 0.923 |
+| Hybrid | 0.894 [0.863, 0.924] | 0.949 | 0.839 | 0.983 | 0.872 |
+| Hybrid, reranked | 0.944 [0.922, 0.965] | 0.974 | 0.914 | n/a | 0.932 |
+| Cross-encoder's own order | 0.929 [0.905, 0.952] | 0.966 | 0.892 | n/a | 0.912 |
+
+Settings were chosen on these queries, so tuned scores are flattering.
+<!-- /generated:rerank-dev -->
+
+**The default system on all 1,000 queries,** for comparison with the paper only. This run was added after the
+test results were known, so that the default has a number to compare:
+<!-- generated:rerank-full -->
+| Queries | n | nDCG@10 | Recall@100 | MRR@10 |
+|---|---|---|---|---|
+| **All** | 1000 | 0.919 [0.904, 0.933] | 0.975 [0.964, 0.984] | 0.903 [0.887, 0.919] |
+| TCQ | 500 | 0.954 [0.941, 0.966] | 0.998 [0.994, 1.000] | 0.941 [0.925, 0.957] |
+| TAQ | 500 | 0.884 [0.860, 0.907] | 0.952 [0.933, 0.970] | 0.865 [0.839, 0.891] |
+| Anomaly / Risk | 200 | 0.947 [0.917, 0.971] | 0.975 [0.949, 0.995] | 0.938 [0.904, 0.966] |
+| Comparison / Trade-off | 200 | 0.941 [0.913, 0.969] | 0.980 [0.961, 1.000] | 0.928 [0.895, 0.961] |
+| Definition / Principle | 200 | 0.857 [0.813, 0.894] | 0.955 [0.920, 0.981] | 0.831 [0.782, 0.872] |
+| Numerical / Specification | 200 | 0.908 [0.873, 0.941] | 0.975 [0.954, 0.990] | 0.890 [0.847, 0.927] |
+| Procedure / Operation | 200 | 0.943 [0.916, 0.966] | 0.990 [0.973, 1.000] | 0.928 [0.896, 0.956] |
+
+Run `20261227T105452Z-rerank_bm25-full-05f08e`, commit `13292dc`. **Caveat:** tuned on the dev part (about 30%) of these queries.
+<!-- /generated:rerank-full -->

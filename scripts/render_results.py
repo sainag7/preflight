@@ -13,6 +13,7 @@ from preflight.eval.report import Run
 from preflight.paths import REPO_ROOT, RUNS_DIR
 from preflight.schemas import RunManifest
 from scripts import hybrid_tables as hybrid
+from scripts import rerank_tables as rerank
 from scripts.diagnose.bm25_gap import INTENTS
 
 DOC = REPO_ROOT / "docs" / "RESULTS.md"
@@ -110,6 +111,13 @@ BLOCKS = {
     "ladder-dev": lambda: hybrid.ladder_block(saved_run, "dev"),
     "hybrid-full": lambda: scores_block("hybrid_normalized_avg", "full"),
     "comparisons": lambda: hybrid.comparisons_block(saved_run, hybrid.load_tuning()),
+    "rerank-tuning": lambda: rerank.tuning_block(rerank.load_tuning()),
+    "rerank-default": lambda: rerank.default_block(saved_run),
+    "rerank-test": lambda: rerank.ladder_block(saved_run, "test"),
+    "rerank-comparisons": lambda: rerank.comparisons_block(saved_run),
+    "rerank-latency": lambda: rerank.latency_block(saved_run),
+    "rerank-dev": lambda: rerank.ladder_block(saved_run, "dev"),
+    "rerank-full": lambda: scores_block("rerank_bm25", "full"),
 }
 
 

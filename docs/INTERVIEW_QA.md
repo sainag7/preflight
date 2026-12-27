@@ -78,3 +78,29 @@ flattering ones.
 **5. How do you search 2.4 million vectors without a vector database?**
 Exact search is one matrix product, done in blocks read from disk. It avoids approximation error in the
 benchmark. For a live app I would test an approximate index and report how much accuracy it loses.
+
+## Phase 3
+
+**1. Why does a cross-encoder help when a dense model didn't?**
+A dense model turns the query and the passage into vectors separately, so it can't compare their words. A
+cross-encoder reads both together. That is far slower, so I only use it on the top 100 that BM25 finds.
+
+**2. Why is your default BM25 plus a reranker, and not the hybrid?**
+I wrote the rule first: move to a more complex system only if it is reliably better on dev. The reranked
+hybrid wasn't. Test showed the same, and the hybrid takes several times as long.
+
+**3. The reranker reads only 100 passages. What if the answer isn't among them?**
+Then reranking can't help. BM25's recall at 100 is the ceiling. It is high on this benchmark, but STELLA's
+queries share words with their passages. I will check it again on real student questions.
+
+**4. Why mix the reranker's score with BM25's?**
+On dev, mixing scored higher than the reranker alone. On test the two were about equal, so I don't claim
+that mixing matters.
+
+**5. Why did the biggest model lose?**
+I don't know. Size isn't the only difference: the models were trained on different data. I measured it on dev
+instead of assuming that bigger is better.
+
+**6. What is missing from this phase?**
+Query rewriting and reranking with an LLM. They cost money and the budget was zero. The client and its
+spending cap exist, but it has never made a real call.

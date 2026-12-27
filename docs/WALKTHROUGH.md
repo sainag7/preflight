@@ -116,3 +116,11 @@ can't spend more than a cap. The cap is $0 for now, so query rewriting and LLM r
   real cost replaces it afterwards. A crash or timeout leaves the reservation, so the total is never too low.
 - **The LLM cache** (`llm/cache.py`). Models don't repeat themselves exactly. Saved answers make a rerun free
   and identical.
+
+**What happened**
+- **Reranking is the first step that beats plain BM25 on test.** Most of the gain is on paraphrased queries.
+- **The default is BM25 plus the medium cross-encoder.** Dev chose it, and test agrees that the hybrid adds
+  nothing reliable on top.
+- **It costs about a second per search on this Mac,** nearly all of it in the cross-encoder. The hybrid takes
+  several times as long, because dense search reads every vector from disk.
+- **Still missing:** query rewriting and LLM reranking.

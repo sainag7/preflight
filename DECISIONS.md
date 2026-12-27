@@ -123,3 +123,28 @@ test or full split.
 ## D-020: Every setting that affects a result must be in the config
 The RRF constant was a default in the code, so changing it would have changed results without changing the
 config hash. It is now required in the config. The RRF runs were repeated with it written out.
+
+## D-021: Local cross-encoders for reranking, chosen by a rule written first
+Three Apache-2.0 models of different sizes, with pinned revisions, tried on dev only. Among settings within
+0.005 of the best, the fastest wins. The rule, five test comparisons and how the default is picked were in
+`EVAL.md` before any score existed. **Cost:** the final score mixes two rescaled scores, so its size means
+nothing outside one query.
+
+## D-022: The default system is BM25 plus the medium cross-encoder
+Dev chose it by the rule (`docs/RESULTS.md`). The hybrid with the same reranker was not reliably better, so
+the simpler system wins, as D-018 said. **Cost:** if students' questions share few words with the documents,
+BM25 may miss passages that dense search would find. The CAT-45 questions will test that, so the hybrid
+stays available as a config.
+
+## D-023: Passage text lives in its own SQLite file
+Reranking needs the text of 50 to 100 passages per query. SQLite comes with Python and finds them by ID
+without loading the corpus. The file records its commit and text fingerprint like every other index (D-014).
+
+## D-024: Dense search reads whole vector files instead of mapping them
+Memory-mapped files were read in small pieces, and a query spent most of its time waiting for the disk.
+Reading each file whole was several times faster. Rerunning the hybrid on dev gave a byte-identical file.
+
+## D-025: Paid LLM calls need a cap, and the cap is $0
+Sai set $0 for now, so query rewriting and LLM reranking are not done. The client reserves the most a call
+could cost before sending it, keeps a ledger between runs, and refuses models without a known price.
+`anthropic` is an optional extra, approved by Sai. The client has been tested only against fakes.

@@ -4,8 +4,9 @@
 |---|---|
 | 0. Scaffold + recon | Done, approved by Sai |
 | 1. Baseline | Done, approved by Sai |
-| 2. Dense search + fusion | **Waiting for Sai's approval** |
-| 3 to 8 | Not started |
+| 2. Dense search + fusion | Done, approved by Sai |
+| 3. Rewriting + reranking | Local parts done, **waiting for Sai's approval**. LLM parts not started: the budget is $0 |
+| 4 to 8 | Not started |
 
 ## Phase 0
 - [x] Private repo, `uv` project, pre-commit with secret scan, CI
@@ -41,13 +42,24 @@
       (`docs/RESULTS.md`)
 - [x] Independent review: every headline number reproduced with separate code; findings closed
       (`docs/REVIEWS/phase-2.md`)
+- [x] Sai approved the phase
+
+## Phase 3
+- [x] Plan, tuning rules and test comparisons committed before any reranker score (`EVAL.md`)
+- [x] Three local cross-encoders tuned on dev, from BM25 and from the hybrid
+- [x] Five planned test comparisons: reranking clearly beats plain BM25 (`docs/RESULTS.md`)
+- [x] Default system chosen on dev: BM25 plus the medium cross-encoder (D-022)
+- [x] Latency per stage, disk and cost measured
+- [x] LLM client with a spending cap, a ledger and a cache. Never called for real
+- [ ] Independent review (`docs/REVIEWS/phase-3.md`)
+- [ ] **Query rewriting (rung 3): not done.** Needs an LLM budget
+- [ ] **LLM reranking (rung 5): not done.** Needs an LLM budget
 - [ ] **Sai approves**
 
 ## Decisions waiting for Sai
-- **Before Phase 3:** a cap on LLM spending.
+- **To finish Phase 3:** an LLM budget above $0 and an API sign-in, or a decision to leave the LLM parts out.
 - **Before Phase 4:** LLIS reuse terms. No scraping until then.
 
-## Next: Phase 3
-First, measure single-query latency: the reviewer saw a hybrid query take many seconds on a busy Mac.
-Query rewriting, reranking, latency and cost. BM25 and the hybrid both go in as starting points, and dev
-decides between them (D-018).
+## Next: Phase 4
+The product: NASA's public reports and standards, and a search app. It starts only when Sai says so. The two
+LLM parts of Phase 3 don't block it.
