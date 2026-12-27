@@ -20,7 +20,6 @@ from __future__ import annotations
 
 import hashlib
 import importlib
-import json
 import shutil
 import subprocess
 import sys
@@ -33,6 +32,7 @@ from importlib.metadata import version
 from pathlib import Path
 from typing import Any
 
+from preflight.index.fingerprint import passage_row
 from preflight.index.java import ensure_java21
 from preflight.manifest import describe_hardware, git_state
 from preflight.schemas import Candidate, DatasetRef, IndexMeta, Passage, Query
@@ -134,7 +134,7 @@ def write_shards(passages: Iterable[Passage], out_dir: Path) -> tuple[int, str]:
                     out.close()
                 out = (out_dir / f"{n // SHARD_LINES:05d}.jsonl").open("w", encoding="utf-8")
             assert out is not None
-            row = json.dumps({"id": passage.passage_id, "contents": passage.text}) + "\n"
+            row = passage_row(passage)
             out.write(row)
             digest.update(row.encode())
             n += 1

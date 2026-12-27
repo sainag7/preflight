@@ -1,0 +1,105 @@
+{
+  "run_id": "20261227T043537Z-hybrid_rrf-test-d2a818",
+  "git_sha": "5e1c064900ac354a97e5d330878582bc7a5d5209",
+  "git_dirty": false,
+  "command": "python -m scripts.run_eval --config configs/hybrid_rrf.yaml --split test --tuned-on dev",
+  "config": {
+    "id": "hybrid_rrf",
+    "corpus": "stella",
+    "retrievers": {
+      "bm25": {
+        "impl": "pyserini_bm25",
+        "top_k": 1000,
+        "params": {
+          "k1": 0.9,
+          "b": 0.4
+        }
+      },
+      "dense": {
+        "impl": "dense_exact",
+        "top_k": 1000,
+        "params": {
+          "model": "arctic-embed-l-v2.0"
+        }
+      }
+    },
+    "fusion": {
+      "method": "rrf",
+      "top_k": 1000,
+      "params": {
+        "weights": {
+          "bm25": 0.9,
+          "dense": 0.1
+        },
+        "k": 60
+      }
+    },
+    "rewrite": null,
+    "rerank": null
+  },
+  "config_hash": "d2a8181fbb5396da",
+  "dataset": {
+    "name": "stella",
+    "revision": "e6d07c0aa574d503651810fc107e0df65f26d516",
+    "n_passages": 2405044,
+    "is_full_corpus": true
+  },
+  "split": "test",
+  "split_hash": "d8158ea01e07e970",
+  "tuned_on": "dev",
+  "model_ids": {},
+  "indexes": {
+    "bm25": {
+      "dataset": {
+        "name": "stella",
+        "revision": "e6d07c0aa574d503651810fc107e0df65f26d516",
+        "n_passages": 2405044,
+        "is_full_corpus": true
+      },
+      "impl": "pyserini_bm25",
+      "impl_version": "2.5.0",
+      "params": {
+        "analyzer": "Anserini DefaultEnglishAnalyzer (Porter stemming, Lucene English stopwords)",
+        "default_k1": 0.9,
+        "default_b": 0.4,
+        "threads": 8
+      },
+      "hardware": "Apple M3 Pro, 11 cores, 18 GB, Darwin 27.3.0",
+      "built_at": "2026-12-25T21:55:54.293123Z",
+      "build_seconds": 32.66467654198641,
+      "size_bytes": 313521405,
+      "git_sha": "7d1e42699996ec0cb537b74e91be62371e846848",
+      "git_dirty": false,
+      "text_sha256": "8770b75afbc09c711a0b79b6ade120a768cbd70dc2c6c8b0cef8f73af8fa906e"
+    },
+    "dense": {
+      "dataset": {
+        "name": "stella",
+        "revision": "e6d07c0aa574d503651810fc107e0df65f26d516",
+        "n_passages": 2405044,
+        "is_full_corpus": true
+      },
+      "impl": "dense_exact",
+      "impl_version": "sentence-transformers 6.3.0, torch 2.16.0, transformers 5.27.1",
+      "params": {
+        "name": "arctic-embed-l-v2.0",
+        "dtype": "float16",
+        "device": "mps",
+        "shard_size": 20000,
+        "model": "Snowflake/snowflake-arctic-embed-l-v2.0@ac6544c8a46e00af67e330e85a9028c66b8cfd9a",
+        "dim": 1024
+      },
+      "hardware": "Apple M3 Pro, 11 cores, 18 GB, Darwin 27.3.0",
+      "built_at": "2026-12-26T11:24:50.052238Z",
+      "build_seconds": 46478.4,
+      "size_bytes": 4925545600,
+      "git_sha": "95e9f4207f99dd3b75d33254fd8f6b45e87ed701",
+      "git_dirty": false,
+      "text_sha256": "8770b75afbc09c711a0b79b6ade120a768cbd70dc2c6c8b0cef8f73af8fa906e"
+    }
+  },
+  "hardware": "Apple M3 Pro, 11 cores, 18 GB, Darwin 27.3.0",
+  "started_at": "2026-12-27T04:35:37.429323Z",
+  "finished_at": "2026-12-27T04:38:08.867126Z",
+  "llm_cost_usd": 0.0
+}

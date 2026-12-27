@@ -1,0 +1,64 @@
+{
+  "run_id": "20261227T040225Z-dense_arctic_m-dev-87797f",
+  "git_sha": "83c1648e8f4540f0fe7aaf996888aa37b7d8b4e3",
+  "git_dirty": false,
+  "command": "python -m scripts.run_eval --config configs/dense_arctic_m.yaml --split dev --tuned-on none",
+  "config": {
+    "id": "dense_arctic_m",
+    "corpus": "stella",
+    "retrievers": {
+      "dense": {
+        "impl": "dense_exact",
+        "top_k": 1000,
+        "params": {
+          "model": "arctic-embed-m-v1.5"
+        }
+      }
+    },
+    "fusion": null,
+    "rewrite": null,
+    "rerank": null
+  },
+  "config_hash": "87797fee9847cf78",
+  "dataset": {
+    "name": "stella",
+    "revision": "e6d07c0aa574d503651810fc107e0df65f26d516",
+    "n_passages": 2405044,
+    "is_full_corpus": true
+  },
+  "split": "dev",
+  "split_hash": "d8158ea01e07e970",
+  "tuned_on": "none",
+  "model_ids": {},
+  "indexes": {
+    "dense": {
+      "dataset": {
+        "name": "stella",
+        "revision": "e6d07c0aa574d503651810fc107e0df65f26d516",
+        "n_passages": 2405044,
+        "is_full_corpus": true
+      },
+      "impl": "dense_exact",
+      "impl_version": "sentence-transformers 6.3.0, torch 2.16.0, transformers 5.27.1",
+      "params": {
+        "name": "arctic-embed-m-v1.5",
+        "dtype": "float16",
+        "device": "mps",
+        "shard_size": 20000,
+        "model": "Snowflake/snowflake-arctic-embed-m-v1.5@e58a8f756156a1293d763f17e3aae643474e9b8a",
+        "dim": 768
+      },
+      "hardware": "Apple M3 Pro, 11 cores, 18 GB, Darwin 27.3.0",
+      "built_at": "2026-12-26T15:08:13.654558Z",
+      "build_seconds": 13484.6,
+      "size_bytes": 3694163072,
+      "git_sha": "95e9f4207f99dd3b75d33254fd8f6b45e87ed701",
+      "git_dirty": false,
+      "text_sha256": "8770b75afbc09c711a0b79b6ade120a768cbd70dc2c6c8b0cef8f73af8fa906e"
+    }
+  },
+  "hardware": "Apple M3 Pro, 11 cores, 18 GB, Darwin 27.3.0",
+  "started_at": "2026-12-27T04:02:25.728882Z",
+  "finished_at": "2026-12-27T04:03:06.840421Z",
+  "llm_cost_usd": 0.0
+}

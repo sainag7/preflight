@@ -74,6 +74,12 @@ def test_a_clean_run_is_reportable(repo: Path):
     assert m.run_id.endswith(f"-t-full-{m.config_hash[:6]}")
 
 
+def test_a_dev_run_can_be_traced_but_not_reported(repo: Path):
+    m = build(RunStart.capture(repo), repo, split="dev", split_hash="s")
+    assert m.is_traceable
+    assert not m.is_reportable
+
+
 def test_a_commit_during_the_run_is_not_credited_with_it(repo: Path):
     start = RunStart.capture(repo)
     (repo / "code.py").write_text("v2")
@@ -81,6 +87,7 @@ def test_a_commit_during_the_run_is_not_credited_with_it(repo: Path):
     m = build(start, repo)
     assert m.git_sha == start.git_sha != git_state(repo)[0]
     assert m.git_dirty
+    assert not m.is_traceable
     assert not m.is_reportable
 
 

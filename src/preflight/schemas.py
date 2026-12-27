@@ -237,11 +237,15 @@ class RunManifest(Contract):
         return self
 
     @property
-    def is_reportable(self) -> bool:
-        """Whether this run may back a headline number."""
+    def is_traceable(self) -> bool:
+        """Committed code, clean indexes and the full corpus: may appear in a table."""
         clean_indexes = bool(self.indexes) and not any(i.git_dirty for i in self.indexes.values())
-        clean = not self.git_dirty and clean_indexes
-        return clean and self.dataset.is_full_corpus and self.split in ("test", "full")
+        return not self.git_dirty and clean_indexes and self.dataset.is_full_corpus
+
+    @property
+    def is_reportable(self) -> bool:
+        """Whether this run may back a headline number. Dev runs can't: we chose settings on dev."""
+        return self.is_traceable and self.split in ("test", "full")
 
     @property
     def caveat(self) -> str | None:

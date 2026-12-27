@@ -92,3 +92,34 @@ passages, scored 1.0, and the run still counted as reportable. `IndexMeta` now h
 the index and a SHA-256 of its text. Only STELLA's exact text can be called full STELLA, and the
 index details are copied into every manifest. **Limit:** someone editing the metadata by hand can still
 lie; this guards against mistakes.
+
+## D-015: Phase 2 tuning rules and test comparisons fixed in advance
+They are in `EVAL.md`, committed before any full-corpus dense score existed. **Why:** three embedders, two fusion
+methods and eleven weights give 66 chances to look good by luck. Choosing on dev and testing five
+planned comparisons with a correction keeps the final claim honest. **Cost:** if something
+interesting turns up outside the plan, we can only report it as an observation.
+
+## D-016: Passage vectors are stored in half precision and searched exactly
+Half precision halves the disk space, and Phase 0 found the vectors equivalent. Search compares
+every passage in single precision, then scores the shortlist again in double precision, so one query
+gives the same list alone or in a batch.
+**Limit:** half precision leaves stored lengths off by up to about 0.00025, even though vectors are
+normalized before saving. That can swap passages with nearly equal scores. The Phase 2 review measured the
+effect on the scores as negligible, so we did not change the search after seeing test results.
+
+## D-017: Embedding runs from its own worktree and can be resumed
+It takes about 30 hours. Vectors are saved every 20,000 passages. A build resumes only if the commit,
+model, library versions and corpus are unchanged, so one index can't mix two setups.
+
+## D-018: Both BM25 and the hybrid go into Phase 3
+Dev chose the hybrid, and test showed no reliable gain over BM25. Dropping the hybrid because of the test
+result would be tuning on test, and calling it better would be false. So Phase 3 tries rewriting and
+reranking on both, and dev decides. If the hybrid still adds nothing reliable, the simpler BM25 wins.
+
+## D-019: Dev runs can appear in tables but never back a claim
+`is_traceable` means committed code, clean indexes and the full corpus. `is_reportable` also requires the
+test or full split.
+
+## D-020: Every setting that affects a result must be in the config
+The RRF constant was a default in the code, so changing it would have changed results without changing the
+config hash. It is now required in the config. The RRF runs were repeated with it written out.

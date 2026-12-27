@@ -1,0 +1,64 @@
+{
+  "run_id": "20261227T035958Z-dense_arctic_l-test-ee7c1a",
+  "git_sha": "83c1648e8f4540f0fe7aaf996888aa37b7d8b4e3",
+  "git_dirty": false,
+  "command": "python -m scripts.run_eval --config configs/dense_arctic_l.yaml --split test --tuned-on none",
+  "config": {
+    "id": "dense_arctic_l",
+    "corpus": "stella",
+    "retrievers": {
+      "dense": {
+        "impl": "dense_exact",
+        "top_k": 1000,
+        "params": {
+          "model": "arctic-embed-l-v2.0"
+        }
+      }
+    },
+    "fusion": null,
+    "rewrite": null,
+    "rerank": null
+  },
+  "config_hash": "ee7c1a964e8a124e",
+  "dataset": {
+    "name": "stella",
+    "revision": "e6d07c0aa574d503651810fc107e0df65f26d516",
+    "n_passages": 2405044,
+    "is_full_corpus": true
+  },
+  "split": "test",
+  "split_hash": "d8158ea01e07e970",
+  "tuned_on": "none",
+  "model_ids": {},
+  "indexes": {
+    "dense": {
+      "dataset": {
+        "name": "stella",
+        "revision": "e6d07c0aa574d503651810fc107e0df65f26d516",
+        "n_passages": 2405044,
+        "is_full_corpus": true
+      },
+      "impl": "dense_exact",
+      "impl_version": "sentence-transformers 6.3.0, torch 2.16.0, transformers 5.27.1",
+      "params": {
+        "name": "arctic-embed-l-v2.0",
+        "dtype": "float16",
+        "device": "mps",
+        "shard_size": 20000,
+        "model": "Snowflake/snowflake-arctic-embed-l-v2.0@ac6544c8a46e00af67e330e85a9028c66b8cfd9a",
+        "dim": 1024
+      },
+      "hardware": "Apple M3 Pro, 11 cores, 18 GB, Darwin 27.3.0",
+      "built_at": "2026-12-26T11:24:50.052238Z",
+      "build_seconds": 46478.4,
+      "size_bytes": 4925545600,
+      "git_sha": "95e9f4207f99dd3b75d33254fd8f6b45e87ed701",
+      "git_dirty": false,
+      "text_sha256": "8770b75afbc09c711a0b79b6ade120a768cbd70dc2c6c8b0cef8f73af8fa906e"
+    }
+  },
+  "hardware": "Apple M3 Pro, 11 cores, 18 GB, Darwin 27.3.0",
+  "started_at": "2026-12-27T03:59:58.689449Z",
+  "finished_at": "2026-12-27T04:02:24.121649Z",
+  "llm_cost_usd": 0.0
+}

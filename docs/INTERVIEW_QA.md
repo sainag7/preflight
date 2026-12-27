@@ -50,3 +50,31 @@ the index could change the metric. I break ties by passage ID, including at the 
 The paraphrased queries, where BM25 is clearly weaker. And STELLA's queries were written by an LLM that
 was reading the passage, so they share its words. Real students won't have the passage in front of
 them, which is why I report their questions separately.
+
+## Phase 2
+
+**1. You spent 30 hours embedding and got no reliable gain. Was it wasted?**
+No. The question was whether dense search helps on this benchmark, and now there is an answer with an
+interval. Many projects add a vector database without measuring it. A setup error is unlikely: the same
+code reproduces two published scores, and a reviewer got the same hybrid score with separate search and
+fusion code.
+
+**2. Why did the hybrid win on dev but not on test?**
+Two reasons. I kept the best of 66 setups, so part of its lead was luck. And 300 queries are a small sample,
+so scores differ between sets anyway; that is probably the larger part. A held-out test set guards against
+both.
+
+**3. Why did normalized averaging beat RRF?**
+My first guess was that RRF overturns BM25's confident answers. The data said no: that almost never
+happens. Most of the difference is on queries BM25 got wrong. RRF only sees positions, so protecting BM25 meant
+giving the dense model very little weight, and then it could rarely help. Scores show when BM25's lead is
+narrow. That is my best explanation, found after the test, not a planned result.
+
+**4. Why correct for five comparisons?**
+Each test has a chance of a false alarm, and five tests have five chances. Holm's method raises the
+p-values to account for that. The five were written down before the results, so I couldn't pick the
+flattering ones.
+
+**5. How do you search 2.4 million vectors without a vector database?**
+Exact search is one matrix product, done in blocks read from disk. It avoids approximation error in the
+benchmark. For a live app I would test an approximate index and report how much accuracy it loses.
