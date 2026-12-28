@@ -20,7 +20,7 @@ Collect the documents once. This takes over an hour, because it asks NASA for on
 ```bash
 uv sync --extra bench --extra product
 uv run python -m scripts.fetch_standards
-uv run python -m scripts.fetch_ntrs
+uv run python -m scripts.fetch_ntrs --pdfs
 uv run python -m scripts.build_product
 ```
 Start the search server. The first start downloads the reader model.

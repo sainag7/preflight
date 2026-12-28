@@ -53,7 +53,7 @@ STELLA holds two reports twice, under different document IDs. The loader gives b
 ## The app's collection
 ```bash
 uv run python -m scripts.fetch_standards   # eight pages and PDFs, each PDF checked by SHA-256
-uv run python -m scripts.fetch_ntrs        # records first, then the PDFs we may read
+uv run python -m scripts.fetch_ntrs --pdfs # records first, then the PDFs we may read
 uv run python -m scripts.build_product     # no network: parses, then builds three indexes
 ```
 - **Counts** are in `results/product/corpus.json`, written by the build: records, allowed uses, what happened to
