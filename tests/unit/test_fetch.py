@@ -2,12 +2,15 @@
 
 from __future__ import annotations
 
+import io
 import urllib.error
 from email.message import Message
+from http.client import HTTPException
 from pathlib import Path
 
 import pytest
 
+from preflight.data import fetch
 from preflight.data.fetch import USER_AGENT, Fetcher
 
 
@@ -94,3 +97,20 @@ def test_offline_never_downloads(tmp_path: Path) -> None:
 def test_the_user_agent_names_no_person() -> None:
     assert "@" not in USER_AGENT
     assert "github" not in USER_AGENT.lower()
+
+
+def test_a_truncated_or_huge_reply_is_refused(monkeypatch: pytest.MonkeyPatch) -> None:
+    def reply(body: bytes, length: int) -> None:
+        response = io.BytesIO(body)
+        response.headers = {"Content-Length": str(length)}  # pyright: ignore[reportAttributeAccessIssue]
+        monkeypatch.setattr(fetch.urllib.request, "urlopen", lambda *_, **__: response)
+
+    monkeypatch.setattr(fetch, "MAX_BYTES", 10)
+    reply(b"whole", 5)
+    assert fetch.http_get("https://x") == b"whole"
+    reply(b"who", 5)
+    with pytest.raises(HTTPException, match="got 3 of 5"):
+        fetch.http_get("https://x")
+    reply(b"", 11)
+    with pytest.raises(fetch.TooLarge):
+        fetch.http_get("https://x")

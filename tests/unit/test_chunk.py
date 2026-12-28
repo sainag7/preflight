@@ -116,3 +116,22 @@ def test_a_standard_starts_at_its_first_clause_and_skips_the_checklist() -> None
 )
 def test_text_with_lost_spaces_or_letters_is_dropped(text: str, kept: bool) -> None:
     assert bool(chunk_document([Line(1, text)])) is kept
+
+
+def test_text_without_full_stops_keeps_the_page_of_each_part() -> None:
+    lines = [Line(n, " ".join(f"word{c}" for c in "abcdefgh" * 15)) for n in (3, 4, 5)]
+    assert [(c.page, c.last_page) for c in chunk_document(lines)] == [(3, 3), (4, 4), (5, 5)]
+
+
+def test_a_repeated_sentence_does_not_set_the_page() -> None:
+    long = "Then " + "and so on " * 35 + "it ends."
+    lines = [Line(7, long), Line(7, "This short one is repeated."), Line(8, long)]
+    first, second = chunk_document(lines)
+    assert second.text.startswith("This short one is repeated.")
+    assert (first.page, first.last_page, second.page, second.last_page) == (7, 7, 8, 8)
+
+
+def test_a_passage_across_two_pages_names_both() -> None:
+    lines = [Line(1, "The first part of a sentence"), Line(2, "goes on over the page.")]
+    (chunk,) = chunk_document(lines)
+    assert (chunk.page, chunk.last_page) == (1, 2)

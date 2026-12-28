@@ -9,7 +9,6 @@ import pytest
 from preflight.data.product import (
     build_ntrs,
     build_standards,
-    has_notice,
     ntrs_passages,
     parse_report,
 )
@@ -29,25 +28,9 @@ PAGE = (
 )
 
 
-@pytest.mark.parametrize(
-    ("text", "expected"),
-    [
-        ("Copyright 2004 by the authors", True),
-        ("\u00a9 2004 Boeing", True),
-        ("Published with permission. All Rights Reserved.", True),
-        ("Copyright \u00a9 2000 by AIAA. No copyright is asserted in the United States", False),
-        ("This is a work of the U.S. Government. Copyright 2001", False),
-        ("a garbled \u00a9 sign and a copyright owner", False),
-        ("Nothing here", False),
-    ],
-)
-def test_a_publishers_notice_blocks_full_text(text: str, expected: bool) -> None:
-    assert has_notice(["First page", text]) is expected
-
-
 def test_every_pdf_outcome(tmp_path: Path) -> None:
     good = write_pdf(tmp_path / "good.pdf", [BODY])
-    noticed = write_pdf(tmp_path / "noticed.pdf", [BODY, ["Copyright 2004 by X"]])
+    noticed = write_pdf(tmp_path / "noticed.pdf", [BODY, BODY, BODY, BODY, ["Copyright 2004 by X"]])
     scan = write_pdf(tmp_path / "scan.pdf", [["12 34"]])
     broken = tmp_path / "broken.pdf"
     broken.write_bytes(b"nope")
@@ -87,11 +70,12 @@ def test_the_ntrs_build_uses_only_what_each_record_allows(tmp_path: Path) -> Non
 def test_a_report_is_found_by_title_and_cited_by_page() -> None:
     from preflight.data.chunk import Chunk
 
-    chunk = Chunk("Text.", 12, "4 Tests", ("4", "4"))
+    chunk = Chunk("Text by a.b@nasa.gov.", 12, 13, "4 Tests", ("4", "4"))
     first, second = ntrs_passages(record(id=7), [chunk])
     assert (first.passage_id, first.section) == ("ntrs-7-0", "Abstract")
     assert first.text == "Avionics Reliability. How avionics fail."
-    assert (second.passage_id, second.locator, second.section) == ("ntrs-7-1", "p. 12", None)
+    assert (second.passage_id, second.section) == ("ntrs-7-1", None)
+    assert (second.locator, second.text) == ("PDF pp. 12 to 13", "Text by [email].")
 
 
 def test_long_abstracts_are_split_and_keep_the_title() -> None:
@@ -110,9 +94,9 @@ def test_standards_are_cited_by_clause_only_if_released(tmp_path: Path) -> None:
     first, second = ([p for p in corpus.passages if p.doc_id == s.doc_id] for s in STANDARDS[:2])
     assert first[0].text.endswith("Covers & limits bolts .")
     assert [p.locator for p in first[1:]] == [
-        "clause 1, p. 1",
-        "clause 2, p. 1",
-        "clause 2.1, p. 1",
+        "clause 1, PDF p. 1",
+        "clause 2, PDF p. 1",
+        "clause 2.1, PDF p. 1",
     ]
     assert [p.section for p in second] == ["Scope"]
     assert corpus.report["documents_with_full_text"] == 1
@@ -138,3 +122,11 @@ def test_the_list_of_standards_is_consistent() -> None:
     assert all(s.pdf_url.startswith("https://standards.nasa.gov/") for s in STANDARDS)
     # The site's robots.txt closes these.
     assert not any("/search/" in s.pdf_url + s.page_url for s in STANDARDS)
+
+
+def test_a_passage_without_a_clause_still_has_its_page() -> None:
+    from preflight.data.chunk import Chunk
+    from preflight.data.product import _clauses
+
+    assert _clauses(Chunk("T", 3, 3, None, None)) == "PDF p. 3"
+    assert _clauses(Chunk("T", 3, 4, None, ("4.1", "4.3"))) == "clauses 4.1 to 4.3, PDF pp. 3 to 4"

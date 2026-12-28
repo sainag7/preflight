@@ -63,3 +63,11 @@
   hardly cover parachutes. The search always returns its closest passages, even when none answers the question.
 - **Downloading one PDF at a time.** Large scans held up the rest. Transfers now overlap, still at one request a second.
 - **LLIS** was not collected, so the planned test on its lessons does not exist.
+- **Our first copyright check.** It looked for "copyright" next to a year. The review found papers it missed: notices
+  without a year, damaged by scanning, or saying "no copyright is asserted" while reserving other rights. Nothing had
+  been published. The new check errs towards using less.
+- **Page numbers for text without full stops.** Long tables of words were cut into parts that all cited the first
+  page. Every word now keeps its own page.
+- **Dropping repeats by title alone.** Different papers called the same thing were treated as one.
+- **Tests that missed real breaks, again.** The review broke the new code on purpose, and eleven breaks passed
+  every test. The download and build scripts had no tests at all. Both are fixed.

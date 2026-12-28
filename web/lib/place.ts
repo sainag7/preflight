@@ -1,4 +1,4 @@
-/** Splits "clauses 4.1 to 4.3, p. 17" into what a reader looks for first and the rest. */
+/** Splits "clauses 4.1 to 4.3, PDF p. 17" into what a reader looks for first and the rest. */
 export function splitPlace(
   locator: string | null,
   section: string | null,

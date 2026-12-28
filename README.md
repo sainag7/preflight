@@ -1,6 +1,6 @@
 # PreFlight
 
-Search NASA's public lessons, reports and standards in plain language. It is built for student
+Search NASA's public reports and standards in plain language. It is built for student
 rocket teams and benchmarked on [STELLA](https://huggingface.co/datasets/telepix/STELLA).
 
 **Status:** Phase 4 (a search app that runs on your own computer). It finds sources and doesn't write answers. See [results](docs/RESULTS.md) and [PROGRESS.md](PROGRESS.md).

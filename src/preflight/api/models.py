@@ -5,7 +5,7 @@ from __future__ import annotations
 from datetime import date as Date
 from typing import Annotated, Literal
 
-from pydantic import Field, StringConstraints
+from pydantic import BeforeValidator, Field, StringConstraints
 
 from preflight.schemas import Contract
 
@@ -13,8 +13,16 @@ MAX_QUERY = 500
 # Each item is a full search, so a long list would hold everyone else up.
 MAX_ITEMS = 10
 
+
+def _storable(value: object) -> object:
+    """Half of an emoji is valid JSON but no database or reply can hold it."""
+    return value.encode("utf-8", "replace").decode() if isinstance(value, str) else value
+
+
 QueryText = Annotated[
-    str, StringConstraints(strip_whitespace=True, min_length=1, max_length=MAX_QUERY)
+    str,
+    StringConstraints(strip_whitespace=True, min_length=1, max_length=MAX_QUERY),
+    BeforeValidator(_storable),
 ]
 
 

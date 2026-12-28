@@ -7,8 +7,7 @@ the corpus revision in every index.
 from __future__ import annotations
 
 import collections
-import re
-from collections.abc import Iterable, Sequence
+from collections.abc import Sequence
 from concurrent.futures import ProcessPoolExecutor
 from dataclasses import dataclass
 from pathlib import Path
@@ -16,25 +15,14 @@ from typing import Any, Literal
 
 from preflight.data import ntrs, standards
 from preflight.data.chunk import MAX_WORDS, Chunk, chunk_document
+from preflight.data.notices import find_notice, without_contacts, without_paperwork
 from preflight.data.parse import clean_lines, is_readable, read_pdf
 from preflight.schemas import Document, Passage
 
 ABSTRACT, SCOPE = "Abstract", "Scope"
 
 # What happened to a PDF. Everything except "ok" falls back to the abstract.
-PdfStatus = Literal["ok", "missing", "unreadable", "copyright_notice"]
-
-# NASA's record can say "public use permitted" while the paper itself carries a publisher's notice.
-# Then we believe the paper.
-NOTICE = re.compile(
-    r"(copyright|\u00a9)\W{0,8}(\w{1,2}\W+)?(19|20)\d\d|all rights reserved", re.IGNORECASE
-)
-# Printed on papers by government employees, whose work has no copyright in the United States.
-GOVERNMENT_WORK = re.compile(
-    r"no copyright is asserted|not subject to copyright|"
-    r"work of the (U\.?\s?S\.?|United States) Government",
-    re.IGNORECASE,
-)
+PdfStatus = Literal["ok", "missing", "unreadable", "copyright_notice", "release_limit"]
 
 
 @dataclass(frozen=True)
@@ -50,17 +38,12 @@ def parse_report(path: Path) -> Parsed:
         pages = read_pdf(path)
     except Exception:  # pypdfium2 raises its own errors for damaged or locked files
         return Parsed("unreadable", [])
-    if has_notice(pages):
-        return Parsed("copyright_notice", [])
-    lines = clean_lines(pages)
+    if notice := find_notice(pages):
+        return Parsed(notice, [])
+    lines = clean_lines(without_paperwork(pages))
     if not is_readable(lines):
         return Parsed("unreadable", [])
     return Parsed("ok", chunk_document(lines))
-
-
-def has_notice(pages: Iterable[str]) -> bool:
-    text = " ".join(" ".join(page.split()) for page in pages)
-    return bool(NOTICE.search(text)) and not GOVERNMENT_WORK.search(text)
 
 
 def parse_reports(paths: Sequence[Path], workers: int = 4) -> list[Parsed]:
@@ -72,17 +55,17 @@ def parse_reports(paths: Sequence[Path], workers: int = 4) -> list[Parsed]:
 def ntrs_passages(record: dict[str, Any], chunks: Sequence[Chunk]) -> list[Passage]:
     doc_id = ntrs.doc_id(record["id"])
     title = ntrs.clean(record["title"])
-    passages = _titled(doc_id, title, ntrs.abstract(record), ABSTRACT, "ntrs")
+    passages = _titled(doc_id, title, without_contacts(ntrs.abstract(record)), ABSTRACT, "ntrs")
     # Only the page is cited. Headings in reports follow no common style, so we miss many, and a
     # page 20 passage would be labeled "Introduction".
     return passages + [
         Passage(
             passage_id=f"{doc_id}-{n}",
             doc_id=doc_id,
-            text=chunk.text,
+            text=without_contacts(chunk.text),
             source="ntrs",
             ordinal=n,
-            locator=f"p. {chunk.page}",
+            locator=pdf_pages(chunk),
         )
         for n, chunk in enumerate(chunks, start=len(passages))
     ]
@@ -111,12 +94,21 @@ def standard_passages(
     return passages
 
 
+def pdf_pages(chunk: Chunk) -> str:
+    """Counted from the start of the file, as a viewer does. The number printed on the page often
+    differs, because covers and contents come first, so the label says which one this is.
+    """
+    if chunk.page == chunk.last_page:
+        return f"PDF p. {chunk.page}"
+    return f"PDF pp. {chunk.page} to {chunk.last_page}"
+
+
 def _clauses(chunk: Chunk) -> str:
     if chunk.clauses is None:
-        return f"p. {chunk.page}"
+        return pdf_pages(chunk)
     first, last = chunk.clauses
     label = f"clause {first}" if first == last else f"clauses {first} to {last}"
-    return f"{label}, p. {chunk.page}"
+    return f"{label}, {pdf_pages(chunk)}"
 
 
 def _titled(

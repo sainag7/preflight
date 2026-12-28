@@ -62,10 +62,15 @@ uv run python -m scripts.build_product     # no network: parses, then builds thr
   file is kept, so a second run downloads only what is missing.
 - **PDFs over 25 MB are skipped.** They are mostly scans. Failures are listed in `data/raw/ntrs/failed.json`,
   and those reports keep their title and abstract.
-- **Repeats:** NTRS often lists a paper and its slides under one title. `ntrs.drop_repeats` keeps the most useful.
+- **An unfinished download stops the build:** more than 10% of the PDFs missing is an error (`--allow-missing` skips it).
+- **Repeats:** NTRS often lists a paper and its slides under one title. `ntrs.drop_repeats` keeps the most useful of
+  those that share an author, with the best abstract among them.
 - **NASA-STD-6016** has a page for Change 2, but its link opens the Change 1 file. The app says so on each result.
 
 ### What gets lost on the way
+- Papers with a publisher's notice, or a limit on release: only the title and abstract are searched
+  (`data/notices.py`).
+- Release forms and catalog pages bound in with a report.
 - Scans with no usable text layer: only the title and abstract are searched.
 - Passages where the scan lost its spaces or most letters are dropped (`chunk._is_prose`).
 - Tables and equations come out as loose numbers, and most are dropped.

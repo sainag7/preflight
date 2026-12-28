@@ -56,3 +56,14 @@ def test_pages_are_counted_from_one() -> None:
 )
 def test_readable_means_enough_english(text: str, expected: bool) -> None:
     assert is_readable(clean_lines([text])) is expected
+
+
+def test_a_footer_stored_in_the_middle_of_the_text_goes() -> None:
+    def page(n: int) -> str:
+        body = [f"Line {c}{'xyzuvw'[n]}" for c in "abcdefghij"]
+        footer = ["APPROVED FOR PUBLIC RELEASE", f"{n} of 157", "The bolt is tight."]
+        return "\n".join(body[:5] + footer + body[5:])
+
+    texts = [x.text for x in clean_lines([page(n) for n in range(6)])]
+    assert not any("RELEASE" in t or "157" in t for t in texts)
+    assert texts.count("The bolt is tight.") == 6

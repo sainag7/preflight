@@ -44,7 +44,7 @@ def read_pdf(path: Path) -> list[str]:
 def clean_lines(pages: list[str]) -> list[Line]:
     split = [[" ".join(line.split()) for line in page.splitlines()] for page in pages]
     split = [[line for line in page if line] for page in split]
-    repeated = _running_lines(split)
+    repeated, footers = _running_lines(split), _displaced_footers(split)
     words = collections.Counter(
         w.casefold() for page in split for line in page for w in WORD.findall(line)
     )
@@ -53,7 +53,8 @@ def clean_lines(pages: list[str]) -> list[Line]:
         last = len(page) - 1
         for i, line in enumerate(page):
             at_edge = i < EDGE_LINES or i > last - EDGE_LINES
-            if (at_edge and _shape(line) in repeated) or CONTENTS_ROW.search(line):
+            shape = _shape(line)
+            if (at_edge and shape in repeated) or shape in footers or CONTENTS_ROW.search(line):
                 continue
             out.append(Line(number, _join_hyphens(line, words)))
     return out
@@ -75,6 +76,25 @@ def _running_lines(pages: list[list[str]]) -> set[str]:
     )
     needed = max(3, 0.3 * len(pages))
     return {shape for shape, n in counts.items() if n >= needed}
+
+
+def _displaced_footers(pages: list[list[str]]) -> set[str]:
+    """Footers that the PDF stores in the middle of a page's text.
+
+    Only page counts ("16 of 157") and lines in capitals, on at least a fifth of the pages. Ordinary
+    sentences can repeat too, and those stay.
+    """
+    counts = collections.Counter(shape for page in pages for shape in set(map(_shape, page)))
+    return {
+        shape
+        for shape, n in counts.items()
+        if n >= max(5, len(pages) / 5)
+        and (re.fullmatch(r"(page )?# of #", shape, re.IGNORECASE) or _in_capitals(shape))
+    }
+
+
+def _in_capitals(shape: str) -> bool:
+    return shape.isupper() and len(shape) >= 12
 
 
 def _shape(line: str) -> str:

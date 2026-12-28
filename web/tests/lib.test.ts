@@ -48,11 +48,11 @@ test("review items lose their list markers but not their numbers", () => {
 });
 
 test("places put the clause first", () => {
-  assert.deepEqual(splitPlace("clauses 4.1 to 4.3, p. 17", "4 Loads"), {
+  assert.deepEqual(splitPlace("clauses 4.1 to 4.3, PDF p. 17", "4 Loads"), {
     main: "4.1 to 4.3",
-    detail: "p. 17",
+    detail: "PDF p. 17",
   });
-  assert.deepEqual(splitPlace("p. 12", "2 Tests"), { main: "p. 12", detail: null });
+  assert.deepEqual(splitPlace("PDF pp. 12 to 13", null), { main: "PDF pp. 12 to 13", detail: null });
   assert.deepEqual(splitPlace(null, "Abstract"), { main: "Abstract", detail: null });
 });
 

@@ -11,7 +11,7 @@ from concurrent.futures import ThreadPoolExecutor
 from contextlib import asynccontextmanager
 from typing import TypeVar
 
-from fastapi import FastAPI, HTTPException
+from fastapi import FastAPI, HTTPException, Request
 
 from preflight.api.models import (
     Health,
@@ -71,17 +71,23 @@ def create_app(load: Callable[[], SearchService] | None = None) -> FastAPI:
 
     @app.get("/health")
     async def health() -> Health:
-        return await run(lambda s: s.health())
+        # Answers at once even when the queue is full: busy is not broken.
+        assert service is not None
+        return service.health()
 
     @app.post("/search")
     async def search(request: SearchRequest) -> SearchResponse:
         return await run(lambda s: s.search(request.query, request.k))
 
     @app.post("/review")
-    async def review(request: ReviewRequest) -> ReviewResponse:
+    async def review(request: ReviewRequest, connection: Request) -> ReviewResponse:
         # One job per item, so a long list lets other people's searches in between.
-        k = request.k
-        found = [await run(lambda s, item=item: s.search(item, k)) for item in request.items]
+        found: list[SearchResponse] = []
+        for item in request.items:
+            # Nobody is left to read the rest.
+            if await connection.is_disconnected():
+                break
+            found.append(await run(lambda s, item=item: s.search(item, request.k)))
         return ReviewResponse(items=found)
 
     @app.get("/doc/{passage_id}")

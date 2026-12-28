@@ -8,9 +8,10 @@ from pathlib import Path
 
 import pytest
 
-from preflight.api.service import SearchService, check_same_corpus
-from preflight.index.catalog import Catalog, build_catalog
+from preflight.api.service import SearchService, check_same_corpus, link
+from preflight.index.catalog import Catalog, Place, build_catalog
 from preflight.index.store import PassageStore, build_store
+from preflight.paths import REPO_ROOT
 from preflight.schemas import Candidate, DatasetRef, Document, Passage, Query, RetrievalResult
 
 REPORT = Document(
@@ -49,9 +50,9 @@ def passage(document: Document, n: int, text: str, section: str, locator: str | 
 
 PASSAGES = [
     passage(REPORT, 0, "Motor Tests. We fired it.", "Abstract", None),
-    *[passage(REPORT, n, f"Body {n}.", "2 Tests", f"p. {n + 10}") for n in range(1, 5)],
+    *[passage(REPORT, n, f"Body {n}.", "2 Tests", f"PDF p. {n + 10}") for n in range(1, 5)],
     passage(STANDARD, 0, "NASA-STD-1 Bolts. Covers bolts.", "Scope", None),
-    passage(STANDARD, 1, "Bolts shall hold.", "4 Loads", "clause 4.1, p. 9"),
+    passage(STANDARD, 1, "Bolts shall hold.", "4 Loads", "clause 4.1, PDF p. 9"),
 ]
 
 
@@ -157,3 +158,29 @@ def test_a_catalog_needs_a_document_for_every_passage(tmp_path: Path) -> None:
     with pytest.raises(ValueError, match="expected 7"):
         build_catalog([REPORT, STANDARD], PASSAGES[:3], tmp_path / "c", dataset)
     assert not (tmp_path / "c").exists()
+
+
+def test_a_range_of_pages_opens_at_the_first() -> None:
+    place = Place(
+        passage_id="std-S-1",
+        doc_id="std-S",
+        section=None,
+        ordinal=1,
+        locator="PDF pp. 9 to 10",
+    )
+    assert link(STANDARD, place) == "https://x/s.pdf#page=9"
+
+
+def test_loading_refuses_a_catalog_from_another_build(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    from preflight.api import service as module
+
+    make_service(tmp_path, [])
+    (tmp_path / "catalog").rename(tmp_path / "catalog-product")
+    (tmp_path / "store").rename(tmp_path / "passages-product")
+    meta = Catalog(tmp_path / "catalog-product").meta
+    other = meta.model_copy(update={"text_sha256": "b" * 64})
+    monkeypatch.setattr(module, "build_pipeline", lambda *_: (Fixed([]), {"bm25": other}))
+    with pytest.raises(ValueError, match="different texts"):
+        SearchService.load(REPO_ROOT / "configs" / "product.yaml", tmp_path)

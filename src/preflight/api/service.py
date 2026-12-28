@@ -28,7 +28,7 @@ from preflight.retrieve.factory import build_pipeline, shared_dataset, store_pat
 from preflight.schemas import Candidate, Document, IndexMeta, Query, RetrievalResult
 
 MAX_PASSAGES = 3
-PAGE = re.compile(r"\bp\. (\d+)$")
+PAGE = re.compile(r"\bPDF pp?\. (\d+)")
 
 
 class Ranker(Protocol):

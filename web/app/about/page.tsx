@@ -31,19 +31,21 @@ export default function Page() {
         <li>
           {n(ntrs.documents)} records since 2000 about launch vehicles, launch operations,
           propulsion and power, from the{" "}
-          <Out href="https://ntrs.nasa.gov">NASA Technical Reports Server</Out>. We read the full
-          text of {n(ntrs.documents_with_full_text)}. For the rest, you search the title and summary.
+          <Out href="https://ntrs.nasa.gov">NASA Technical Reports Server</Out>. You can
+          search inside {n(ntrs.documents_with_full_text)} of them. For the rest, you search the
+          title and summary.
         </li>
         <li>
           {standards.documents} <Out href="https://standards.nasa.gov">NASA standards</Out> on
-          structures, vibration, fasteners, materials and electronics. We read{" "}
-          {standards.documents_with_full_text} in full and only the scope of the others.
+          structures, vibration, fasteners, materials and electronics. You can search the
+          requirements of {standards.documents_with_full_text}, and only the scope of the others.
         </li>
       </ul>
       <p className="mt-4">
-        We use a report&rsquo;s full text only when NASA&rsquo;s record says it is public, free of
-        export limits and free of outside copyright. We show short passages and link to NASA for the
-        rest.
+        We use a report&rsquo;s own text only when NASA&rsquo;s record says it is public and free of
+        export limits, and when we find no publisher&rsquo;s copyright notice in it. Tables,
+        equations and poor scans are often missing. Pages are counted from the start of the PDF, so
+        they can differ from the number printed on the page.
       </p>
 
       <Heading>Credits</Heading>

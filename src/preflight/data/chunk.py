@@ -41,6 +41,7 @@ LIST_ITEM = re.compile(r"(?:[\u2022\u25aa\u25cf\uf0b7]|\(?[a-z0-9]{1,2}[.)])\s+\
 class Chunk:
     text: str
     page: int
+    last_page: int
     section: str | None
     # First and last clause covered; the same when there is only one.
     clauses: tuple[str, str] | None
@@ -52,6 +53,7 @@ class _Unit:
 
     text: str
     page: int
+    last_page: int
     section: str | None
     clause: str | None
     starts_section: bool = False
@@ -88,13 +90,15 @@ def _units(lines: Sequence[Line], headings: Sequence[Heading], start: int) -> It
         if section and SKIPPED.search(section):
             continue
         first = True
-        for page, text in _sentences([line for line in lines[begin:end] if line.text]):
-            yield _Unit(text, page, section, clause, starts_section=first and heading is not None)
+        for page, last_page, text in _sentences([x for x in lines[begin:end] if x.text]):
+            yield _Unit(
+                text, page, last_page, section, clause, starts_section=first and heading is not None
+            )
             first = False
 
 
-def _sentences(lines: Sequence[Line]) -> Iterator[tuple[int, str]]:
-    """Joins lines into items, then splits those into sentences, each with its starting page."""
+def _sentences(lines: Sequence[Line]) -> Iterator[tuple[int, int, str]]:
+    """Joins lines into items, then splits those into sentences, with first and last page."""
     item: list[Line] = []
     for line in lines:
         if item and LIST_ITEM.match(line.text):
@@ -105,20 +109,17 @@ def _sentences(lines: Sequence[Line]) -> Iterator[tuple[int, str]]:
         yield from _split(item)
 
 
-def _split(item: Sequence[Line]) -> Iterator[tuple[int, str]]:
-    # Where each line starts in the joined text, to look up a sentence's page.
-    starts, position = [], 0
-    for line in item:
-        starts.append((position, line.page))
-        position += len(line.text) + 1
-    text = " ".join(line.text for line in item)
+def _split(item: Sequence[Line]) -> Iterator[tuple[int, int, str]]:
+    # Every word keeps its page, because text without full stops can run on for several pages.
+    words = [(word, line.page) for line in item for word in line.text.split()]
+    text = " ".join(word for word, _ in words)
     begin = 0
     for end in [m.start() for m in SENTENCE_END.finditer(text)] + [len(text)]:
-        sentence = text[begin:end].strip()
-        words = sentence.split()
-        page = next(page for at, page in reversed(starts) if at <= begin)
-        for i in range(0, len(words), MAX_WORDS):
-            yield page, " ".join(words[i : i + MAX_WORDS])
+        size = len(text[begin:end].split())
+        sentence, words = words[:size], words[size:]
+        for i in range(0, size, MAX_WORDS):
+            part = sentence[i : i + MAX_WORDS]
+            yield part[0][1], part[-1][1], " ".join(word for word, _ in part)
         begin = end + 1
 
 
@@ -131,7 +132,7 @@ def _pack(units: Iterator[_Unit]) -> Iterator[Chunk]:
         new_section = unit.starts_section and size >= MIN_WORDS
         if held and (new_section or size + unit.words > MAX_WORDS):
             if len(held) > repeated:
-                yield _to_chunk(held)
+                yield _to_chunk(held, repeated)
             last = held[-1]
             overlap = (
                 not unit.starts_section
@@ -142,14 +143,16 @@ def _pack(units: Iterator[_Unit]) -> Iterator[Chunk]:
             repeated = len(held)
         held.append(unit)
     if len(held) > repeated:
-        yield _to_chunk(held)
+        yield _to_chunk(held, repeated)
 
 
-def _to_chunk(units: Sequence[_Unit]) -> Chunk:
+def _to_chunk(units: Sequence[_Unit], repeated: int) -> Chunk:
     clauses = [u.clause for u in units if u.clause]
     return Chunk(
         text=" ".join(u.text for u in units),
-        page=units[0].page,
+        # A sentence repeated from the passage before would send readers a page too early.
+        page=units[repeated].page,
+        last_page=units[-1].last_page,
         section=units[0].section,
         clauses=(clauses[0], clauses[-1]) if clauses else None,
     )

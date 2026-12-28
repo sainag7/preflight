@@ -80,7 +80,7 @@ def test_bad_reviews_are_refused(ask: Callable[..., Reply], items: list[str]) ->
 
 def test_doc(ask: Callable[..., Reply]) -> None:
     status, body = ask("GET", "/doc/std-S-1")
-    assert (status, body["locator"]) == (200, "clause 4.1, p. 9")
+    assert (status, body["locator"]) == (200, "clause 4.1, PDF p. 9")
     assert ask("GET", "/doc/nope-1")[0] == 404
 
 
@@ -130,3 +130,28 @@ def test_a_failed_start_stops_the_server() -> None:
     app = create_app(broken)
     with pytest.raises((RuntimeError, FileNotFoundError), match="no index"):
         with_app(app, lambda: call(app, "GET", "/health"))
+
+
+def test_half_an_emoji_is_searched_not_a_crash(ask: Callable[..., Reply]) -> None:
+    status, body = ask("POST", "/search", {"query": "bolt \ud800"})
+    assert (status, body["query"]) == (200, "bolt ?")
+
+
+def test_health_answers_while_the_queue_is_full(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(main, "MAX_WAITING", 0)
+    app = create_app(lambda: make_service(tmp_path, []))
+    assert with_app(app, lambda: call(app, "GET", "/health"))[0] == 200
+
+
+def test_a_review_stops_when_its_reader_leaves(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    async def gone(_: Any) -> bool:
+        return True
+
+    monkeypatch.setattr(main.Request, "is_disconnected", gone)
+    app = create_app(lambda: make_service(tmp_path, ["ntrs-1-2"]))
+    body = {"items": ["one", "two"]}
+    assert with_app(app, lambda: call(app, "POST", "/review", body)) == (200, {"items": []})

@@ -155,3 +155,26 @@ def test_search_pages_ask_for_public_records_in_a_fixed_order() -> None:
 )
 def test_staff_notes_in_the_type_are_never_shown(given: str | None, shown: str | None) -> None:
     assert ntrs.report_type(record(stiTypeDetails=given)) == shown
+
+
+def by(name: str) -> list[dict[str, Any]]:
+    return [{"sequence": 0, "meta": {"author": {"name": name}}}]
+
+
+def test_the_same_title_by_other_people_is_another_paper() -> None:
+    mine = record(id=1, authorAffiliations=by("Doe, Jo"))
+    theirs = record(id=2, authorAffiliations=by("Roe, Al"))
+    again = record(id=3, authorAffiliations=by("DOE, J."))
+    assert [r["id"] for r in ntrs.drop_repeats([mine, theirs, again])] == [2, 3]
+
+
+def test_the_kept_version_takes_an_abstract_from_a_dropped_one() -> None:
+    dropped = record(id=1, abstract="Useful.", stiType="PRESENTATION")
+    closed = record(id=2, abstract="Closed, and longer.", exportControl__itar="YES")
+    (kept,) = ntrs.drop_repeats([dropped, closed, record(id=3, abstract="")])
+    assert (kept["id"], ntrs.abstract(kept)) == (3, "Useful.")
+
+
+@pytest.mark.parametrize("kind", ["PRESENTATION", "VIDEO", "POSTER"])
+def test_slides_posters_and_videos_give_only_their_abstract(kind: str) -> None:
+    assert ntrs.allowed_use(record(stiType=kind)) == "abstract"

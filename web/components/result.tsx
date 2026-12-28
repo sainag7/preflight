@@ -19,11 +19,11 @@ export function Result({ result, query }: { result: SourceResult; query: string 
     <li className="border-t border-rule py-7 first:border-t-0 first:pt-2">
       <article>
         <header className="sm:pl-40">
-          <h3 className="text-lg leading-snug font-bold text-balance">
+          <h2 className="text-lg leading-snug font-bold text-balance">
             <a href={source.url} className="underline-offset-4 hover:underline">
               {source.title}
             </a>
-          </h3>
+          </h2>
           <Byline source={source} />
           {source.note && <p className="mt-1 text-sm">Check the version: {source.note}</p>}
         </header>

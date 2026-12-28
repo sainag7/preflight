@@ -166,15 +166,21 @@ Docling finds layout better but runs heavy models. **Cost:** we find headings ou
 ## D-028: How much of each document we use
 The recon rule decides from NASA's record: full text, abstract only, or nothing. Three things are stricter.
 - `sensitiveInformation` is a position in the API's own list of values: 2 means NONE. Only that allows full text.
-- A paper that prints a copyright notice gives only its abstract, whatever its record says, unless it also says
-  that it is a US government work.
+- A paper that prints a copyright notice gives only its abstract, whatever its record says. The exception is a
+  statement next to the notice that it is a US government work or not subject to copyright.
+- **"No copyright is asserted" does not count as that statement.** AIAA prints it on many papers, then reserves all
+  other rights for the copyright owner. **Sai may loosen this**, which would add the full text of those papers.
+- A paper that mentions export control limits, SBIR rights or "not for public release" gives only its abstract.
 - A standard's PDF must carry the public release statement. NASA-STD-8739.1 and 8739.4 don't, although their pages
   say they are public, so only their published scope is indexed.
-Slides, posters and videos give only their abstracts. **Cost:** some usable text is left out.
+
+Slides, posters and videos give only their abstracts. Release forms bound into a report are skipped, and email
+addresses and phone numbers in reports are masked. **Cost:** some usable text is left out.
 
 ## D-029: Passages, and what they cite
 Passages end at sentence boundaries, up to 120 words, because our ranking was measured on short passages. Standards are
-cited by clause and page, reports by page. Clause numbers must count up through the document, or a list item
+cited by clause and page, reports by page. The page is counted from the start of the PDF, which is where the link
+opens, and is labeled "PDF p." because the printed number often differs. Clause numbers must count up through the document, or a list item
 could pass for a clause. Checklists that repeat every requirement are skipped.
 **Limit:** nobody has labeled questions for this collection, so none of this was tuned or measured on it.
 

@@ -104,10 +104,6 @@ def doc_id(record_id: int) -> str:
 
 def to_document(record: dict[str, Any]) -> Document:
     record_id = record["id"]
-    authors = [
-        (a.get("meta") or {}).get("author", {}).get("name")
-        for a in sorted(record.get("authorAffiliations") or [], key=lambda a: a["sequence"])
-    ]
     return Document(
         doc_id=doc_id(record_id),
         source="ntrs",
@@ -115,13 +111,21 @@ def to_document(record: dict[str, Any]) -> Document:
         url=f"{SITE}/citations/{record_id}",
         date=published(record),
         metadata={
-            "authors": [a for a in authors if a],
+            "authors": authors(record),
             "center": (record.get("center") or {}).get("name"),
             "report_type": report_type(record),
             "subjects": record.get("subjectCategories") or [],
             "pdf_url": pdf_url(record),
         },
     )
+
+
+def authors(record: dict[str, Any]) -> list[str]:
+    names = [
+        (a.get("meta") or {}).get("author", {}).get("name")
+        for a in sorted(record.get("authorAffiliations") or [], key=lambda a: a["sequence"])
+    ]
+    return [name for name in names if name]
 
 
 def published(record: dict[str, Any]) -> date | None:
@@ -141,18 +145,32 @@ def clean(text: str) -> str:
 
 
 def drop_repeats(records: Iterable[dict[str, Any]]) -> list[dict[str, Any]]:
-    """One record per title. The same paper is often filed as a preprint, slides and an abstract.
+    """One record per paper. The same one is often filed as a preprint, slides and an abstract.
 
-    Keeps the version we can use most of, then the newest.
+    The same paper means the same title and at least one author in common: "Propulsion Overview" has
+    many writers. Keeps the version we can use most of, then the newest, with the best abstract.
     """
     rank = {"full_text": 2, "abstract": 1, "none": 0}
-    best: dict[str, dict[str, Any]] = {}
-    for record in records:
+    by_title: dict[str, list[list[dict[str, Any]]]] = {}
+    for record in sorted(records, key=lambda r: r["id"]):
         key = re.sub(r"\W+", " ", record["title"].casefold()).strip()
-        held = best.get(key)
-        if held is None or (rank[allowed_use(record)], record["id"]) > (
-            rank[allowed_use(held)],
-            held["id"],
-        ):
-            best[key] = record
-    return sorted(best.values(), key=lambda r: r["id"])
+        groups = by_title.setdefault(key, [])
+        same = next((g for g in groups if any(_share_author(record, r) for r in g)), None)
+        if same is None:
+            groups.append([record])
+        else:
+            same.append(record)
+    kept = []
+    for group in (g for groups in by_title.values() for g in groups):
+        best = max(group, key=lambda r: (rank[allowed_use(r)], r["id"]))
+        if not abstract(best):
+            usable = [abstract(r) for r in group if allowed_use(r) != "none"]
+            best = {**best, "abstract": max(usable, key=len, default="")}
+        kept.append(best)
+    return sorted(kept, key=lambda r: r["id"])
+
+
+def _share_author(a: dict[str, Any], b: dict[str, Any]) -> bool:
+    first, second = ({name.split(",")[0].casefold().strip() for name in authors(r)} for r in (a, b))
+    # Without names on one side, the title is all there is to go by.
+    return not first or not second or bool(first & second)

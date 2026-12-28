@@ -24,6 +24,7 @@ from preflight.schemas import DatasetRef, IndexMeta
 from scripts import fetch_ntrs, fetch_standards
 
 PARTS = ("bm25", "passages", "catalog")
+MAX_MISSING = 0.1
 REPORT = REPO_ROOT / "results" / "product" / "corpus.json"
 
 
@@ -40,6 +41,17 @@ def load_corpus(ntrs_root: Path = NTRS_DIR, standards_root: Path = STANDARDS_DIR
         rules.passages + reports.passages,
         {"ntrs": reports.report, "standards": rules.report},
     )
+
+
+def check_complete(report: dict[str, Any]) -> None:
+    """A few reports always fail to download. Many missing means the download was never finished."""
+    missing = report["ntrs"]["pdfs"].get("missing", 0)
+    allowed = report["ntrs"]["allowed_use"].get("full_text", 0)
+    if missing > MAX_MISSING * allowed:
+        raise ValueError(
+            f"{missing:,} of {allowed:,} PDFs are missing. Run scripts.fetch_ntrs --pdfs first, "
+            "or pass --allow-missing"
+        )
 
 
 def revision(corpus: Corpus) -> str:
@@ -90,9 +102,12 @@ def main(argv: Sequence[str] | None = None) -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--index-root", type=Path, default=INDEX_DIR)
     parser.add_argument("--report", type=Path, default=REPORT)
+    parser.add_argument("--allow-missing", action="store_true", help="build without most PDFs")
     args = parser.parse_args(argv)
     corpus = load_corpus()
     print(json.dumps(corpus.report, indent=2), flush=True)
+    if not args.allow_missing:
+        check_complete(corpus.report)
     metas = build(corpus, args.index_root)
     args.report.parent.mkdir(parents=True, exist_ok=True)
     args.report.write_text(json.dumps(summary(corpus, metas), indent=2) + "\n")
