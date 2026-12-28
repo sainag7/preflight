@@ -41,6 +41,11 @@ TUNING: dict[str, Any] = {
 
 
 def load(config_id: str, _: str) -> Run:
+    return ranked_run(config_id, RANKS[config_id])
+
+
+def ranked_run(config_id: str, rank: int) -> Run:
+    """A run in which the relevant passage has the same rank for every query."""
     queries = [
         Query(
             query_id=f"q{i:02d}",
@@ -54,7 +59,7 @@ def load(config_id: str, _: str) -> Run:
     results = []
     for q in queries:
         ids = [f"filler{n}" for n in range(10)]
-        ids[RANKS[config_id] - 1] = q.query_id
+        ids[rank - 1] = q.query_id
         found = [Candidate(passage_id=p, score=float(-n)) for n, p in enumerate(ids)]
         results.append(
             RetrievalResult(

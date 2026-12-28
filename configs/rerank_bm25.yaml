@@ -1,0 +1,10 @@
+# Rung 4. BM25, then a cross-encoder. Chosen on dev: results/tuning/rerank_dev.json.
+id: rerank_bm25
+corpus: stella
+retrievers:
+  bm25: {impl: pyserini_bm25, top_k: 1000, params: {k1: 0.9, b: 0.4}}
+rerank:
+  method: cross_encoder
+  top_k: 100
+  out_k: 100
+  params: {model: gte-modernbert, weight: 0.8, device: mps, batch_size: 25, max_length: 512}

@@ -1,0 +1,35 @@
+{
+  "provenance": {
+    "git_sha": "76ca693e5660fea325f64edfffac32f02c86a626",
+    "git_dirty": false,
+    "started_at": "2026-12-27T10:38:55.975759+00:00"
+  },
+  "config_id": "rerank_hybrid",
+  "config_hash": "0583d5efffdb742c",
+  "hardware": "Apple M3 Pro, 11 cores, 18 GB, Darwin 27.3.0",
+  "queries": 100,
+  "warm_up": 5,
+  "stages_ms": {
+    "bm25": {
+      "p50": 79.1,
+      "p95": 125.2
+    },
+    "dense": {
+      "p50": 3073.5,
+      "p95": 4530.3
+    },
+    "fusion": {
+      "p50": 1.9,
+      "p95": 2.4
+    },
+    "rerank": {
+      "p50": 720.4,
+      "p95": 771.1
+    },
+    "total": {
+      "p50": 3905.1,
+      "p95": 5369.5
+    }
+  },
+  "disk_bytes": 6466167165
+}

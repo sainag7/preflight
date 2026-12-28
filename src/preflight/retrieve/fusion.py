@@ -9,11 +9,26 @@ be added. The two methods here solve that differently:
 
 from __future__ import annotations
 
+import math
 from collections.abc import Mapping, Sequence
 
 from preflight.config import FusionConfig
 from preflight.interfaces import Fuser, base_name
 from preflight.schemas import Candidate
+
+
+def rescale(scores: Sequence[float]) -> list[float]:
+    """Stretch scores to 0..1, so that lists with different scales can be averaged."""
+    if not scores:
+        return []
+    high, low = max(scores), min(scores)
+    # NaN compares false with everything, so it would pass through and scramble the order.
+    if not all(map(math.isfinite, scores)):
+        raise ValueError("scores must be finite numbers")
+    if high == low:
+        # All equally good, not equally bad.
+        return [1.0] * len(scores)
+    return [(s - low) / (high - low) for s in scores]
 
 
 class _WeightedFuser:
@@ -74,13 +89,7 @@ class NormalizedAverageFuser(_WeightedFuser):
     """weight x (score - lowest) / (highest - lowest), within each list."""
 
     def _points(self, candidates: Sequence[Candidate]) -> list[float]:
-        if not candidates:
-            return []
-        high, low = candidates[0].score, candidates[-1].score
-        if high == low:
-            # All equally good, not equally bad.
-            return [1.0] * len(candidates)
-        return [(c.score - low) / (high - low) for c in candidates]
+        return rescale([c.score for c in candidates])
 
 
 def make_fuser(config: FusionConfig) -> Fuser:

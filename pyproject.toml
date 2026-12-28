@@ -20,6 +20,8 @@ bench = [
     "sentence-transformers>=5",
     "torch>=2.9",
 ]
+# Only for paid LLM calls, which the budget guard refuses until a cap is set.
+llm = ["anthropic>=2.25,<3"]
 
 [dependency-groups]
 dev = [

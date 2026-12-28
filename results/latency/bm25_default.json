@@ -1,0 +1,23 @@
+{
+  "provenance": {
+    "git_sha": "76ca693e5660fea325f64edfffac32f02c86a626",
+    "git_dirty": false,
+    "started_at": "2026-12-27T10:30:38.579975+00:00"
+  },
+  "config_id": "bm25_default",
+  "config_hash": "be5921d85439516e",
+  "hardware": "Apple M3 Pro, 11 cores, 18 GB, Darwin 27.3.0",
+  "queries": 100,
+  "warm_up": 5,
+  "stages_ms": {
+    "bm25": {
+      "p50": 17.3,
+      "p95": 31.5
+    },
+    "total": {
+      "p50": 17.4,
+      "p95": 31.6
+    }
+  },
+  "disk_bytes": 313521405
+}

@@ -108,3 +108,12 @@ def test_a_split_that_divides_a_document_stops_the_run(fake_benchmark: Path, que
     run_eval.SPLIT_FILE.write_text(bad.model_dump_json())
     with pytest.raises(ValueError, match="both sides"):
         _run(fake_benchmark, "full", "--allow-dirty")
+
+
+def test_the_manifest_records_the_models_the_config_uses(
+    fake_benchmark: Path, monkeypatch: pytest.MonkeyPatch
+):
+    monkeypatch.setattr(run_eval, "model_ids", lambda config: {config.id: "hub/model@rev"})
+    run = _run(fake_benchmark, "test", "--allow-dirty")
+    manifest = RunManifest.model_validate_json((run / "manifest.json").read_text())
+    assert manifest.model_ids == {"bm25_default": "hub/model@rev"}

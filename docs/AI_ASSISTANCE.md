@@ -7,4 +7,5 @@ labels and reviews the work.
 |---|---|---|
 | 0 | Scaffold, contracts, tests, recon scripts, docs | Automated tests and CI; library checks against NumPy; an independent AI review (`docs/REVIEWS/`); approved by Sai |
 | 1 | Loader, split, metrics, statistics, BM25, the evaluation script, the gap investigation, docs. Three AI agents worked in parallel and a fourth merged their work | Automated tests; metrics checked against trec_eval; BM25 checked against Anserini; an independent AI review with a full rerun; approved by Sai |
-| 2 | Embedding job, dense search, fusion, tuning, comparisons, docs | Automated tests; two published scores reproduced; an independent AI review with separate search, fusion and statistics code; Sai's approval pending |
+| 2 | Embedding job, dense search, fusion, tuning, comparisons, docs | Automated tests; two published scores reproduced; an independent AI review with separate search, fusion and statistics code; approved by Sai |
+| 3 | Reranking, passage store, latency script, LLM client and spending cap, tuning, comparisons, docs | Automated tests; deliberate code breaks; an independent AI review with separate scoring and statistics code; Sai's approval pending |

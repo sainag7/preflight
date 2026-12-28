@@ -155,7 +155,8 @@ class VectorIndex:
     def __init__(self, index_dir: Path) -> None:
         self.meta = IndexMeta.model_validate_json((index_dir / META_FILE).read_text())
         self.passage_ids = (index_dir / IDS_FILE).read_text(encoding="utf-8").splitlines()
-        self._shards = [np.load(p, mmap_mode="r") for p in sorted(index_dir.glob("*.npy"))]
+        self._paths = sorted(index_dir.glob("*.npy"))
+        self._shards = [np.load(p, mmap_mode="r") for p in self._paths]
         rows, expected = sum(len(s) for s in self._shards), self.meta.dataset.n_passages
         if not rows == len(self.passage_ids) == expected:
             raise ValueError(
@@ -163,7 +164,10 @@ class VectorIndex:
             )
 
     def blocks(self) -> Iterator[Vectors]:
-        yield from self._shards
+        # Read whole files here instead of the memory maps. A full scan through the maps took
+        # several times longer when the index did not fit in memory (D-024).
+        for path in self._paths:
+            yield np.load(path)
 
     def rows(self, numbers: np.ndarray) -> Vectors:
         """The vectors at these positions, wherever they are stored."""

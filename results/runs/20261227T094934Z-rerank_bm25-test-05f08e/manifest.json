@@ -1,0 +1,94 @@
+{
+  "run_id": "20261227T094934Z-rerank_bm25-test-05f08e",
+  "git_sha": "76ca693e5660fea325f64edfffac32f02c86a626",
+  "git_dirty": false,
+  "command": "python -m scripts.run_eval --config configs/rerank_bm25.yaml --split test --tuned-on dev",
+  "config": {
+    "id": "rerank_bm25",
+    "corpus": "stella",
+    "retrievers": {
+      "bm25": {
+        "impl": "pyserini_bm25",
+        "top_k": 1000,
+        "params": {
+          "k1": 0.9,
+          "b": 0.4
+        }
+      }
+    },
+    "fusion": null,
+    "rewrite": null,
+    "rerank": {
+      "method": "cross_encoder",
+      "top_k": 100,
+      "out_k": 100,
+      "params": {
+        "model": "gte-modernbert",
+        "weight": 0.8,
+        "device": "mps",
+        "batch_size": 25,
+        "max_length": 512
+      }
+    }
+  },
+  "config_hash": "05f08ea5b1babf41",
+  "dataset": {
+    "name": "stella",
+    "revision": "e6d07c0aa574d503651810fc107e0df65f26d516",
+    "n_passages": 2405044,
+    "is_full_corpus": true
+  },
+  "split": "test",
+  "split_hash": "d8158ea01e07e970",
+  "tuned_on": "dev",
+  "model_ids": {
+    "rerank": "Alibaba-NLP/gte-reranker-modernbert-base@f7481e6055501a30fb19d090657df9ec1f79ab2c"
+  },
+  "indexes": {
+    "bm25": {
+      "dataset": {
+        "name": "stella",
+        "revision": "e6d07c0aa574d503651810fc107e0df65f26d516",
+        "n_passages": 2405044,
+        "is_full_corpus": true
+      },
+      "impl": "pyserini_bm25",
+      "impl_version": "2.5.0",
+      "params": {
+        "analyzer": "Anserini DefaultEnglishAnalyzer (Porter stemming, Lucene English stopwords)",
+        "default_k1": 0.9,
+        "default_b": 0.4,
+        "threads": 8
+      },
+      "hardware": "Apple M3 Pro, 11 cores, 18 GB, Darwin 27.3.0",
+      "built_at": "2026-12-25T21:55:54.293123Z",
+      "build_seconds": 32.66467654198641,
+      "size_bytes": 313521405,
+      "git_sha": "7d1e42699996ec0cb537b74e91be62371e846848",
+      "git_dirty": false,
+      "text_sha256": "8770b75afbc09c711a0b79b6ade120a768cbd70dc2c6c8b0cef8f73af8fa906e"
+    },
+    "passages": {
+      "dataset": {
+        "name": "stella",
+        "revision": "e6d07c0aa574d503651810fc107e0df65f26d516",
+        "n_passages": 2405044,
+        "is_full_corpus": true
+      },
+      "impl": "sqlite_passages",
+      "impl_version": "3.53.1",
+      "params": {},
+      "hardware": "Apple M3 Pro, 11 cores, 18 GB, Darwin 27.3.0",
+      "built_at": "2026-12-27T08:55:10.273948Z",
+      "build_seconds": 31.10730929102283,
+      "size_bytes": 1227100160,
+      "git_sha": "354d5f35ffd5a5068df4868bcd1af7552489ab31",
+      "git_dirty": false,
+      "text_sha256": "8770b75afbc09c711a0b79b6ade120a768cbd70dc2c6c8b0cef8f73af8fa906e"
+    }
+  },
+  "hardware": "Apple M3 Pro, 11 cores, 18 GB, Darwin 27.3.0",
+  "started_at": "2026-12-27T09:49:34.497219Z",
+  "finished_at": "2026-12-27T10:02:39.466157Z",
+  "llm_cost_usd": 0.0
+}

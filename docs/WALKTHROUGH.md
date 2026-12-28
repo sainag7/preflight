@@ -93,3 +93,35 @@ caffeinate -is uv run python -m scripts.build_dense --model arctic-embed-l-v2.0 
   comparisons were allowed on test (`scripts/hybrid_tables.py`).
 
 **What happened.** The hybrid won on dev and roughly tied with BM25 on test.
+
+## Phase 3: a slower, closer second look
+
+**What exists.** A cross-encoder reranker that runs on this Mac, a latency script, and an LLM client that
+can't spend more than a cap. The cap is $0 for now, so query rewriting and LLM reranking are not built.
+
+**How a reranked search works**
+1. The first stage (BM25 or the hybrid) finds candidates as before.
+2. `index/store.py` looks up the text of the top 50 or 100. Search indexes hold only IDs and numbers.
+3. A cross-encoder (`retrieve/rerank.py`) reads the query together with each passage and scores the pair.
+4. That score and the first stage's are each rescaled to 0..1 and averaged with a weight.
+
+**The parts worth understanding**
+- **Why not rerank everything?** A dense model reads each passage once, ahead of time. A cross-encoder has to
+  read it again for every query, so it can only afford the best few.
+- **Why keep the first stage's score?** BM25 is very strong here. Throwing its opinion away is one of the
+  settings we try (weight 1.0), not something we assume.
+- **Batches follow the first stage's order.** Padding shifts scores slightly, so with fixed batches the top 50
+  score the same whether 50 or 100 passages are read.
+- **The spending cap** (`llm/budget.py`). Before a call, the most it could cost is reserved in a ledger. The
+  real cost replaces it afterwards. A crash, timeout or server error leaves the reservation, because the call may have
+  been billed. A call that costs more than its reservation stops the run.
+- **The LLM cache** (`llm/cache.py`). Models don't repeat themselves exactly. Saved answers make a rerun free
+  and identical.
+
+**What happened**
+- **Reranking is the first step that beats plain BM25 on test.** Most of the gain is on paraphrased queries.
+- **The default is BM25 plus the medium cross-encoder.** Dev chose it, and test agrees that the hybrid adds
+  nothing reliable on top.
+- **It costs about a second per search on this Mac,** nearly all of it in the cross-encoder. The hybrid takes
+  several times as long, because dense search reads every vector from disk.
+- **Still missing:** query rewriting and LLM reranking.

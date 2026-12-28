@@ -27,7 +27,8 @@ def git_state(repo: Path = REPO_ROOT) -> tuple[str, bool]:
     """
     # Explicit, because a user's git config can hide untracked files.
     status = ("git", "status", "--porcelain", "--untracked-files=all")
-    changes = _output(*status, "--", ".", ":!results/runs", cwd=repo)
+    outputs = (":!results/runs", ":!results/latency")
+    changes = _output(*status, "--", ".", *outputs, cwd=repo)
     return _output("git", "rev-parse", "HEAD", cwd=repo), bool(changes)
 
 
