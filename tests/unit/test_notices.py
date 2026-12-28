@@ -42,7 +42,8 @@ def test_a_publishers_notice_blocks_full_text(text: str) -> None:
         "This material is declared a work of the U.S. Government.",
         "a garbled \u00a9 sign",
         "In 2004 the rights of way were reserved for tests.",
-        "Approved for public release; distribution is unlimited.",
+        "DISTRIBUTION STATEMENT A. Approved for public release; distribution is unlimited.",
+        "Distribution authorized to the public; December 2012.",
     ],
 )
 def test_other_papers_pass(text: str) -> None:
@@ -62,6 +63,9 @@ def test_one_papers_statement_does_not_cover_the_next_paper_in_a_volume() -> Non
         "contains technical data subject to the ITAR",
         "Export controlled information",
         "This draft is not for public release",
+        "Statement C: Distribution authorized to U.S. Government agencies and their contractors",
+        "DISTRIBUTION STATEMENT D. Distribution limited",
+        "it will notbe citedor reproducedwithoutthe permissionof the author",
     ],
 )
 def test_a_release_limit_blocks_full_text(text: str) -> None:

@@ -39,6 +39,10 @@ RELEASE_LIMIT = re.compile(
     r"|(subject\s+to|controlled\s+(by|under)|restricted\s+by)\s+(the\s+)?"
     r"(ITAR|EAR\b|International\s+Traffic\s+in\s+Arms|Export\s+Administration\s+Reg)"
     r"|not\s+(been\s+)?(cleared|approved|intended)?\s*for\s+public\s+release"
+    r"|distribution\s+(is\s+)?authorized\s+to\s+(the\s+)?(U\.?\s?S\.?|DoD|department|government)"
+    r"|distribution\s+statement\s+[B-FX]\b"
+    r"|(cited|reproduced|quoted|distributed)\s*without\s*(the\s*)?(prior\s*|written\s*|express\s*)*"
+    r"permission"
     r"|limited\s+rights\s+(notice|legend|data)|SBIR\s+rights\s+(notice|legend|data)",
     re.IGNORECASE,
 )

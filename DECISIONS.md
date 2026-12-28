@@ -170,7 +170,8 @@ The recon rule decides from NASA's record: full text, abstract only, or nothing.
   statement next to the notice that it is a US government work or not subject to copyright.
 - **"No copyright is asserted" does not count as that statement.** AIAA prints it on many papers, then reserves all
   other rights for the copyright owner. **Sai may loosen this**, which would add the full text of those papers.
-- A paper that mentions export control limits, SBIR rights or "not for public release" gives only its abstract.
+- A paper that prints a limit on its release gives only its abstract: export control, SBIR rights, "distribution
+  authorized to U.S. Government agencies", or "not to be cited or reproduced without permission of the author".
 - A standard's PDF must carry the public release statement. NASA-STD-8739.1 and 8739.4 don't, although their pages
   say they are public, so only their published scope is indexed.
 

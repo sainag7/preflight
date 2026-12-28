@@ -36,6 +36,10 @@ The numbers on this page are the reviewer's and mine from one-off checks, and ar
   28 of 15,210 report passages. The leftovers I looked at were text inside figures.
 - 17 deliberate breaks: 14 were caught at first, and all 17 after three more tests.
 
+- **All 3,176 downloaded reports, with a deliberately broad search for rights wording.** It found two more kinds that
+  the check missed: one report limited to government agencies, and preprints that ask not to be reproduced without
+  permission. NASA's records call all of them public. Both kinds are now blocked.
+
 ## Not checked
 - The reviewer did not run the real ranking or use the app in a browser. The author did.
 - How well search answers real questions. That needs CAT-45's own questions.
