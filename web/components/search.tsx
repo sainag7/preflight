@@ -8,9 +8,10 @@ import type { SearchResponse } from "@/lib/types";
 
 import { Result } from "./result";
 
+// Picked because the collection covers them, so they are not evidence of how well search works.
 const EXAMPLES = [
   "How much stronger than the expected load should a bolted joint be?",
-  "What goes wrong when a parachute opens too early?",
+  "What causes O-ring seals to fail in cold weather?",
   "Why did the motor pressure swing up and down during the burn?",
 ];
 

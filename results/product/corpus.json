@@ -1,0 +1,30 @@
+{
+  "revision": "0b2e859f8534cc1b14882ba42127d8623525b765bb690ef025ef7bffa80249d4",
+  "git_sha": "682669cfc5862dfe887d7e17b706fb69c5fe0f59",
+  "git_dirty": false,
+  "built_at": "2026-12-28T06:35:27+00:00",
+  "size_bytes": 162582827,
+  "ntrs": {
+    "records": 5456,
+    "after_dropping_repeats": 4840,
+    "allowed_use": {
+      "abstract": 1601,
+      "full_text": 3239
+    },
+    "pdfs": {
+      "copyright_notice": 160,
+      "missing": 63,
+      "ok": 2764,
+      "release_limit": 37,
+      "unreadable": 215
+    },
+    "documents": 4840,
+    "documents_with_full_text": 2764,
+    "passages": 160472
+  },
+  "standards": {
+    "documents": 8,
+    "documents_with_full_text": 6,
+    "passages": 1249
+  }
+}

@@ -71,3 +71,8 @@
 - **Dropping repeats by title alone.** Different papers called the same thing were treated as one.
 - **Tests that missed real breaks, again.** The review broke the new code on purpose, and eleven breaks passed
   every test. The download and build scripts had no tests at all. Both are fixed.
+- **A dozen student-style questions, read by eye.** This is not a measurement. Questions about bolt margins, cold O-rings
+  and motor pressure swings found useful passages near the top. Others did not: "fin flutter" returned a passage on
+  radiator fins third, and a question about crimping wires put a rule on beryllium first. The crimping standard itself
+  could only offer its scope, because its PDF has no release statement (D-028). The example questions on the
+  home page were picked from the ones that worked.

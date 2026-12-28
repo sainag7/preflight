@@ -33,7 +33,8 @@ The numbers on this page are the reviewer's and mine from one-off checks, and ar
 
 ## Checked again after the fixes
 - Every one of 1,246 standards passages was on its cited page, by a separate check on the raw page text. So were all but
-  28 of 15,210 report passages. The leftovers I looked at were text inside figures.
+  28 of 15,210 report passages. The leftovers I looked at were text inside figures. On the final collection: all 1,240
+  standards passages checked, and all but 70 of 50,593 report passages.
 - 17 deliberate breaks: 14 were caught at first, and all 17 after three more tests.
 
 - **All 3,176 downloaded reports, with a deliberately broad search for rights wording.** It found two more kinds that
