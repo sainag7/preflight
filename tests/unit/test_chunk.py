@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+import pytest
+
 from preflight.data.chunk import MAX_WORDS, chunk_document
 from preflight.data.parse import Line
 
@@ -94,3 +96,23 @@ def test_a_standard_starts_at_its_first_clause_and_skips_the_checklist() -> None
     assert "Bravo" in text
     assert "Preface" not in text
     assert "Again" not in text
+
+
+@pytest.mark.parametrize(
+    ("text", "kept"),
+    [
+        ("The crush load can be estimated for this case by summing six contributions.", True),
+        (
+            "Hydroxyterminatedpolybutadiene binds the propellant grain in most such motors.",
+            True,
+        ),
+        (
+            "Thecrushloadcanbeestimated forthiscaseasbefore,by summingupthecontribution of 6.",
+            False,
+        ),
+        ("I o o L t = the thrust - A a i of the o m n vehicle", False),
+        ("The gas flow a = b + c is steady across the nozzle throat.", True),
+    ],
+)
+def test_text_with_lost_spaces_or_letters_is_dropped(text: str, kept: bool) -> None:
+    assert bool(chunk_document([Line(1, text)])) is kept

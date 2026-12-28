@@ -29,6 +29,7 @@ Use = Literal["full_text", "abstract", "none"]
 SENSITIVE_UNSET, SENSITIVE_NONE = 0, 2
 REUSABLE = {"GOV_PUBLIC_USE_PERMITTED", "PUBLIC_USE_PERMITTED"}
 THIRD_PARTY_OK = {"NOT_SET", "ISSUE_RESOLVED"}
+OTHER_KINDS = ("Patent", "NASA Tech Brief", "NESC Technical Bulletin", "NASA Fact Sheet")
 # Slides are fragments of sentences and videos have no text, so their abstracts say more.
 ABSTRACT_ONLY_TYPES = {"PRESENTATION", "VIDEO", "POSTER"}
 
@@ -84,6 +85,18 @@ def pdf_url(record: dict[str, Any]) -> str | None:
     return SITE + urllib.parse.quote(links[0], safe="/%") if len(links) == 1 else None
 
 
+def report_type(record: dict[str, Any]) -> str | None:
+    """A short name for the kind of document, or None.
+
+    "Other" comes with free text, which has held staff's notes to each other, so only known kinds
+    from it are passed on. "Preprint (Draft being sent to journal)" becomes "Preprint".
+    """
+    kind = record.get("stiTypeDetails") or ""
+    if kind.startswith("Other"):
+        return next((known for known in OTHER_KINDS if kind == f"Other - {known}"), None)
+    return re.sub(r"\s*\([^)]*\)", "", kind) or None
+
+
 def doc_id(record_id: int) -> str:
     # No slash, because this goes into the address of a page.
     return f"ntrs-{record_id}"
@@ -104,7 +117,7 @@ def to_document(record: dict[str, Any]) -> Document:
         metadata={
             "authors": [a for a in authors if a],
             "center": (record.get("center") or {}).get("name"),
-            "report_type": record.get("stiTypeDetails") or record.get("stiType"),
+            "report_type": report_type(record),
             "subjects": record.get("subjectCategories") or [],
             "pdf_url": pdf_url(record),
         },

@@ -57,10 +57,22 @@
 - [ ] **LLM reranking (rung 5): not done.** Needs an LLM budget
 - [x] Sai approved the local parts
 
+## Phase 4
+- [x] NTRS records and reports for two subjects, used only as far as each record allows (D-026, D-028)
+- [x] Eight NASA standards, checked against pinned files
+- [x] PDF reading, passages with a page or clause, and the product index build
+- [x] Search API: `/search`, `/review`, `/doc/{id}`, `/health`
+- [x] Web app: search, design review, benchmarks and about pages. Local only
+- [ ] **LLIS: not collected, by Sai's choice.** So the LLIS test set and its scores are not done
+- [ ] Independent review
+- [ ] **Sai approves**
+
 ## Decisions waiting for Sai
 - **To finish Phase 3:** an LLM budget above $0 and an API sign-in, or a decision to leave the LLM parts out.
-- **Before Phase 4:** LLIS reuse terms. No scraping until then.
+- **LLIS:** reuse terms. No scraping until then.
+- **Two standards:** NASA-STD-8739.1 and 8739.4 have no release statement in the PDF, so only their scope is
+  indexed (D-028). Sai can loosen that rule.
 
-## Next: Phase 4
-The product: NASA's public reports and standards, and a search app. It starts only when Sai says so. The two
-LLM parts of Phase 3 don't block it.
+## Next: Phase 5
+Written answers with citations, and traces for Sai to label. It starts only when Sai says so, and needs an
+LLM budget.

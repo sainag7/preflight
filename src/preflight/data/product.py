@@ -73,14 +73,14 @@ def ntrs_passages(record: dict[str, Any], chunks: Sequence[Chunk]) -> list[Passa
     doc_id = ntrs.doc_id(record["id"])
     title = ntrs.clean(record["title"])
     passages = _titled(doc_id, title, ntrs.abstract(record), ABSTRACT, "ntrs")
-    # Section numbers in reports are often lists of findings, so only the page is cited.
+    # Only the page is cited. Headings in reports follow no common style, so we miss many, and a
+    # page 20 passage would be labeled "Introduction".
     return passages + [
         Passage(
             passage_id=f"{doc_id}-{n}",
             doc_id=doc_id,
             text=chunk.text,
             source="ntrs",
-            section=chunk.section,
             ordinal=n,
             locator=f"p. {chunk.page}",
         )

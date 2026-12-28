@@ -21,6 +21,11 @@ MIN_WORDS = 40
 OVERLAP_WORDS = 30
 # Below this share of letters, a passage is a table of numbers or an equation.
 MIN_LETTERS = 0.6
+# Old scans can lose their spaces ("thecrushloadcanbe") or keep one letter of each word. Neither can
+# be searched or read, and one bad figure page should not cost us the rest of the report.
+LONG_WORD = 20
+MAX_IN_LONG_WORDS = 0.2
+MAX_SINGLE_LETTERS = 0.3
 
 # Not after "Fig.", "e.g." or an initial, which end in a full stop without ending a sentence.
 SENTENCE_END = re.compile(
@@ -151,5 +156,13 @@ def _to_chunk(units: Sequence[_Unit]) -> Chunk:
 
 
 def _is_prose(text: str) -> bool:
-    solid = [c for c in text if not c.isspace()]
-    return len(text.split()) >= 5 and sum(c.isalpha() for c in solid) / len(solid) >= MIN_LETTERS
+    tokens = text.split()
+    solid = "".join(tokens)
+    if len(tokens) < 5 or sum(map(str.isalpha, solid)) / len(solid) < MIN_LETTERS:
+        return False
+    words = re.findall(r"[A-Za-z]+", text)
+    long = [w for w in words if len(w) >= LONG_WORD]
+    # One long word is a chemical name. Several are lost spaces.
+    glued = len(long) > 1 and sum(map(len, long)) / sum(map(len, words)) > MAX_IN_LONG_WORDS
+    singles = sum(len(t) == 1 and t.isalpha() for t in tokens) / len(tokens)
+    return not glued and singles <= MAX_SINGLE_LETTERS

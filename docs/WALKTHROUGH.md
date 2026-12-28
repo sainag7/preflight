@@ -125,3 +125,31 @@ can't spend more than a cap. The cap is $0 for now, so query rewriting and LLM r
 - **It costs about a second per search on this Mac,** nearly all of it in the cross-encoder. The hybrid takes
   several times as long, because dense search reads every vector from disk.
 - **Still missing:** query rewriting and LLM reranking.
+
+## Phase 4: documents a rocket team can search
+
+**What exists.** Public NASA reports and standards, cut into passages, behind a small search API and a website.
+It all runs on your own computer.
+
+**From NASA to a search result**
+1. `scripts/fetch_ntrs.py` and `fetch_standards.py` download slowly and keep every file.
+2. `data/ntrs.py` decides from each record how much we may use: full text, abstract only, or nothing.
+3. `data/parse.py` turns PDF pages into clean lines, without repeated headers or words split by hyphens.
+4. `data/chunk.py` cuts the lines into passages that end with a sentence and remember their page or clause.
+5. `scripts/build_product.py` builds three indexes together: words, passage text, and the catalog of sources.
+6. `api/service.py` runs the same search as the benchmark's default, then groups passages by document.
+7. The website (`web/`) shows each passage with its page in the margin, because that is what you cite.
+
+**The parts worth understanding**
+- **Rights are decided per document, and doubt counts against us.** A paper can be on NASA's public server and
+  still belong to a publisher. So the PDF itself is checked for a copyright notice too.
+- **Clause numbers must count upward.** In a standard, "4.2" could be a clause, a list item or a table row. The code
+  looks for the longest run that rises through the document (`data/sections.py`).
+- **Three indexes, or none.** They are swapped in together, and the server refuses to start if they come from
+  different builds. Otherwise a passage could show under the wrong title.
+- **One search at a time.** The rest wait in a short queue. When it is full, people are told to try again.
+- **No typed numbers.** `scripts/render_web.py` writes the Benchmarks and About numbers from `results/`, and a test
+  fails if they drift apart.
+
+**What we don't know.** How good the results are for real questions. STELLA's scores are about STELLA. That needs
+CAT-45's own questions, collected before anyone sees the app's answers.

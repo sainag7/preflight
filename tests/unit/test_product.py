@@ -91,7 +91,7 @@ def test_a_report_is_found_by_title_and_cited_by_page() -> None:
     first, second = ntrs_passages(record(id=7), [chunk])
     assert (first.passage_id, first.section) == ("ntrs-7-0", "Abstract")
     assert first.text == "Avionics Reliability. How avionics fail."
-    assert (second.passage_id, second.locator, second.section) == ("ntrs-7-1", "p. 12", "4 Tests")
+    assert (second.passage_id, second.locator, second.section) == ("ntrs-7-1", "p. 12", None)
 
 
 def test_long_abstracts_are_split_and_keep_the_title() -> None:

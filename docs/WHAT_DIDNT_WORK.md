@@ -51,3 +51,15 @@
 - **The first spending guard.** We said its total could never be too low. The review showed that it could:
   server errors and unreadable replies were recorded as free. It had never made a real call. Fixed.
 - **Query rewriting and LLM reranking** were not tried. The LLM budget is $0.
+
+## Phase 4
+- **Section labels for reports.** Headings in reports follow no common style. We missed many, so passages from the
+  middle of a report were labeled "Introduction". Reports now show only the page.
+- **Text from old scans.** In a trial build, some passages had lost their spaces ("thecrushloadcanbe"). They matched
+  nothing useful and could not be read, so they are dropped.
+- **Our first rule for clause numbers.** A numbered list inside an appendix looked more like clauses than the real
+  appendices did. Headings of appendices now count for more.
+- **An example question about parachutes.** The best match was about gas valves, because the two subjects we collected
+  hardly cover parachutes. The search always returns its closest passages, even when none answers the question.
+- **Downloading one PDF at a time.** Large scans held up the rest. Transfers now overlap, still at one request a second.
+- **LLIS** was not collected, so the planned test on its lessons does not exist.

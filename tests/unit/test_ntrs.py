@@ -140,3 +140,18 @@ def test_search_pages_ask_for_public_records_in_a_fixed_order() -> None:
     url = ntrs.search_url("Spacecraft Propulsion And Power", 200)
     for part in ("distribution=PUBLIC", "page.from=200", "sort.field=id", "published.gte=2000"):
         assert part in url
+
+
+@pytest.mark.parametrize(
+    ("given", "shown"),
+    [
+        ("Technical Memorandum (TM)", "Technical Memorandum"),
+        ("Preprint (Draft being sent to journal)", "Preprint"),
+        ("Other - Patent", "Patent"),
+        ("Other - Please release this today", None),
+        ("Other", None),
+        (None, None),
+    ],
+)
+def test_staff_notes_in_the_type_are_never_shown(given: str | None, shown: str | None) -> None:
+    assert ntrs.report_type(record(stiTypeDetails=given)) == shown
