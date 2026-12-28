@@ -25,6 +25,7 @@ node_modules/
 # JVM crash logs
 hs_err_pid*.log
 
-# Written by Next.js and TypeScript
+# Written by Next.js and TypeScript, the first two by its dev server
+web/AGENTS.md
 web/next-env.d.ts
 *.tsbuildinfo
