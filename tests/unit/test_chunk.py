@@ -135,3 +135,9 @@ def test_a_passage_across_two_pages_names_both() -> None:
     lines = [Line(1, "The first part of a sentence"), Line(2, "goes on over the page.")]
     (chunk,) = chunk_document(lines)
     assert (chunk.page, chunk.last_page) == (1, 2)
+
+
+def test_the_first_page_is_where_the_passage_starts() -> None:
+    lines = [Line(4, "It starts on this page."), Line(5, "It ends on the next one.")]
+    (chunk,) = chunk_document(lines)
+    assert (chunk.page, chunk.last_page) == (4, 5)

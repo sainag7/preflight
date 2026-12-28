@@ -130,3 +130,11 @@ def test_a_passage_without_a_clause_still_has_its_page() -> None:
 
     assert _clauses(Chunk("T", 3, 3, None, None)) == "PDF p. 3"
     assert _clauses(Chunk("T", 3, 4, None, ("4.1", "4.3"))) == "clauses 4.1 to 4.3, PDF pp. 3 to 4"
+
+
+def test_a_notice_counts_on_the_first_page_and_forms_are_skipped(tmp_path: Path) -> None:
+    first = write_pdf(tmp_path / "a.pdf", [["Copyright 2004 by X"], BODY, BODY, BODY, BODY])
+    assert parse_report(first).status == "copyright_notice"
+    form = ["REPORT DOCUMENTATION PAGE", *BODY]
+    chunks = parse_report(write_pdf(tmp_path / "b.pdf", [BODY, form, BODY])).chunks
+    assert {c.page for c in chunks} | {c.last_page for c in chunks} == {1, 3}
