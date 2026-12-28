@@ -5,7 +5,7 @@ Retrieval over public NASA engineering documents, benchmarked on STELLA. The spe
 
 ## Commands
 ```bash
-uv sync                       # contracts and tests only (fast)
+uv sync --extra product       # contracts, tests, PDF reading and the API (fast)
 uv sync --extra bench         # adds Pyserini, PyTorch, sentence-transformers
 uv run pytest                 # no network, no API keys
 uv run ruff check && uv run ruff format --check && uv run pyright

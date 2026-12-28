@@ -5,8 +5,9 @@
 | 0. Scaffold + recon | Done, approved by Sai |
 | 1. Baseline | Done, approved by Sai |
 | 2. Dense search + fusion | Done, approved by Sai |
-| 3. Rewriting + reranking | Local parts done, **waiting for Sai's approval**. LLM parts not started: the budget is $0 |
-| 4 to 8 | Not started |
+| 3. Rewriting + reranking | Local parts done, approved by Sai. LLM parts not started: the budget is $0 |
+| 4. Product + search app | In progress. LLIS is left out for now, by Sai's choice |
+| 5 to 8 | Not started |
 
 ## Phase 0
 - [x] Private repo, `uv` project, pre-commit with secret scan, CI
@@ -54,7 +55,7 @@
 - [x] Independent review: results reproduced with separate code; findings closed (`docs/REVIEWS/phase-3.md`)
 - [ ] **Query rewriting (rung 3): not done.** Needs an LLM budget
 - [ ] **LLM reranking (rung 5): not done.** Needs an LLM budget
-- [ ] **Sai approves**
+- [x] Sai approved the local parts
 
 ## Decisions waiting for Sai
 - **To finish Phase 3:** an LLM budget above $0 and an API sign-in, or a decision to leave the LLM parts out.

@@ -152,3 +152,37 @@ timeout or server error counts as billed, because the docs don't say that it isn
 **Limits:** the prices are a copy that can go out of date, and a second clone of the repo would start its own
 empty ledger. Set a spending limit in the Claude Console too, as a backstop.
 `anthropic` is an optional extra, approved by Sai. The client has been tested only against fakes.
+
+## D-026: What the app searches
+Sai chose two NTRS subjects for CAT-45: launch vehicles and operations, and propulsion and power. We take
+public records from 2000 on, plus the eight standards from the recon. **LLIS stays out for now**, Sai's choice,
+because no reuse terms were found. So the LLIS test set and its scores are not done.
+
+## D-027: pypdfium2 reads the PDFs
+Sai approved it instead of PyMuPDF, whose AGPL license would reach our own code once the app is deployed.
+Docling finds layout better but runs heavy models. **Cost:** we find headings ourselves
+(`data/sections.py`), and scanned pages without a text layer are not read.
+
+## D-028: How much of each document we use
+The recon rule decides from NASA's record: full text, abstract only, or nothing. Three things are stricter.
+- `sensitiveInformation` is a position in the API's own list of values: 2 means NONE. Only that allows full text.
+- A paper that prints a copyright notice gives only its abstract, whatever its record says, unless it also says
+  that it is a US government work.
+- A standard's PDF must carry the public release statement. NASA-STD-8739.1 and 8739.4 don't, although their pages
+  say they are public, so only their published scope is indexed.
+Slides, posters and videos give only their abstracts. **Cost:** some usable text is left out.
+
+## D-029: Passages, and what they cite
+Passages end at sentence boundaries, up to 120 words, because our ranking was measured on short passages. Standards are
+cited by clause and page, reports by page. Clause numbers must count up through the document, or a list item
+could pass for a clause. Checklists that repeat every requirement are skipped.
+**Limit:** nobody has labeled questions for this collection, so none of this was tuned or measured on it.
+
+## D-030: The app runs the benchmark's default system unchanged
+`configs/product.yaml` differs from `rerank_bm25.yaml` only in its corpus, and a test checks that. STELLA's
+scores describe STELLA. How well the app answers students is unknown until CAT-45's questions are used.
+
+## D-031: One search at a time
+One thread owns the search engine, because SQLite connections belong to a thread and two searches on one GPU
+slow each other down. Others wait in a short queue, and past 20 they are told to try again. Rate limits come
+with deployment.

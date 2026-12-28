@@ -1,0 +1,178 @@
+"""Turns ranked passages into sources a person can open.
+
+Kept apart from the web framework, so it can be tested and reused without a server.
+"""
+
+from __future__ import annotations
+
+import re
+from collections.abc import Sequence
+from pathlib import Path
+from typing import Protocol
+
+from preflight.api.models import (
+    Health,
+    PassageHit,
+    PassageView,
+    Scores,
+    SearchResponse,
+    SourceInfo,
+    SourceResult,
+)
+from preflight.config import PipelineConfig
+from preflight.data.product import ABSTRACT, SCOPE
+from preflight.index.catalog import Catalog, Place
+from preflight.index.store import PassageStore
+from preflight.paths import INDEX_DIR
+from preflight.retrieve.factory import build_pipeline, shared_dataset, store_path
+from preflight.schemas import Candidate, Document, IndexMeta, Query, RetrievalResult
+
+MAX_PASSAGES = 3
+PAGE = re.compile(r"\bp\. (\d+)$")
+
+
+class Ranker(Protocol):
+    def run(self, query: Query) -> RetrievalResult: ...
+
+
+class Texts(Protocol):
+    def texts(self, passage_ids: Sequence[str]) -> list[str]: ...
+
+
+class SearchService:
+    def __init__(self, ranker: Ranker, catalog: Catalog, texts: Texts) -> None:
+        self._ranker = ranker
+        self._catalog = catalog
+        self._texts = texts
+
+    @classmethod
+    def load(cls, config_path: Path, index_root: Path = INDEX_DIR) -> SearchService:
+        config = PipelineConfig.from_yaml(config_path)
+        pipeline, metas = build_pipeline(config, index_root)
+        catalog = Catalog(index_root / f"catalog-{config.corpus}")
+        texts = PassageStore(store_path(config.corpus, index_root))
+        check_same_corpus({**metas, "catalog": catalog.meta, "texts": texts.meta})
+        return cls(pipeline, catalog, texts)
+
+    def search(self, text: str, k: int) -> SearchResponse:
+        result = self._ranker.run(Query(query_id="web", text=text, qtype="user"))
+        found = self._group(result.candidates, k)
+        return SearchResponse(
+            query=text,
+            results=found,
+            timings_ms=result.timings_ms,
+            config_id=result.config_id,
+        )
+
+    def passage(self, passage_id: str) -> PassageView:
+        """Raises KeyError if there is no such passage."""
+        place = self._catalog.place(passage_id)
+        document = self._catalog.document(place.doc_id)
+        (text,) = self._texts.texts([passage_id])
+        return PassageView(
+            source=describe(document),
+            passage_id=passage_id,
+            text=shown_text(document, place, text),
+            section=place.section,
+            locator=place.locator,
+            url=link(document, place),
+        )
+
+    def health(self) -> Health:
+        meta = self._catalog.meta
+        return Health(
+            status="ok",
+            config_id="product",
+            documents=meta.params["documents"],
+            passages=meta.dataset.n_passages,
+            corpus_revision=meta.dataset.revision,
+        )
+
+    def _group(self, candidates: Sequence[Candidate], k: int) -> list[SourceResult]:
+        """The best k documents, each with its best passages.
+
+        A document ranks where its best passage does. Without grouping, one long report could fill
+        the whole page.
+        """
+        groups: dict[str, list[tuple[Candidate, Place]]] = {}
+        for candidate in candidates:
+            place = self._catalog.place(candidate.passage_id)
+            if place.doc_id not in groups and len(groups) == k:
+                continue
+            group = groups.setdefault(place.doc_id, [])
+            if len(group) < MAX_PASSAGES:
+                group.append((candidate, place))
+        keyword, reader = (ranks(candidates, stage) for stage in ("bm25", "rerank"))
+        out = []
+        for doc_id, group in groups.items():
+            document = self._catalog.document(doc_id)
+            texts = self._texts.texts([c.passage_id for c, _ in group])
+            hits = [
+                PassageHit(
+                    passage_id=c.passage_id,
+                    text=shown_text(document, place, text),
+                    section=place.section,
+                    locator=place.locator,
+                    url=link(document, place),
+                    scores=Scores(
+                        keyword=c.stage_scores["bm25"],
+                        keyword_rank=keyword[c.passage_id],
+                        reader=c.stage_scores.get("rerank"),
+                        reader_rank=reader.get(c.passage_id),
+                        combined=c.score,
+                    ),
+                )
+                for (c, place), text in zip(group, texts, strict=True)
+            ]
+            out.append(SourceResult(source=describe(document), passages=hits))
+        return out
+
+
+def check_same_corpus(metas: dict[str, IndexMeta]) -> None:
+    """A catalog from another build would put the wrong title on a passage."""
+    shared_dataset(metas)
+    if len({m.text_sha256 for m in metas.values()}) != 1:
+        raise ValueError("the indexes hold different texts; run scripts.build_product again")
+
+
+def ranks(candidates: Sequence[Candidate], stage: str) -> dict[str, int]:
+    """Each passage's position if this stage alone had decided."""
+    scored = [c for c in candidates if stage in c.stage_scores]
+    scored.sort(key=lambda c: (-c.stage_scores[stage], c.passage_id))
+    return {c.passage_id: n for n, c in enumerate(scored, start=1)}
+
+
+def describe(document: Document) -> SourceInfo:
+    meta = document.metadata
+    if document.source == "stella":
+        raise ValueError("benchmark passages have no public page to link to")
+    if document.source == "standard":
+        label = f"{meta['number']} {meta['version']}"
+    else:
+        label = meta.get("report_type") or "Report"
+    return SourceInfo(
+        doc_id=document.doc_id,
+        source=document.source,
+        title=document.title,
+        url=document.url or "",
+        date=document.date,
+        label=label,
+        authors=meta.get("authors") or [],
+        note=meta.get("note"),
+    )
+
+
+def link(document: Document, place: Place) -> str:
+    pdf = document.metadata.get("pdf_url")
+    page = PAGE.search(place.locator or "")
+    # Browsers open a PDF at the page named after "#page=".
+    return f"{pdf}#page={page[1]}" if pdf and page else document.url or ""
+
+
+def shown_text(document: Document, place: Place, text: str) -> str:
+    """The passage without the title that indexing put in front of a summary."""
+    if place.section not in (ABSTRACT, SCOPE):
+        return text
+    number = document.metadata.get("number")
+    title = f"{number} {document.title}" if number else document.title
+    return "" if text == title else text.removeprefix(f"{title}.").strip()

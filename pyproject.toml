@@ -20,6 +20,13 @@ bench = [
     "sentence-transformers>=5",
     "torch>=2.9",
 ]
+# The search API and PDF reading. pypdfium2 instead of PyMuPDF, whose AGPL license would
+# reach our own code once the app is deployed (D-027).
+product = [
+    "fastapi>=0.168",
+    "pypdfium2>=5",
+    "uvicorn>=0.58",
+]
 # Only for paid LLM calls, which the budget guard refuses until a cap is set.
 llm = ["anthropic>=2.25,<3"]
 

@@ -1,0 +1,142 @@
+"""The rule for how much of an NTRS record may be used. Anything unclear must lose rights."""
+
+from __future__ import annotations
+
+import copy
+from datetime import date
+from typing import Any
+
+import pytest
+
+from preflight.data import ntrs
+
+
+def record(**changes: Any) -> dict[str, Any]:
+    base: dict[str, Any] = {
+        "id": 20190002742,
+        "title": "Avionics  Reliability",
+        "abstract": "How avionics\nfail.",
+        "stiType": "TECHNICAL_MEMORANDUM",
+        "stiTypeDetails": "Technical Memorandum (TM)",
+        "distribution": "PUBLIC",
+        "disseminated": "DOCUMENT_AND_METADATA",
+        "sensitiveInformation": 2,
+        "exportControl": {"isExportControl": "NO", "ear": "NO", "itar": "NO"},
+        "copyright": {
+            "determinationType": "GOV_PUBLIC_USE_PERMITTED",
+            "containsThirdPartyMaterial": False,
+            "thirdPartyContentCondition": "NOT_SET",
+        },
+        "center": {"name": "Langley Research Center"},
+        "publications": [{"publicationDate": "2019-04-01T00:00:00.0000000+00:00"}],
+        "authorAffiliations": [
+            {"sequence": 1, "meta": {"author": {"name": "Second, B."}}},
+            {"sequence": 0, "meta": {"author": {"name": "First, A."}}},
+        ],
+        "subjectCategories": ["Avionics"],
+        "downloads": [{"draft": False, "links": {"pdf": "/api/citations/1/downloads/a b.pdf"}}],
+    }
+    base = copy.deepcopy(base)
+    for path, value in changes.items():
+        *parents, last = path.split("__")
+        target = base
+        for key in parents:
+            target = target[key]
+        if value is KeyError:
+            del target[last]
+        else:
+            target[last] = value
+    return base
+
+
+def test_a_fully_cleared_record_gives_full_text() -> None:
+    assert ntrs.allowed_use(record()) == "full_text"
+
+
+@pytest.mark.parametrize(
+    "change",
+    [
+        {"disseminated": "METADATA_ONLY"},
+        {"sensitiveInformation": 0},
+        {"sensitiveInformation": KeyError},
+        {"exportControl__isExportControl": "UNSET"},
+        {"exportControl__ear": "UNSET"},
+        {"exportControl__itar": KeyError},
+        {"exportControl": KeyError},
+        {"copyright": KeyError},
+        {"copyright__determinationType": "OTHER"},
+        {"copyright__determinationType": "GOV_PERMITTED"},
+        {"copyright__determinationType": "MAY_INCLUDE_COPYRIGHT_MATERIAL"},
+        {"copyright__determinationType": KeyError},
+        {"copyright__containsThirdPartyMaterial": True},
+        {"copyright__containsThirdPartyMaterial": KeyError},
+        {"copyright__thirdPartyContentCondition": "COUNSEL_ADVISED"},
+        {"copyright__thirdPartyContentCondition": KeyError},
+        {"stiType": "PRESENTATION"},
+        {"stiType": "VIDEO"},
+        {"downloads": []},
+    ],
+)
+def test_anything_unclear_leaves_only_the_abstract(change: dict[str, Any]) -> None:
+    assert ntrs.allowed_use(record(**change)) == "abstract"
+
+
+@pytest.mark.parametrize(
+    "change",
+    [
+        {"distribution": "LIMITED"},
+        {"distribution": KeyError},
+        {"exportControl__isExportControl": "YES"},
+        {"exportControl__ear": "YES"},
+        {"exportControl__itar": "YES"},
+        {"cui": {"isCui": True}},
+        {"sensitiveInformation": 1},
+        {"sensitiveInformation": 3},
+    ],
+)
+def test_restricted_records_are_not_used_at_all(change: dict[str, Any]) -> None:
+    assert ntrs.allowed_use(record(**change)) == "none"
+
+
+def test_a_record_with_two_pdfs_is_ambiguous() -> None:
+    links = record()["downloads"] * 2
+    assert ntrs.pdf_url(record(downloads=links)) is None
+    assert ntrs.pdf_url(record(downloads=[{**links[0], "draft": True}])) is None
+
+
+def test_document_fields() -> None:
+    document = ntrs.to_document(record())
+    assert document.doc_id == "ntrs-20190002742"
+    assert document.title == "Avionics Reliability"
+    assert document.url == "https://ntrs.nasa.gov/citations/20190002742"
+    assert document.date == date(2019, 4, 1)
+    assert document.metadata["authors"] == ["First, A.", "Second, B."]
+    assert document.metadata["pdf_url"].endswith("/downloads/a%20b.pdf")
+
+
+@pytest.mark.parametrize(
+    ("raw", "expected"),
+    [
+        ("How avionics\nfail.", "How avionics fail."),
+        ("No abstract available", ""),
+        (None, ""),
+        ("Loads <i>rise</i> when x < 3 and y > 4", "Loads rise when x < 3 and y > 4"),
+    ],
+)
+def test_abstracts_are_cleaned(raw: str | None, expected: str) -> None:
+    assert ntrs.abstract(record(abstract=raw)) == expected
+
+
+def test_repeats_keep_the_version_we_can_use_most_of() -> None:
+    slides = record(id=30, title="Avionics: Reliability", stiType="PRESENTATION")
+    paper = record(id=10)
+    older = record(id=5)
+    other = record(id=20, title="Something else")
+    kept = ntrs.drop_repeats([slides, paper, older, other])
+    assert [r["id"] for r in kept] == [10, 20]
+
+
+def test_search_pages_ask_for_public_records_in_a_fixed_order() -> None:
+    url = ntrs.search_url("Spacecraft Propulsion And Power", 200)
+    for part in ("distribution=PUBLIC", "page.from=200", "sort.field=id", "published.gte=2000"):
+        assert part in url

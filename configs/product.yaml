@@ -1,0 +1,11 @@
+# What the app runs: the benchmark's default system (configs/rerank_bm25.yaml) on NASA reports and
+# standards. Every setting that affects ranking is the one chosen on STELLA's dev queries.
+id: product
+corpus: product
+retrievers:
+  bm25: {impl: pyserini_bm25, top_k: 1000, params: {k1: 0.9, b: 0.4}}
+rerank:
+  method: cross_encoder
+  top_k: 100
+  out_k: 100
+  params: {model: gte-modernbert, weight: 0.8, device: mps, batch_size: 25, max_length: 512}
