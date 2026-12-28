@@ -64,7 +64,7 @@
 - [x] Search API: `/search`, `/review`, `/doc/{id}`, `/health`
 - [x] Web app: search, design review, benchmarks and about pages. Local only
 - [ ] **LLIS: not collected, by Sai's choice.** So the LLIS test set and its scores are not done
-- [ ] Independent review
+- [x] Independent review; all findings closed (`docs/REVIEWS/phase-4.md`)
 - [ ] **Sai approves**
 
 ## Decisions waiting for Sai
@@ -72,6 +72,8 @@
 - **LLIS:** reuse terms. No scraping until then.
 - **Two standards:** NASA-STD-8739.1 and 8739.4 have no release statement in the PDF, so only their scope is
   indexed (D-028). Sai can loosen that rule.
+- **AIAA papers that say "No copyright is asserted":** abstract only for now, because they reserve other rights
+  (D-028).
 
 ## Next: Phase 5
 Written answers with citations, and traces for Sai to label. It starts only when Sai says so, and needs an
