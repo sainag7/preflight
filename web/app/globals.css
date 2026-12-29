@@ -10,6 +10,7 @@
   --color-pen: var(--pen);
   --color-on-pen: var(--on-pen);
   --color-marker: var(--marker);
+  --color-alert: var(--alert);
   --color-series-a: var(--series-a);
   --color-series-b: var(--series-b);
   /* B612 was drawn for aircraft cockpit screens. It carries our words. */
@@ -28,6 +29,7 @@
   --pen: #1d4e89;
   --on-pen: #ffffff;
   --marker: #ffe873;
+  --alert: #a3330f;
   --series-a: #2a6db0;
   --series-b: #c4621b;
 }
@@ -43,6 +45,7 @@
     --pen: #9cc5f5;
     --on-pen: #10202f;
     --marker: #6a5a0c;
+    --alert: #f2a07f;
     --series-a: #4a8fdb;
     --series-b: #cf7835;
   }

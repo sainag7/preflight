@@ -48,6 +48,20 @@ export default function Page() {
         they can differ from the number printed on the page.
       </p>
 
+      <Heading>Written answers</Heading>
+      <p>
+        Some copies of PreFlight can also write a short answer from the passages they find. A
+        language model writes it, and a second one checks each sentence against the passages it
+        cites. Either can be wrong, so follow the numbers back to the source.
+      </p>
+
+      <Heading>What it keeps</Heading>
+      <p>
+        PreFlight saves each question, with what it found and wrote, on the computer that runs it,
+        so its mistakes can be studied. It doesn&rsquo;t record who asked. If you ask for a written
+        answer, your question and the passages go to Anthropic, which runs the language models.
+      </p>
+
       <Heading>Credits</Heading>
       <p>
         Reports come from NASA STI Compliance and Distribution Services, and standards from the NASA

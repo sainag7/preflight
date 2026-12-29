@@ -3,13 +3,15 @@
 from __future__ import annotations
 
 import re
+import threading
 import zlib
 from collections.abc import Mapping, Sequence
+from typing import Any
 
 import numpy as np
 
 from preflight.interfaces import Vectors
-from preflight.schemas import Candidate, Passage, Query
+from preflight.schemas import Candidate, LLMResponse, Passage, Query
 
 
 def _tokens(text: str) -> set[str]:
@@ -103,3 +105,33 @@ class HashEmbedder:
                 # Not hash(): Python changes it in every process.
                 row += np.random.default_rng(zlib.crc32(word.encode())).normal(size=self.dim)
         return out / np.linalg.norm(out, axis=1, keepdims=True)
+
+
+class ScriptedLLM:
+    """Implements `LLMClient`. Gives each model its own replies in order, repeating the last."""
+
+    def __init__(self, **replies: Sequence[Any]) -> None:
+        self._replies = {name: list(r) for name, r in replies.items()}
+        self.calls: list[dict[str, Any]] = []
+        self._lock = threading.Lock()
+
+    def complete(self, *, model: str, prompt: str, **rest: Any) -> LLMResponse:
+        with self._lock:
+            self.calls.append({"model": model, "prompt": prompt} | rest)
+            queue = self._replies[model]
+            reply = queue.pop(0) if len(queue) > 1 else queue[0]
+        if isinstance(reply, Exception):
+            raise reply
+        return reply
+
+
+def reply(parsed: dict[str, Any] | None, stop: str = "end_turn", cost: float = 0.01) -> LLMResponse:
+    return LLMResponse(
+        text="",
+        parsed=parsed,
+        model_id="fake",
+        stop_reason=stop,
+        input_tokens=1,
+        output_tokens=1,
+        cost_usd=cost,
+    )

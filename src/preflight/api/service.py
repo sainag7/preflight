@@ -6,7 +6,9 @@ Kept apart from the web framework, so it can be tested and reused without a serv
 from __future__ import annotations
 
 import re
+from collections import OrderedDict
 from collections.abc import Sequence
+from dataclasses import dataclass
 from pathlib import Path
 from typing import Protocol
 
@@ -21,14 +23,30 @@ from preflight.api.models import (
 )
 from preflight.config import PipelineConfig
 from preflight.data.product import ABSTRACT, SCOPE
+from preflight.generate.abstain import confidence
+from preflight.generate.answer import Evidence
+from preflight.generate.answerer import Found, record, save
 from preflight.index.catalog import Catalog, Place
 from preflight.index.store import PassageStore
 from preflight.paths import INDEX_DIR
 from preflight.retrieve.factory import build_pipeline, shared_dataset, store_path
 from preflight.schemas import Candidate, Document, IndexMeta, Query, RetrievalResult
+from preflight.trace.store import TraceStore
 
 MAX_PASSAGES = 3
 PAGE = re.compile(r"\bPDF pp?\. (\d+)")
+
+
+# Searches kept, so asking for an answer after a search doesn't run the search again.
+RECENT = 32
+
+
+@dataclass(frozen=True)
+class Prepared:
+    """What an answer needs from the search engine. Safe to hand to another thread."""
+
+    found: Found
+    views: dict[str, PassageView]
 
 
 class Ranker(Protocol):
@@ -40,28 +58,79 @@ class Texts(Protocol):
 
 
 class SearchService:
-    def __init__(self, ranker: Ranker, catalog: Catalog, texts: Texts) -> None:
+    def __init__(
+        self, ranker: Ranker, catalog: Catalog, texts: Texts, traces: TraceStore | None = None
+    ) -> None:
         self._ranker = ranker
         self._catalog = catalog
         self._texts = texts
+        self._traces = traces
+        self._recent: OrderedDict[str, RetrievalResult] = OrderedDict()
 
     @classmethod
-    def load(cls, config_path: Path, index_root: Path = INDEX_DIR) -> SearchService:
+    def load(
+        cls,
+        config_path: Path,
+        index_root: Path = INDEX_DIR,
+        traces: TraceStore | None = None,
+    ) -> SearchService:
         config = PipelineConfig.from_yaml(config_path)
         pipeline, metas = build_pipeline(config, index_root)
         catalog = Catalog(index_root / f"catalog-{config.corpus}")
         texts = PassageStore(store_path(config.corpus, index_root))
         check_same_corpus({**metas, "catalog": catalog.meta, "texts": texts.meta})
-        return cls(pipeline, catalog, texts)
+        return cls(pipeline, catalog, texts, traces)
 
     def search(self, text: str, k: int) -> SearchResponse:
-        result = self._ranker.run(Query(query_id="web", text=text, qtype="user"))
+        result = self._rank(text)
         found = self._group(result.candidates, k)
+        if self._traces:
+            save(self._traces, record(self._found(text, result, ())))
         return SearchResponse(
             query=text,
             results=found,
             timings_ms=result.timings_ms,
             config_id=result.config_id,
+        )
+
+    def warm_up(self) -> None:
+        """The first search compiles GPU kernels, which no user should have to wait for."""
+        self._ranker.run(Query(query_id="warm-up", text="vibration test", qtype="user"))
+
+    def prepare(self, text: str, n: int) -> Prepared:
+        """The n best passages for an answer, whichever documents they come from."""
+        result = self._rank(text)
+        top = result.candidates[:n]
+        views = [self.passage(c.passage_id) for c in top]
+        # A record without a summary has only a title, which can't support anything.
+        views = [v for v in views if v.text]
+        evidence = tuple(
+            Evidence(passage_id=v.passage_id, source=cite(v), text=v.text, url=v.url) for v in views
+        )
+        return Prepared(self._found(text, result, evidence, top), {v.passage_id: v for v in views})
+
+    def _rank(self, text: str) -> RetrievalResult:
+        result = self._recent.pop(text, None)
+        if result is None:
+            result = self._ranker.run(Query(query_id="web", text=text, qtype="user"))
+        self._recent[text] = result
+        if len(self._recent) > RECENT:
+            self._recent.popitem(last=False)
+        return result
+
+    def _found(
+        self,
+        text: str,
+        result: RetrievalResult,
+        passages: tuple[Evidence, ...],
+        top: Sequence[Candidate] = (),
+    ) -> Found:
+        return Found(
+            query=text,
+            result=result,
+            corpus_revision=self._catalog.meta.dataset.revision,
+            passages=passages,
+            confidence=confidence(top),
         )
 
     def passage(self, passage_id: str) -> PassageView:
@@ -78,10 +147,11 @@ class SearchService:
             url=link(document, place),
         )
 
-    def health(self) -> Health:
+    def health(self, *, answers: bool) -> Health:
         meta = self._catalog.meta
         return Health(
             status="ok",
+            answers=answers,
             config_id="product",
             documents=meta.params["documents"],
             passages=meta.dataset.n_passages,
@@ -160,6 +230,12 @@ def describe(document: Document) -> SourceInfo:
         authors=meta.get("authors") or [],
         note=meta.get("note"),
     )
+
+
+def cite(view: PassageView) -> str:
+    """How the models are told where a passage comes from. A standard's number matters to them."""
+    parts = [view.source.label, view.source.title, view.section, view.locator]
+    return ", ".join(p for p in parts if p)
 
 
 def link(document: Document, place: Place) -> str:

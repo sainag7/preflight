@@ -43,3 +43,35 @@ export type SearchResponse = {
 export type ReviewResponse = {
   items: SearchResponse[];
 };
+
+export type PassageView = {
+  source: SourceInfo;
+  passage_id: string;
+  text: string;
+  section: string | null;
+  locator: string | null;
+  url: string;
+};
+
+export type SentenceView = {
+  text: string;
+  sources: number[];
+  support: "supported" | "unsupported" | "unverified";
+};
+
+export type AnswerResponse = {
+  outcome: "answered" | "no_match" | "not_covered" | "declined" | "over_budget" | "failed";
+  done: boolean;
+  sentences: SentenceView[];
+  sources: PassageView[];
+  trace_id: string;
+};
+
+export type Health = {
+  status: "ok";
+  answers: boolean;
+  config_id: string;
+  documents: number;
+  passages: number;
+  corpus_revision: string;
+};

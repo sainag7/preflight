@@ -3,9 +3,10 @@
 import { useRouter } from "next/navigation";
 import { type FormEvent, useEffect, useState } from "react";
 
-import { MAX_QUERY, SearchError, search } from "@/lib/api";
+import { MAX_QUERY, SearchError, canAnswer, search } from "@/lib/api";
 import type { SearchResponse } from "@/lib/types";
 
+import { Answer } from "./answer";
 import { Result } from "./result";
 
 // Picked because the collection covers them, so they are not evidence of how well search works.
@@ -27,6 +28,13 @@ export function Search({ query }: { query: string }) {
   const [state, setState] = useState<State>({ kind: query ? "searching" : "idle" });
   // Counts up to repeat a search whose text hasn't changed, after a failure.
   const [attempt, setAttempt] = useState(0);
+  const [answers, setAnswers] = useState(false);
+
+  useEffect(() => {
+    const stop = new AbortController();
+    void canAnswer(stop.signal).then((can) => !stop.signal.aborted && setAnswers(can));
+    return () => stop.abort();
+  }, [query]);
 
   // The address holds the question, so the back button and shared links work.
   useEffect(() => {
@@ -120,6 +128,11 @@ export function Search({ query }: { query: string }) {
         {state.kind === "failed" && <p role="alert">{state.message}</p>}
         {state.kind === "done" && <Summary response={state.response} />}
       </div>
+      {state.kind === "done" && answers && state.response.results.length > 0 && (
+        <div className="mt-5 mb-8">
+          <Answer key={state.response.query} query={state.response.query} />
+        </div>
+      )}
       {state.kind === "done" && (
         <ol className="mt-4">
           {state.response.results.map((result) => (
