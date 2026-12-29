@@ -68,6 +68,30 @@ dev with p below 0.05. Test results are reported whatever they say, and don't ch
 **Latency** (`scripts/measure_latency.py`): 100 dev queries, one at a time, on Sai's Mac with nothing else of
 ours running. p50 and p95 for each stage. LLM cost per 1,000 queries comes from the run manifests.
 
+## Written answers (Phase 5)
+**When to say "no source found".** Confidence is the reader model's highest raw score among the 8 passages the answer
+would be written from. Below a threshold, no answer is written.
+
+The threshold comes from STELLA's dev questions, by a rule fixed on 2026-12-29, before any of these scores were seen:
+1. Keep the dev questions whose right passage is among the top 8. Those are questions that we could answer.
+2. The threshold is the 5th percentile of their confidence, rounded down to one decimal. So at most about 5% of
+   answerable questions are refused.
+3. Report the share refused on test, once.
+4. Then report the share refused among the stand-in questions, for both kinds. These don't move the threshold.
+
+**Limits, known in advance.** The rule only controls wrong refusals. STELLA has no unanswerable questions, so nothing in
+it controls how many of those get through. The writer can also decline, as a second check.
+
+**Questions.**
+- `data/evalsets/standin_questions_v1.jsonl`: 40 questions written by an AI, 24 on the collection's subjects and 16
+  that it should not cover. They are for testing the software. `expected` is the author's intention, not a label.
+- STELLA dev questions, sampled by a fixed seed.
+- CAT-45's questions, written before anyone sees results. Only these say how the app serves students.
+
+**Grounding** is the share of answer sentences that the checking model says their cited passages support, and the
+share of answers where every sentence is supported. The checking model has not been compared with human labels until
+Phase 6, and the number is always shown with that warning.
+
 ## What counts as a reportable number
 `RunManifest.is_reportable` must be true: full corpus, the test or full split, an index of STELLA's exact
 text built from committed code, and code that did not change between the start and end of the run.
