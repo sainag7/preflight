@@ -51,3 +51,28 @@
 - **The first spending guard.** We said its total could never be too low. The review showed that it could:
   server errors and unreadable replies were recorded as free. It had never made a real call. Fixed.
 - **Query rewriting and LLM reranking** were not tried. The LLM budget is $0.
+
+## Phase 4
+- **Section labels for reports.** Headings in reports follow no common style. We missed many, so passages from the
+  middle of a report were labeled "Introduction". Reports now show only the page.
+- **Text from old scans.** In a trial build, some passages had lost their spaces ("thecrushloadcanbe"). They matched
+  nothing useful and could not be read, so they are dropped.
+- **Our first rule for clause numbers.** A numbered list inside an appendix looked more like clauses than the real
+  appendices did. Headings of appendices now count for more.
+- **An example question about parachutes.** The best match was about gas valves, because the two subjects we collected
+  hardly cover parachutes. The search always returns its closest passages, even when none answers the question.
+- **Downloading one PDF at a time.** Large scans held up the rest. Transfers now overlap, still at one request a second.
+- **LLIS** was not collected, so the planned test on its lessons does not exist.
+- **Our first copyright check.** It looked for "copyright" next to a year. The review found papers it missed: notices
+  without a year, damaged by scanning, or saying "no copyright is asserted" while reserving other rights. Nothing had
+  been published. The new check errs towards using less.
+- **Page numbers for text without full stops.** Long tables of words were cut into parts that all cited the first
+  page. Every word now keeps its own page.
+- **Dropping repeats by title alone.** Different papers called the same thing were treated as one.
+- **Tests that missed real breaks, again.** The review broke the new code on purpose, and eleven breaks passed
+  every test. The download and build scripts had no tests at all. Both are fixed.
+- **A dozen student-style questions, read by eye.** This is not a measurement. Questions about bolt margins, cold O-rings
+  and motor pressure swings found useful passages near the top. Others did not: "fin flutter" returned a passage on
+  radiator fins third, and a question about crimping wires put a rule on beryllium first. The crimping standard itself
+  could only offer its scope, because its PDF has no release statement (D-028). The example questions on the
+  home page were picked from the ones that worked.

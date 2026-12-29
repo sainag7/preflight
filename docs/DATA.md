@@ -3,9 +3,9 @@
 | Source | Status | Location | Terms |
 |---|---|---|---|
 | STELLA, revision `e6d07c0a` | Downloaded | `data/raw/stella/` (gitignored) | CC-BY-4.0, credit the authors |
-| NTRS | Phase 4 | - | Harvesting allowed; index full text only under the rule in `RECON.md` |
-| LLIS | **Blocked on Sai** | - | No explicit reuse terms found |
-| NASA standards | Phase 4 | - | Check each PDF's distribution statement |
+| NTRS, two subjects since 2000 | Downloaded | `data/raw/ntrs/` (gitignored) | Harvesting allowed; full text only under the rule in `RECON.md` and D-028 |
+| LLIS | **Left out for now, by Sai** | - | No explicit reuse terms found |
+| Eight NASA standards | Downloaded | `data/raw/standards/` (gitignored) | Public pages; full text only if the PDF says "approved for public release" |
 
 ## Downloading STELLA
 ```bash
@@ -49,3 +49,29 @@ STELLA holds two reports twice, under different document IDs. The loader gives b
   and Python version don't matter. A test pins one sample.
 - A smaller sample with the same seed is always part of a larger one.
 - It reads the file twice, and fails if there are not enough passages to choose from.
+
+## The app's collection
+```bash
+uv run python -m scripts.fetch_standards   # eight pages and PDFs, each PDF checked by SHA-256
+uv run python -m scripts.fetch_ntrs --pdfs # records first, then the PDFs we may read
+uv run python -m scripts.build_product     # no network: parses, then builds three indexes
+```
+- **Counts** are in `results/product/corpus.json`, written by the build: records, allowed uses, what happened to
+  each PDF, documents and passages. The About page reads its numbers from there.
+- **Requests** start at least a second apart. Up to four transfers overlap, because some files are large. Every
+  file is kept, so a second run downloads only what is missing.
+- **PDFs over 25 MB are skipped.** They are mostly scans. Failures are listed in `data/raw/ntrs/failed.json`,
+  and those reports keep their title and abstract.
+- **An unfinished download stops the build:** more than 10% of the PDFs missing is an error (`--allow-missing` skips it).
+- **Repeats:** NTRS often lists a paper and its slides under one title. `ntrs.drop_repeats` keeps the most useful of
+  those that share an author, with the best abstract among them.
+- **NASA-STD-6016** has a page for Change 2, but its link opens the Change 1 file. The app says so on each result.
+
+### What gets lost on the way
+- Papers with a publisher's notice, or a limit on release: only the title and abstract are searched
+  (`data/notices.py`).
+- Release forms and catalog pages bound in with a report.
+- Scans with no usable text layer: only the title and abstract are searched.
+- Passages where the scan lost its spaces or most letters are dropped (`chunk._is_prose`).
+- Tables and equations come out as loose numbers, and most are dropped.
+- Report headings are not shown, because we miss too many to label a passage reliably.

@@ -69,3 +69,11 @@ def test_indexes_over_different_corpora_cannot_be_mixed():
     assert factory.shared_dataset({"a": _meta(6), "b": _meta(6)}).n_passages == 6
     with pytest.raises(ValueError, match="different corpora"):
         factory.shared_dataset({"a": _meta(6), "b": _meta(7)})
+
+
+def test_the_app_runs_the_benchmarked_default() -> None:
+    """Only the corpus may differ, or the benchmark would describe another system."""
+    configs = Path(__file__).resolve().parents[2] / "configs"
+    app = PipelineConfig.from_yaml(configs / "product.yaml").model_dump(exclude={"id", "corpus"})
+    default = PipelineConfig.from_yaml(configs / "rerank_bm25.yaml")
+    assert app == default.model_dump(exclude={"id", "corpus"})

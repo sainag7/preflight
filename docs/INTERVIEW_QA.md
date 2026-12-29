@@ -104,3 +104,26 @@ instead of assuming that bigger is better.
 **6. What is missing from this phase?**
 Query rewriting and reranking with an LLM. They cost money and the budget was zero. The client and its
 spending cap exist, but it has never made a real call.
+
+## Phase 4
+
+**1. How do you know you may use these documents?**
+Each record says whether it is public, export controlled and copyrighted. I use the full text only when every
+field is clear, and a missing field counts as a no. A paper that prints a copyright notice loses its full
+text even if the record says it's fine. Otherwise I index the title and abstract, and link to NASA.
+
+**2. How good is search on this collection?**
+I don't know yet, and the site says so. The benchmark tells me the method works on similar text. It doesn't tell me how it
+does on rocket team questions. That needs questions written by the team before they see any results.
+
+**3. Why passages of 120 words?**
+I measured the ranking on STELLA's short passages, so I kept close to that length. Cutting at sentence ends keeps
+each passage readable. I haven't tuned the length, because I have no labeled questions here.
+
+**4. What happens when many people search at once?**
+Searches run one at a time, because they share one GPU. Up to 20 wait, and after that the server says
+it's busy. That is enough for one team. More users would need more machines or a smaller reranker.
+
+**5. What was hardest about the PDFs?**
+Old scans. Some have no text, and some lost the spaces between words, which breaks both search and reading.
+I drop those passages and fall back to the abstract. Better text recognition would recover some of them.

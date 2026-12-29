@@ -134,8 +134,10 @@ Anything else, including a missing or `UNSET` field, gets title, abstract and a 
 I looked at 100 live records from one search ("avionics"), counted in
 `results/recon/ntrs_sample.json`. All had the copyright and export
 fields, although some are missing from the OpenAPI spec. A few had `UNSET` export fields, and
-about a third were `METADATA_ONLY`. **Unresolved:** what the numeric `sensitiveInformation`
-codes mean. Settle that before Phase 4 ingests anything.
+about a third were `METADATA_ONLY`.
+
+**Resolved in Phase 4:** the numeric `sensitiveInformation` code is a position in the list of values in the
+API's own specification: 0 is UNSET, 1 OTHER, 2 NONE, 3 LIMITED_RIGHTS. The rule now also requires 2.
 
 `GOV_PERMITTED` is excluded because it may mean the government alone has permission. The
 `belongsToUsGov` flag is no help: it was `false` on all 100 records, including those marked

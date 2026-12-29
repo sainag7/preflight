@@ -1,0 +1,74 @@
+@import "tailwindcss";
+
+/* An engineer's calculation pad: pale green paper, blue-black ink, a highlighter. */
+@theme inline {
+  --color-pad: var(--pad);
+  --color-sheet: var(--sheet);
+  --color-ink: var(--ink);
+  --color-graphite: var(--graphite);
+  --color-rule: var(--rule);
+  --color-pen: var(--pen);
+  --color-on-pen: var(--on-pen);
+  --color-marker: var(--marker);
+  --color-series-a: var(--series-a);
+  --color-series-b: var(--series-b);
+  /* B612 was drawn for aircraft cockpit screens. It carries our words. */
+  --font-ours: var(--font-b612), system-ui, sans-serif;
+  /* The serif carries NASA's words, so a quotation never looks like something we wrote. */
+  --font-theirs: var(--font-source-serif), Georgia, serif;
+}
+
+:root {
+  color-scheme: light;
+  --pad: #eef4ea;
+  --sheet: #ffffff;
+  --ink: #15242d;
+  --graphite: #4c5d62;
+  --rule: #c5d6c3;
+  --pen: #1d4e89;
+  --on-pen: #ffffff;
+  --marker: #ffe873;
+  --series-a: #2a6db0;
+  --series-b: #c4621b;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    color-scheme: dark;
+    --pad: #111a1b;
+    --sheet: #1a2427;
+    --ink: #e4ede8;
+    --graphite: #a0b1ac;
+    --rule: #33454a;
+    --pen: #9cc5f5;
+    --on-pen: #10202f;
+    --marker: #6a5a0c;
+    --series-a: #4a8fdb;
+    --series-b: #cf7835;
+  }
+}
+
+body {
+  background: var(--pad);
+  color: var(--ink);
+  font-family: var(--font-ours);
+}
+
+:focus-visible {
+  outline: 3px solid var(--pen);
+  outline-offset: 2px;
+}
+
+mark {
+  background: var(--marker);
+  color: inherit;
+  padding-inline: 0.1em;
+  margin-inline: -0.1em;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    animation: none !important;
+    transition: none !important;
+  }
+}

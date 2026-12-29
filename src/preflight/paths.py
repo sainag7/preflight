@@ -14,6 +14,8 @@ DATA_DIR = Path(os.environ.get("PREFLIGHT_DATA_DIR", REPO_ROOT / "data"))
 INDEX_DIR = Path(os.environ.get("PREFLIGHT_INDEX_DIR", REPO_ROOT / "indexes"))
 
 STELLA_DIR = DATA_DIR / "raw" / "stella"
+NTRS_DIR = DATA_DIR / "raw" / "ntrs"
+STANDARDS_DIR = DATA_DIR / "raw" / "standards"
 # Splits are committed, so they always come from this checkout.
 SPLITS_DIR = REPO_ROOT / "data" / "splits"
 RUNS_DIR = REPO_ROOT / "results" / "runs"
