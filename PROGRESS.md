@@ -74,7 +74,7 @@
 - [x] Traces in SQLite, export to JSONL, and an offline labeling page
 - [x] `/answer` in the API and the answer panel on the website. Hidden while the budget is $0
 - [x] Batch script that prints the cost first and spends only when told to
-- [ ] Independent review
+- [x] Independent review; findings closed, with what was left listed (`docs/REVIEWS/phase-5.md`)
 - [ ] **Real answers: none written.** Needs an LLM budget and an API sign-in
 - [ ] **Grounding rate: none.** Needs real answers
 - [ ] **CAT-45's questions.** Needs about 50, from Sai

@@ -210,8 +210,9 @@ happens to say the same thing.
 The writer names its sources by number, and the code maps them to passages and drops numbers that don't exist. The
 API has its own citation feature, but it can't be combined with a fixed reply format, which we need to handle each
 sentence on its own. A sentence without a real source counts as unsupported, and no model is asked about it.
-Unsupported sentences are shown with a warning instead of removed, so that readers and labelers see the mistake. `unsupported: drop` in the config
-removes them.
+Unsupported sentences are shown with a warning instead of removed, so that readers see the mistake. `unsupported: drop`
+in the config hides them from readers. The trace keeps them either way, or every answer would look fully supported.
+An answer has at most 6 sentences, enforced in code, because each one is another paid check.
 
 ## D-035: Six outcomes, and errors are not refusals
 A question ends as answered, no close source, not covered by the sources, declined by the model, over budget, or
@@ -224,6 +225,12 @@ by word, because a sentence can't be shown with its sources until the reply is c
 
 ## D-037: Every question leaves a trace on this computer
 Traces hold the question, what was found, the timings, the answer, the verdicts and the cost. They are in SQLite, in the data folder that git
-ignores. We don't record who asked. The labeling page hides the checker's verdicts, because
+ignores. They also name the commit that ran. We don't record who asked. The labeling page hides the checker's verdicts, because
 Sai's labels are what we will judge the checker by.
 **Not built:** feedback buttons, `/stats` and rate limits. They belong with the pilot in Phase 7.
+
+## D-038: Below a reader score of 1.9, we say that we found no source
+The rule was committed before any score was seen (`EVAL.md`), and a test keeps the config equal to the measured value
+(`docs/RESULTS.md`). It limits wrong refusals and promises nothing about questions that NASA doesn't cover. Ordinary
+search shows its closest passages as before and doesn't use the threshold, because many off-topic questions scored
+just under it.
