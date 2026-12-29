@@ -65,7 +65,7 @@
 - [x] Web app: search, design review, benchmarks and about pages. Local only
 - [ ] **LLIS: not collected, by Sai's choice.** So the LLIS test set and its scores are not done
 - [x] Independent review; all findings closed (`docs/REVIEWS/phase-4.md`)
-- [ ] **Sai approves**
+- [x] **Sai approves** (2026-12-29)
 
 ## Decisions waiting for Sai
 - **To finish Phase 3:** an LLM budget above $0 and an API sign-in, or a decision to leave the LLM parts out.
