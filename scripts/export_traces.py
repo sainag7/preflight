@@ -10,8 +10,8 @@ pull your labels towards it, and those labels are what we will judge it by.
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
-import random
 import sys
 from collections.abc import Iterable, Sequence
 from pathlib import Path
@@ -25,21 +25,23 @@ TEMPLATE = Path(__file__).with_name("label_page.html")
 SLOT = "/*TRACES*/[]"
 
 
-def choose(traces: Iterable[Trace], written_by: str | None, n: int, seed: int = 0) -> list[Trace]:
-    """Finished answers and abstentions, one per question, in a fixed random order.
+def choose(traces: Iterable[Trace], written_by: str | None, n: int) -> list[Trace]:
+    """Finished answers and abstentions, one per question, in a random order that stays the same
+    when questions are added.
 
     The newest trace of a question wins. Errors are left out: there is nothing to judge.
     """
     newest: dict[str, Trace] = {}
     for trace in traces:
-        done = trace.outcome == "answered" or trace.outcome in ABSTAINED
+        done = trace.outcome in ABSTAINED or (trace.outcome == "answered" and trace.is_checked)
         if done and (written_by is None or trace.written_by == written_by):
             newest[trace.question_id or trace.query] = trace
-    if len(versions := {t.answer_version for t in newest.values()}) > 1:
-        # Failure counts from two prompts would describe neither of them.
-        raise ValueError(f"these answers come from {len(versions)} versions; rerun the older ones")
-    pool = [newest[key] for key in sorted(newest)]
-    return random.Random(seed).sample(pool, min(n, len(pool)))
+    kinds = {(t.answer_version, t.search_config, t.corpus_revision) for t in newest.values()}
+    if len(kinds) > 1:
+        # Failure counts from two prompts or two collections would describe neither of them.
+        raise ValueError(f"these answers come from {len(kinds)} versions; rerun the older ones")
+    order = sorted(newest, key=lambda question: hashlib.sha256(question.encode()).digest())
+    return [newest[question] for question in order[:n]]
 
 
 def to_label(trace: Trace) -> dict[str, Any]:

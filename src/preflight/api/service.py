@@ -100,10 +100,11 @@ class SearchService:
     def prepare(self, text: str, n: int) -> Prepared:
         """The n best passages for an answer, whichever documents they come from."""
         result = self._rank(text)
-        top = result.candidates[:n]
-        views = [self.passage(c.passage_id) for c in top]
-        # A record without a summary has only a title, which can't support anything.
-        views = [v for v in views if v.text]
+        both = [(c, self.passage(c.passage_id)) for c in result.candidates[:n]]
+        # A record without a summary has only a title, which can't support anything. It must not
+        # count towards the confidence either, or a good title could stand in for a good source.
+        both = [(c, v) for c, v in both if v.text]
+        top, views = [c for c, _ in both], [v for _, v in both]
         evidence = tuple(
             Evidence(passage_id=v.passage_id, source=cite(v), text=v.text, url=v.url) for v in views
         )

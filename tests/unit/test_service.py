@@ -8,6 +8,7 @@ from pathlib import Path
 
 import pytest
 
+from preflight.api.models import PassageView
 from preflight.api.service import SearchService, check_same_corpus, link
 from preflight.index.catalog import Catalog, Place, build_catalog
 from preflight.index.store import PassageStore, build_store
@@ -222,3 +223,20 @@ def test_searches_are_traced_without_an_outcome(tmp_path: Path) -> None:
     service.search("bolt loads", 10)
     (trace,) = store
     assert (trace.query, trace.outcome, len(trace.candidates)) == ("bolt loads", None, 2)
+
+
+def test_a_title_alone_is_neither_a_source_nor_a_reason_for_confidence(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    service = make_service(tmp_path, ["ntrs-1-0", "ntrs-1-1", "ntrs-1-2"])
+    whole = service.passage
+
+    def bare(passage_id: str) -> PassageView:
+        found = whole(passage_id)
+        return found.model_copy(update={"text": ""}) if passage_id == "ntrs-1-0" else found
+
+    monkeypatch.setattr(service, "passage", bare)
+    ready = service.prepare("q", 2)
+    assert [p.passage_id for p in ready.found.passages] == ["ntrs-1-1"]
+    # The title scored 3.0, but nobody can answer from it.
+    assert ready.found.confidence == 2.0

@@ -2,16 +2,24 @@
 
 from __future__ import annotations
 
+import dataclasses
 import json
 from datetime import UTC, datetime
 from pathlib import Path
+from types import SimpleNamespace
 from typing import Any
 
 import pytest
 
+from preflight.api.answers import CONFIG
+from preflight.config import AnswerConfig
 from preflight.eval.grounding import summarize
 from preflight.eval.questions import Question
+from preflight.generate.answer import MAX_SENTENCE_CHARS, MAX_SENTENCES
 from preflight.generate.answerer import Answerer
+from preflight.llm.budget import Budget
+from preflight.llm.cache import DiskCache
+from preflight.llm.client import AnthropicClient
 from preflight.llm.estimate import estimate
 from preflight.manifest import RunStart
 from preflight.trace.record import Trace
@@ -71,23 +79,36 @@ def test_a_passage_cannot_break_out_of_the_page(traces: list[Trace]) -> None:
 def test_only_the_newest_finished_answer_to_a_question_is_labeled(tmp_path: Path) -> None:
     store = TraceStore(tmp_path / "t.sqlite")
 
-    def ask(qid: str, by: Any, response: Any) -> Trace:
+    def ask(qid: str, by: Any, response: Any, check: bool = True) -> Trace:
         llm = ScriptedLLM(writer=[response], checker=[judged(True)])
-        return Answerer(llm, config(), store).write(
-            found(), Question(question_id=qid, text="q", written_by=by)
-        )
+        answerer = Answerer(llm, config(), store)
+        trace = answerer.write(found(), Question(question_id=qid, text="q", written_by=by))
+        return answerer.check(trace) if check else trace
 
     ask("q1", "people", written(("Old.", [1])))
     new = ask("q1", "people", written(("New.", [1])))
     ask("q2", "people", TimeoutError())
+    # The reader left, or the server stopped, before the check.
+    ask("q4", "people", written(("Not checked yet.", [1])), check=False)
     ask("q3", "ai", written(("Not a person's.", [1])))
     assert choose(store, "people", 100) == [new]
 
 
-def test_answers_from_two_versions_are_not_mixed(traces: list[Trace]) -> None:
-    other = traces[1].model_copy(update={"answer_version": "other", "question_id": "q9"})
+@pytest.mark.parametrize("field", ["answer_version", "search_config", "corpus_revision"])
+def test_answers_from_two_versions_are_not_mixed(traces: list[Trace], field: str) -> None:
+    other = traces[1].model_copy(update={field: "b" * 64, "question_id": "q9"})
     with pytest.raises(ValueError, match="2 versions"):
         choose([traces[0], other], None, 100)
+
+
+def test_new_questions_hardly_change_who_is_chosen(traces: list[Trace]) -> None:
+    many = [traces[0].model_copy(update={"question_id": f"q{n:03d}"}) for n in range(151)]
+    before = [t.question_id for t in choose(many[:150], None, 100)]
+    after = [t.question_id for t in choose(many, None, 100)]
+    assert len(set(before) - set(after)) <= 1
+    # A mix of early and late questions, not the first hundred.
+    assert before != sorted(q for q in before if q)
+    assert set(before) != {f"q{n:03d}" for n in range(100)}
 
 
 def test_export_writes_the_page_and_the_traces(tmp_path: Path, traces: list[Trace]) -> None:
@@ -106,7 +127,42 @@ def test_the_estimate_grows_with_the_questions_and_stays_under_the_most() -> Non
     )
     one, ten = estimate([found()], real), estimate([found()] * 10, real)
     assert 0 < one.likely_usd < one.most_usd
-    assert ten.most_usd == pytest.approx(10 * one.most_usd, rel=0.2)
+    assert ten.most_usd == pytest.approx(10 * one.most_usd)
+
+
+def test_no_answer_can_reserve_more_than_the_estimate(tmp_path: Path) -> None:
+    """The real client and budget, with a model that uses every allowance in the worst way."""
+    real = AnswerConfig.from_yaml(CONFIG)
+    rows = [{"text": "\x01" * MAX_SENTENCE_CHARS, "sources": [1, 2]}] * 50
+
+    def create(**request: Any) -> Any:
+        writing = request["model"] == real.writer.name
+        body = {"can_answer": True, "sentences": rows} if writing else {"nothing": "useful"}
+        return SimpleNamespace(
+            content=[SimpleNamespace(type="text", text=json.dumps(body))],
+            usage=SimpleNamespace(input_tokens=0, output_tokens=0),
+            model=request["model"],
+            stop_reason="end_turn",
+        )
+
+    class Counting(Budget):
+        def reserve(self, most_usd: float) -> str:
+            reserved.append(most_usd)
+            return super().reserve(most_usd)
+
+    reserved: list[float] = []
+    client = AnthropicClient(create, Counting(9.0, tmp_path / "l"), DiskCache(tmp_path / "c"))
+    asked = found(confidence=9.0)
+    answerer = Answerer(client, real, TraceStore(tmp_path / "t.sqlite"))
+    answerer.check(answerer.write(asked))
+    assert len(reserved) >= 2
+    # Same sentences, so later checks may come from the cache. Count them all.
+    most = reserved[0] + MAX_SENTENCES * max(reserved[1:])
+    assert most <= estimate([asked], real).most_usd * 1.000001
+
+
+def test_nothing_to_ask_costs_nothing() -> None:
+    real = AnswerConfig.from_yaml(CONFIG)
     assert estimate([], real).most_usd == 0
 
 
@@ -116,7 +172,7 @@ class FakeService:
             pass
 
         ready = Ready()
-        ready.found = found()  # pyright: ignore[reportAttributeAccessIssue]
+        ready.found = found(confidence=0.0 if text == "Far off?" else 5.0)  # pyright: ignore[reportAttributeAccessIssue]
         return ready
 
 
@@ -124,7 +180,7 @@ class FakeService:
 def batch(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> list[str]:
     """Everything around the batch script replaced, with a client that must not be built."""
     questions = tmp_path / "q.txt"
-    questions.write_text("One?\nTwo?\n")
+    questions.write_text("One?\nTwo?\nFar off?\n")
     monkeypatch.setenv("PREFLIGHT_DATA_DIR", str(tmp_path))
     monkeypatch.setattr("preflight.llm.budget.DATA_DIR", tmp_path)
     monkeypatch.setattr(write_answers.SearchService, "load", lambda _: FakeService())
@@ -149,7 +205,10 @@ def test_nothing_is_sent_without_a_confirmation_or_a_budget(
     monkeypatch.setattr(write_answers.RunStart, "capture", lambda: START)
     monkeypatch.setenv("PREFLIGHT_LLM_BUDGET_USD", "5")
     assert write_answers.main(batch) == 0
-    assert "Nothing was sent" in capsys.readouterr().out
+    out = capsys.readouterr().out
+    assert "Nothing was sent" in out
+    # The question without a close source reaches no model, so it isn't in the price.
+    assert "3 questions, 1 without a close enough source\nabout 10 calls" in out
     monkeypatch.setenv("PREFLIGHT_LLM_BUDGET_USD", "0")
     assert write_answers.main([*batch, "--confirm-spend"]) == 1
 
@@ -165,6 +224,19 @@ def test_a_confirmed_run_saves_traces_and_a_summary(
     assert write_answers.main([*batch, "--confirm-spend"]) == 0
     (saved,) = (tmp_path / "out").iterdir()
     out = json.loads(saved.read_text())
-    assert [r["question_id"] for r in out["rows"]] == ["q-001", "q-002"]
+    assert [r["outcome"] for r in out["rows"]] == ["answered", "answered", "no_match"]
     assert out["summary"]["sentences_supported"] == 1.0
-    assert {t.question_id for t in TraceStore(tmp_path / "t.sqlite")} == {"q-001", "q-002"}
+    assert {t.question_id for t in TraceStore(tmp_path / "t.sqlite")} == {
+        "q-001",
+        "q-002",
+        "q-003",
+    }
+
+
+def test_uncommitted_code_cannot_spend(batch: list[str], monkeypatch: pytest.MonkeyPatch) -> None:
+    _client(monkeypatch, None)
+    dirty = dataclasses.replace(START, git_dirty=True)
+    monkeypatch.setattr(write_answers.RunStart, "capture", lambda: dirty)
+    monkeypatch.setenv("PREFLIGHT_LLM_BUDGET_USD", "5")
+    with pytest.raises(SystemExit):
+        write_answers.main([*batch, "--confirm-spend"])

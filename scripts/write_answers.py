@@ -65,7 +65,8 @@ def main(argv: Sequence[str] | None = None) -> int:
     left = budget.cap_usd - budget.spent()
     print(
         f"{len(asked)} questions, {len(asked) - len(reach)} without a close enough source\n"
-        f"about {cost.calls} calls, likely ${cost.likely_usd:.2f}, at most ${cost.most_usd:.2f}\n"
+        f"about {cost.calls} calls, likely ${cost.likely_usd:.2f}, at most ${cost.most_usd:.2f} "
+        "if no call has to be repeated\n"
         f"${left:.2f} left of the ${budget.cap_usd:.2f} cap"
     )
     if not args.confirm_spend:
@@ -75,6 +76,7 @@ def main(argv: Sequence[str] | None = None) -> int:
         print("The budget doesn't cover this. Nothing was sent.", file=sys.stderr)
         return 1
 
+    before = budget.spent()
     traces = answer_all(Answerer(AnthropicClient.from_env(), config, TraceStore(TRACES)), asked)
     out = {
         "provenance": {
@@ -87,7 +89,9 @@ def main(argv: Sequence[str] | None = None) -> int:
         "answer_version": version(config),
         "corpus_revision": traces[0].corpus_revision,
         "summary": summarize(traces),
-        "estimated_usd": cost.likely_usd,
+        "estimated_usd": round(cost.likely_usd, 4),
+        # From the ledger, so it includes money set aside for calls that failed.
+        "charged_usd": round(budget.spent() - before, 4),
         "rows": [
             {
                 "question_id": t.question_id,

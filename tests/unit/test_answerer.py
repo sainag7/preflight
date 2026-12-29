@@ -11,15 +11,19 @@ from typing import Any
 import pytest
 from pydantic import ValidationError
 
-from preflight.api.answers import CONFIG
+from preflight.api import answers
+from preflight.api.answers import CONFIG, view
+from preflight.api.models import PassageView, SourceInfo
 from preflight.config import AnswerConfig, ModelConfig
+from preflight.eval.grounding import summarize
 from preflight.eval.questions import Question
 from preflight.generate import answer, verify
 from preflight.generate.answer import Evidence
 from preflight.generate.answerer import Answerer, Found, version
-from preflight.llm.budget import PRICES, BudgetExceeded
+from preflight.llm.budget import CAP_VARIABLE, PRICES, Budget, BudgetExceeded
+from preflight.llm.client import NotSignedIn
 from preflight.schemas import Candidate, RetrievalResult
-from preflight.trace.record import Trace
+from preflight.trace.record import Trace, running_code
 from preflight.trace.store import TraceStore
 from tests.fakes import ScriptedLLM, reply
 
@@ -116,6 +120,9 @@ def test_a_sentence_without_a_real_source_is_flagged_and_not_sent_for_checking(
         ("It held. [1, 2]", "It held."),
         ("It held at x[1] and y.", "It held at x[1] and y."),
         ("Load [N] was 5.", "Load [N] was 5."),
+        ("The bolt failed [2], and the seal leaked [1].", "The bolt failed, and the seal leaked."),
+        ("It broke [1-2] twice.", "It broke twice."),
+        ("Table [12] says so.", "Table [12] says so."),
     ],
 )
 def test_stray_source_markers_are_removed(text: str, shown: str) -> None:
@@ -174,13 +181,92 @@ def test_a_failed_check_is_never_shown_as_checked(tmp_path: Path, bad: Any) -> N
     assert trace.answer.sentences[0].support == "unverified"
 
 
-def test_unsupported_sentences_can_be_dropped(tmp_path: Path) -> None:
+PLACE = SourceInfo(
+    doc_id="d", source="ntrs", title="T", url="u", date=None, label="L", authors=[], note=None
+)
+VIEWS = {
+    p.passage_id: PassageView(
+        source=PLACE, passage_id=p.passage_id, text=p.text, section=None, locator=None, url="u"
+    )
+    for p in PASSAGES
+}
+
+
+def test_dropping_hides_a_sentence_from_readers_but_not_from_the_trace(tmp_path: Path) -> None:
     both = written(("A.", [1]), ("B.", []))
     kept = run(tmp_path, ScriptedLLM(writer=[both], checker=[judged(True)]), unsupported="drop")
-    assert kept.answer is not None
-    assert [s.text for s in kept.answer.sentences] == ["A."]
+    assert [s.text for s in view(kept, VIEWS, done=True).sentences] == ["A."]
+    # Without the hidden sentence, this answer would count as fully supported.
+    assert summarize([kept])["sentences_supported"] == 0.5
     none = run(tmp_path, ScriptedLLM(writer=[both], checker=[judged(False)]), unsupported="drop")
-    assert none.outcome == "not_covered"
+    shown = view(none, VIEWS, done=True)
+    assert (shown.outcome, shown.sentences, shown.sources) == ("not_covered", [], [])
+    assert none.outcome == "answered"
+
+
+def test_a_long_answer_is_cut_so_its_checks_stay_within_the_estimate(tmp_path: Path) -> None:
+    rows = [(f"Fact {n}.", [1]) for n in range(20)]
+    trace = run(tmp_path, ScriptedLLM(writer=[written(*rows)], checker=[judged(True)]))
+    assert trace.answer is not None
+    assert len(trace.answer.sentences) == len(trace.checks) == answer.MAX_SENTENCES
+    # The whole reply is still there to look at.
+    assert trace.written is not None
+    assert trace.written.parsed is not None
+    assert len(trace.written.parsed["sentences"]) == 20
+    endless = written(("x" * (answer.MAX_SENTENCE_CHARS + 1), [1]))
+    assert run(tmp_path, ScriptedLLM(writer=[endless])).outcome == "failed"
+
+
+def test_each_model_gets_its_whole_request(tmp_path: Path) -> None:
+    llm = ScriptedLLM(writer=[written(("The bolt failed.", [1]))], checker=[judged(True)])
+    run(tmp_path, llm)
+    write, check = llm.calls
+    assert (write["system"], write["schema"]) == (answer.SYSTEM, answer.SCHEMA)
+    assert write["prompt"].endswith('Question: "Why did it break?"')
+    assert '"source": "Report A, PDF p. 3"' in write["prompt"]
+    assert (check["system"], check["schema"]) == (verify.SYSTEM, verify.SCHEMA)
+    assert json.loads(check["prompt"]) == {
+        "passages": [{"source": "Report A, PDF p. 3", "text": "The bolt failed at 5 kN."}],
+        "sentence": "The bolt failed.",
+    }
+
+
+def test_a_trace_says_what_ran_and_what_went_wrong(tmp_path: Path) -> None:
+    trace = run(tmp_path, ScriptedLLM(writer=[written(("A.", [1]))], checker=[TimeoutError()]))
+    assert (trace.code, trace.answer_config, trace.confidence) == (running_code(), config(), 1.0)
+    assert trace.timings_ms.keys() == {"total", "write", "check"}
+    assert trace.checks[0].error == "TimeoutError"
+    failed = run(tmp_path, ScriptedLLM(writer=[ConnectionError()]))
+    assert failed.error == "ConnectionError"
+
+
+def test_a_reply_from_the_cache_is_not_charged_again(tmp_path: Path) -> None:
+    old = written(("A.", [1])).model_copy(update={"cache_hit": True})
+    trace = run(tmp_path, ScriptedLLM(writer=[old], checker=[judged(True)]))
+    assert trace.cost_usd == pytest.approx(0.001)
+    assert summarize([trace])["cost_usd"] == pytest.approx(0.001)
+
+
+def test_answers_stay_off_without_money_or_a_sign_in(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    built: list[int] = []
+
+    def build() -> Any:
+        built.append(1)
+        raise NotSignedIn
+
+    monkeypatch.setattr(answers.AnthropicClient, "from_env", build)
+    monkeypatch.setattr(answers.Budget, "from_env", lambda: Budget(1.0, tmp_path / "ledger"))
+    monkeypatch.delenv(CAP_VARIABLE, raising=False)
+    assert answers.load_writer() is None
+    monkeypatch.setenv(CAP_VARIABLE, "1")
+    Budget(1.0, tmp_path / "ledger").reserve(1.0)
+    assert answers.load_writer() is None
+    assert built == []
+    (tmp_path / "ledger").unlink()
+    assert answers.load_writer() is None
+    assert built == [1]
 
 
 def test_a_passage_cannot_end_the_list_early() -> None:

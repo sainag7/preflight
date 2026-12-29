@@ -127,3 +127,25 @@ it's busy. That is enough for one team. More users would need more machines or a
 **5. What was hardest about the PDFs?**
 Old scans. Some have no text, and some lost the spaces between words, which breaks both search and reading.
 I drop those passages and fall back to the abstract. Better text recognition would recover some of them.
+
+## Phase 5
+
+**1. How do you stop the model from making things up?**
+I don't assume that I can. The writer sees only the passages search found, and must name a source for each sentence.
+My code drops sources that don't exist, and a second model checks each sentence against what it cites. Anything that
+fails is shown with a warning. The checker can be wrong too, so Phase 6 compares it with my own labels.
+
+**2. When does it refuse to answer?**
+In two places. If the best passage scores too low, no model is asked. If the writer finds no answer in the passages, it
+says so. I set the score limit from benchmark questions, using a rule I committed before seeing any score.
+
+**3. What is wrong with that limit?**
+The benchmark has no unanswerable questions, so it only tells me how often I refuse by mistake. It can't tell me how
+many bad questions get through. For that I need real questions that NASA's documents don't cover.
+
+**4. What is your grounding rate?**
+I don't have one yet. The budget was zero, so no answer has been written. The code is tested with fake replies.
+
+**5. Why not stream the answer word by word?**
+Each sentence is tied to its sources, and I only have those once the reply is complete. I show the answer when it is
+written and the checks when they finish.

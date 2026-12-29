@@ -61,7 +61,7 @@ function add(parent, tag, text, extra = {}) {
 }
 
 function show() {
-  const t = TRACES[at], saved = load(t);
+  const t = TRACES[at], label = load(t);
   $("question").textContent = t.question;
   $("where").textContent = `${at + 1} of ${TRACES.length}`;
   $("answer").replaceChildren();
@@ -78,18 +78,27 @@ function show() {
     else head.append(p.source);
     add(box, "blockquote", p.text);
   });
-  for (const r of document.getElementsByName("verdict")) r.checked = r.value === saved?.verdict;
-  $("notes").value = saved?.notes ?? "";
+  for (const r of document.getElementsByName("verdict")) r.checked = r.value === label?.verdict;
+  $("notes").value = label?.notes ?? "";
   $("back").disabled = at === 0;
   $("next").disabled = at === TRACES.length - 1;
   tally();
 }
+// Everything ever labeled in this browser, so work survives a new page with other answers on it.
+function saved() {
+  return Object.keys(localStorage).filter((k) => k.startsWith("preflight-label-"))
+    .map((k) => JSON.parse(localStorage.getItem(k))).filter((l) => l.verdict || l.notes.trim());
+}
 function tally() {
-  $("count").textContent = `${TRACES.filter((t) => load(t)?.verdict).length} labeled`;
+  const here = new Set(TRACES.map((t) => t.trace_id)), all = saved(), now = all.filter((l) => here.has(l.trace_id));
+  const open = now.filter((l) => !l.verdict).length, old = all.length - now.length;
+  $("count").textContent = `${now.length - open} labeled` + (open ? `, ${open} with notes but no verdict` : "")
+    + (old ? `, ${old} from an earlier page` : "");
 }
 function keep() {
   const verdict = document.querySelector("[name=verdict]:checked")?.value ?? null;
-  const label = { verdict, notes: $("notes").value, labeled_at: new Date().toISOString() };
+  const { trace_id, question_id } = TRACES[at];
+  const label = { trace_id, question_id, verdict, notes: $("notes").value, labeled_at: new Date().toISOString() };
   localStorage.setItem(key(TRACES[at]), JSON.stringify(label));
   tally();
 }
@@ -97,8 +106,7 @@ document.addEventListener("input", keep);
 $("back").onclick = () => { at--; show(); };
 $("next").onclick = () => { at++; show(); };
 $("save").onclick = () => {
-  const rows = TRACES.filter((t) => load(t)?.verdict)
-    .map((t) => JSON.stringify({ trace_id: t.trace_id, question_id: t.question_id, ...load(t) }) + "\n");
+  const rows = saved().map((label) => JSON.stringify(label) + "\n");
   const link = document.createElement("a");
   link.href = URL.createObjectURL(new Blob(rows, { type: "application/jsonl" }));
   link.download = `answers-${new Date().toISOString().slice(0, 10)}.jsonl`;

@@ -10,6 +10,7 @@ import json
 import logging
 import math
 import sqlite3
+import time
 import uuid
 from collections.abc import Sequence
 from dataclasses import dataclass
@@ -23,7 +24,7 @@ from preflight.generate.verify import CitationChecker
 from preflight.interfaces import LLMClient
 from preflight.llm.budget import BudgetExceeded
 from preflight.schemas import Answer, AnswerSentence, RetrievalResult
-from preflight.trace.record import ABSTAINED, Outcome, Trace
+from preflight.trace.record import ABSTAINED, Outcome, Trace, running_code
 from preflight.trace.store import TraceStore
 
 log = logging.getLogger(__name__)
@@ -53,7 +54,7 @@ class Answerer:
         """
         trace = record(found, question).model_copy(
             update={
-                "answer_config": self.config.id,
+                "answer_config": self.config,
                 "answer_version": version(self.config),
                 "confidence": found.confidence if math.isfinite(found.confidence) else None,
                 "passages": list(found.passages),
@@ -61,6 +62,7 @@ class Answerer:
         )
         if not found.passages or found.confidence < self.config.min_confidence:
             return self._finish(trace, "no_match")
+        start = time.perf_counter()
         try:
             draft = self._writer.write(found.query, found.passages)
         except BudgetExceeded as error:
@@ -69,21 +71,19 @@ class Answerer:
         except Exception as error:
             log.exception("the answer could not be written")
             return self._finish(trace, "failed", error=type(error).__name__)
-        trace = trace.model_copy(update={"written": draft.response})
+        trace = trace.model_copy(update={"written": draft.response} | _timed(trace, "write", start))
         return self._finish(trace, draft.outcome, draft.sentences)
 
     def check(self, trace: Trace) -> Trace:
         """The same trace with every cited sentence checked."""
         if trace.answer is None or trace.answer.abstained:
             return trace
+        start = time.perf_counter()
         checks = self._checker.check(trace.answer.sentences, trace.passages)
         sentences = verify.apply(trace.answer.sentences, checks)
-        trace = trace.model_copy(update={"checks": checks})
-        if self.config.unsupported == "drop":
-            sentences = [s for s in sentences if s.support != "unsupported"]
-            if not sentences:
-                # Nothing in it held up, which is the same as finding no answer.
-                return self._finish(trace, "not_covered")
+        # Unsupported sentences stay in the trace whatever readers are shown. Without them, every
+        # answer would look fully supported.
+        trace = trace.model_copy(update={"checks": checks} | _timed(trace, "check", start))
         return self._finish(trace, "answered", sentences)
 
     def _finish(
@@ -106,11 +106,16 @@ class Answerer:
         return done
 
 
+def _timed(trace: Trace, stage: str, start: float) -> dict[str, dict[str, float]]:
+    return {"timings_ms": trace.timings_ms | {stage: (time.perf_counter() - start) * 1000}}
+
+
 def record(found: Found, question: Question | None = None) -> Trace:
     """A trace of the search alone."""
     return Trace(
         trace_id=uuid.uuid4().hex,
         created_at=datetime.now(UTC),
+        code=running_code(),
         query=found.query,
         question_id=question.question_id if question else None,
         written_by=question.written_by if question else None,

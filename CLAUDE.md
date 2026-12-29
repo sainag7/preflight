@@ -11,6 +11,8 @@ uv run pytest                 # no network, no API keys
 uv run ruff check && uv run ruff format --check && uv run pyright
 uv run python -m scripts.recon.render   # refresh generated tables in docs/RECON.md
 uv run python -m scripts.render_results # refresh generated tables in docs/RESULTS.md
+uv run python -m scripts.write_answers --questions FILE  # prints the cost; spends only with --confirm-spend
+uv run python -m scripts.export_traces  # labeling page from saved answers
 uv run python -m scripts.render_web     # refresh the numbers in the web app's pages
 cd web && npm test && npm run typecheck # web app checks; how to run it is in README.md
 ```

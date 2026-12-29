@@ -153,3 +153,31 @@ It all runs on your own computer.
 
 **What we don't know.** How good the results are for real questions. STELLA's scores are about STELLA. That needs
 CAT-45's own questions, collected before anyone sees the app's answers.
+
+## Phase 5: written answers you can check
+
+**What exists.** Code that writes a short answer from the passages search found, checks each sentence, and saves
+everything for study. It has run only with fake replies, because the budget is $0.
+
+**From a question to an answer**
+1. `api/service.py` searches as usual and keeps the best 8 passages.
+2. `generate/abstain.py` looks at the reader model's best score. If it is too low, we say that we found no source, and
+   no model is asked.
+3. `generate/answer.py` sends the question and the numbered passages to the writer. It must answer from them, or say
+   that it can't. Our code turns its numbers into passages.
+4. `generate/verify.py` asks a second model about each sentence, showing only the passages that sentence cites.
+5. `generate/answerer.py` runs those steps and saves a trace (`trace/`).
+6. The website shows the sentences with their sources, then adds the verdicts when they arrive.
+
+**The parts worth understanding**
+- **Three states, not two.** A sentence is supported, unsupported or unverified. If a check fails, the sentence is
+  marked "Not checked". It never passes by default.
+- **An error is not a "no".** A timeout and "the sources don't cover this" both leave you without an answer, but only
+  the second says anything about the sources.
+- **The threshold rule came before the scores.** `EVAL.md` fixed how to choose it, and was committed first.
+- **Cost before spending.** `scripts/write_answers.py` prints what a batch would cost and stops. It needs
+  `--confirm-spend` to go on, and the cap from Phase 3 applies either way.
+- **Labels stay independent.** `scripts/export_traces.py` makes an offline page for reading and labeling answers. It
+  leaves out the checker's verdicts, so they can't sway the person labeling.
+
+**What we don't know.** Whether the answers are any good. That takes a budget, CAT-45's questions and Sai's labels.

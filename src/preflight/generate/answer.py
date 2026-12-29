@@ -57,8 +57,15 @@ SCHEMA: dict[str, Any] = {
     "required": ["can_answer", "sentences"],
     "additionalProperties": False,
 }
-# Asked not to, but a model may still write "[2]" at the end of a sentence.
-MARKERS = re.compile(r"\s*\[\d+(?:\s*,\s*\d+)*\](?=\s*[.!?]?\s*$)")
+# The prompt asks for these limits, but nothing makes a model keep them. The cost estimate counts on
+# them, because every sentence is one more paid check.
+MAX_SENTENCES = 6
+MAX_SENTENCE_CHARS = 1_000
+# Asked not to, but a model may still write "[2]". Its numbers are not the ones readers see. "x[1]"
+# has no space before it, so it is left alone.
+MARKERS = re.compile(
+    r"\s+\[(\d+(?:\s*[,\u2013-]\s*\d+)*)\]|\[\d+(?:\s*,\s*\d+)*\](?=\s*[.!?]?\s*$)"
+)
 
 
 class Evidence(Contract):
@@ -85,14 +92,7 @@ class AnswerWriter:
         self._model = model
 
     def write(self, question: str, passages: Sequence[Evidence]) -> Draft:
-        response = self._client.complete(
-            model=self._model.name,
-            system=SYSTEM,
-            prompt=prompt(question, passages),
-            max_tokens=self._model.max_tokens,
-            schema=SCHEMA,
-            params={"output_config": {"effort": self._model.effort}},
-        )
+        response = self._client.complete(**request(self._model, question, passages))
         if response.stop_reason == "refusal":
             return Draft("declined", (), response)
         if response.parsed is None:
@@ -101,7 +101,21 @@ class AnswerWriter:
         if not response.parsed["can_answer"]:
             return Draft("not_covered", (), response)
         sentences = tuple(read(response.parsed["sentences"], passages))
+        if any(len(s.text) > MAX_SENTENCE_CHARS for s in sentences):
+            return Draft("failed", (), response)
         return Draft("answered" if sentences else "failed", sentences, response)
+
+
+def request(model: ModelConfig, question: str, passages: Sequence[Evidence]) -> dict[str, Any]:
+    """Apart from the call, so its cost can be worked out without making it."""
+    return {
+        "model": model.name,
+        "system": SYSTEM,
+        "prompt": prompt(question, passages),
+        "max_tokens": model.max_tokens,
+        "schema": SCHEMA,
+        "params": {"output_config": {"effort": model.effort}},
+    }
 
 
 def prompt(question: str, passages: Sequence[Evidence]) -> str:
@@ -116,9 +130,18 @@ def prompt(question: str, passages: Sequence[Evidence]) -> str:
 
 
 def read(raw: Sequence[dict[str, Any]], passages: Sequence[Evidence]) -> list[AnswerSentence]:
+    """The first few sentences, with passage IDs. The trace keeps the whole reply."""
+
+    def unmark(match: re.Match[str]) -> str:
+        # "in table [12]" is the document's own number if we never offered 12 passages.
+        numbers = [int(n) for n in re.findall(r"\d+", match[0])]
+        return "" if all(1 <= n <= len(passages) for n in numbers) else match[0]
+
     out = []
     for item in raw:
-        text = MARKERS.sub("", item["text"]).strip()
+        if len(out) == MAX_SENTENCES:
+            break
+        text = MARKERS.sub(unmark, item["text"]).strip()
         if not text:
             continue
         numbers = [n for n in dict.fromkeys(item["sources"]) if 1 <= n <= len(passages)]

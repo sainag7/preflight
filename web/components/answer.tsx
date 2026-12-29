@@ -30,6 +30,12 @@ export function Answer({ query }: { query: string }) {
   const [state, setState] = useState<State>({ kind: "offered" });
   const stop = useRef<AbortController | null>(null);
   useEffect(() => () => stop.current?.abort(), []);
+  const panel = useRef<HTMLElement | null>(null);
+  const asked = state.kind !== "offered";
+  // The button that was pressed is gone, and the keyboard's place on the page would go with it.
+  useEffect(() => {
+    if (asked) panel.current?.focus();
+  }, [asked]);
 
   function write() {
     stop.current?.abort();
@@ -55,7 +61,12 @@ export function Answer({ query }: { query: string }) {
   const shown = state.kind === "shown" ? state.answer : null;
   const canRetry = state.kind === "failed" || shown?.outcome === "failed";
   return (
-    <section aria-label="Written answer" className="border-y-2 border-ink py-5">
+    <section
+      ref={panel}
+      tabIndex={-1}
+      aria-label="Written answer"
+      className="border-y-2 border-ink py-5 outline-none"
+    >
       <div aria-live="polite">
         {state.kind === "writing" && <p>Writing an answer from the closest passages…</p>}
         {state.kind === "failed" && <p>{state.message}</p>}
@@ -86,7 +97,7 @@ function Written({ answer }: { answer: AnswerResponse }) {
       </ul>
       <p className="mt-4 max-w-[68ch] text-sm text-graphite">
         {answer.done
-          ? "Written by a language model from the passages below, and checked by a second one. Both make mistakes, so read the source before you rely on a sentence. This is not a design review."
+          ? `Written by a language model from the passages below. ${checked(answer.sentences)} Models make mistakes, so read the source before you rely on a sentence. This is not a design review.`
           : "Checking each sentence against its source…"}
       </p>
       <ol className="mt-5 space-y-5">
@@ -96,6 +107,15 @@ function Written({ answer }: { answer: AnswerResponse }) {
       </ol>
     </>
   );
+}
+
+/** Says only what happened: a check can fail, and a sentence without a source gets none. */
+function checked(sentences: SentenceView[]): string {
+  const sourced = sentences.filter((s) => s.sources.length > 0);
+  const missed = sourced.filter((s) => s.support === "unverified").length;
+  if (missed === sourced.length) return "No sentence could be checked.";
+  if (missed > 0) return "A second model checked some of the sentences.";
+  return "A second model checked each sentence against its sources.";
 }
 
 function Sentence({

@@ -14,11 +14,11 @@ from typing import TypeVar
 
 from fastapi import FastAPI, HTTPException, Request
 from fastapi.responses import StreamingResponse
-from pydantic import BaseModel
 
 from preflight.api.answers import Writer, load_writer, view
 from preflight.api.models import (
     AnswerRequest,
+    AnswerResponse,
     Health,
     PassageView,
     ReviewRequest,
@@ -28,7 +28,6 @@ from preflight.api.models import (
 )
 from preflight.api.service import SearchService
 from preflight.paths import REPO_ROOT, TRACES
-from preflight.trace.record import Trace
 from preflight.trace.store import TraceStore
 
 CONFIG = REPO_ROOT / "configs" / "product.yaml"
@@ -40,6 +39,36 @@ MAX_WRITING = 4
 T = TypeVar("T")
 
 
+class Job:
+    """An answer on its way to one reader."""
+
+    def __init__(self, connection: Request) -> None:
+        self._connection = connection
+        self._streaming = False
+        self._gone = False
+        # Each version of the answer, then None. An error takes the place of what it prevented.
+        self.ready: asyncio.Queue[AnswerResponse | Exception | None] = asyncio.Queue()
+
+    async def abandoned(self) -> bool:
+        # Once the reply has started, the web framework listens for the reader leaving, and closes
+        # `events`. Two listeners would take each other's message.
+        return self._gone if self._streaming else await self._connection.is_disconnected()
+
+    def events(self, first: AnswerResponse | None) -> AsyncIterator[str]:
+        self._streaming = True
+        return self._events(first)
+
+    async def _events(self, update: AnswerResponse | Exception | None) -> AsyncIterator[str]:
+        try:
+            while update is not None:
+                if isinstance(update, Exception):
+                    raise update
+                yield f"data: {update.model_dump_json()}\n\n"
+                update = await self.ready.get()
+        finally:
+            self._gone = True
+
+
 def create_app(
     load: Callable[[], SearchService] | None = None,
     load_answers: Callable[[], Writer | None] | None = None,
@@ -47,12 +76,14 @@ def create_app(
     """The arguments are replaced in tests, which have no index, no model and no budget. With a fake
     search and no fake writer, there are no answers."""
     if load is None:
-        load = partial(SearchService.load, CONFIG, traces=TraceStore(TRACES))
+        # A search trace isn't worth holding up everyone's search for a locked file.
+        load = partial(SearchService.load, CONFIG, traces=TraceStore(TRACES, wait_s=0.5))
         load_answers = load_answers or load_writer
     worker: ThreadPoolExecutor | None = None
     writers: ThreadPoolExecutor | None = None
     answers: Writer | None = None
     writing = 0
+    running: set[asyncio.Task[None]] = set()
     service: SearchService | None = None
     waiting = 0
 
@@ -68,19 +99,26 @@ def create_app(
         finally:
             waiting -= 1
 
-    async def write(work: Callable[[], Trace]) -> Trace:
+    async def produce(query: str, writer: Writer, job: Job) -> None:
+        """One answer from search to check. It holds its place until it is done, even if the reader
+        has gone, because a call that is under way is still being paid for."""
         nonlocal writing
-        assert writers is not None
-        writing += 1
-        job = asyncio.get_running_loop().run_in_executor(writers, work)
-
-        def finished(_: object) -> None:
-            nonlocal writing
+        loop = asyncio.get_running_loop()
+        try:
+            prepared = await run(lambda s: s.prepare(query, writer.config.passages))
+            if await job.abandoned():
+                return
+            trace = await loop.run_in_executor(writers, writer.write, prepared.found)
+            unchecked = trace.outcome == "answered"
+            job.ready.put_nowait(view(trace, prepared.views, done=not unchecked))
+            if unchecked and not await job.abandoned():
+                checked = await loop.run_in_executor(writers, writer.check, trace)
+                job.ready.put_nowait(view(checked, prepared.views, done=True))
+        except Exception as error:
+            job.ready.put_nowait(error)
+        finally:
             writing -= 1
-
-        # Counted until the thread is done, even if the reader has gone: it is still being paid for.
-        job.add_done_callback(finished)
-        return await asyncio.shield(job)
+            job.ready.put_nowait(None)
 
     @asynccontextmanager
     async def lifespan(_: FastAPI) -> AsyncIterator[None]:
@@ -126,26 +164,27 @@ def create_app(
         return ReviewResponse(items=found)
 
     @app.post("/answer")
-    async def answer(request: AnswerRequest) -> StreamingResponse:
+    async def answer(request: AnswerRequest, connection: Request) -> StreamingResponse:
         """Server-sent events: the answer once it is written, then again once it is checked."""
-        writer = answers
-        if writer is None:
+        nonlocal writing
+        if answers is None:
             raise HTTPException(501, "This server only searches. It has no budget for answers.")
         if writing >= MAX_WRITING:
             raise HTTPException(503, "Too many answers are being written. Try again shortly.")
-        prepared = await run(lambda s: s.prepare(request.query, writer.config.passages))
-        trace = await write(lambda: writer.write(prepared.found))
-
-        async def events() -> AsyncIterator[str]:
-            unchecked = trace.outcome == "answered"
-            yield _event(view(trace, prepared.views, done=not unchecked))
-            if unchecked:
-                checked = await write(lambda: writer.check(trace))
-                yield _event(view(checked, prepared.views, done=True))
-
+        # Taken before the search, or a burst would all get in while they wait for it.
+        writing += 1
+        job = Job(connection)
+        task = asyncio.create_task(produce(request.query, answers, job))
+        # The event loop keeps only weak references to tasks.
+        running.add(task)
+        task.add_done_callback(running.discard)
+        # Waited for here, so that a failure still gets its own status code.
+        first = await job.ready.get()
+        if isinstance(first, Exception):
+            raise first
         # "no-transform" stops a proxy from holding events back to compress them.
         headers = {"Cache-Control": "no-cache, no-transform"}
-        return StreamingResponse(events(), media_type="text/event-stream", headers=headers)
+        return StreamingResponse(job.events(first), media_type="text/event-stream", headers=headers)
 
     @app.get("/doc/{passage_id}")
     async def doc(passage_id: str) -> PassageView:
@@ -155,10 +194,6 @@ def create_app(
             raise HTTPException(404, "There is no passage with this ID.") from None
 
     return app
-
-
-def _event(body: BaseModel) -> str:
-    return f"data: {body.model_dump_json()}\n\n"
 
 
 # Importing this must not load a model, or a test could never import it: loading waits for startup.

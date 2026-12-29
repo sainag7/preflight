@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import asyncio
+import json
 import socket
 import threading
 from collections.abc import Awaitable, Callable
@@ -162,12 +163,14 @@ def test_a_review_stops_when_its_reader_leaves(
     assert with_app(app, lambda: call(app, "POST", "/review", body)) == (200, {"items": []})
 
 
-def answering(tmp_path: Path, llm: ScriptedLLM, ids: list[str]) -> Any:
+def answering(
+    tmp_path: Path, llm: ScriptedLLM, ids: list[str], load: Callable[[], Any] | None = None
+) -> Any:
     config = AnswerConfig.from_yaml(CONFIG).model_copy(
         update={"writer": model("writer"), "checker": model("checker"), "min_confidence": 0.0}
     )
     return create_app(
-        lambda: make_service(tmp_path, ids),
+        load or (lambda: make_service(tmp_path, ids)),
         lambda: Answerer(llm, config, TraceStore(tmp_path / "traces.sqlite")),
     )
 
@@ -241,3 +244,99 @@ def test_searches_go_on_while_an_answer_is_written(tmp_path: Path) -> None:
         return search, extra, after
 
     assert with_app(app, work) == (200, 503, 200)
+
+
+def test_every_verdict_reaches_its_own_sentence(tmp_path: Path) -> None:
+    rows = [("Right.", [1]), ("No source.", []), ("Wrong.", [2]), ("Unclear.", [1])]
+    draft = reply({"can_answer": True, "sentences": [{"text": t, "sources": n} for t, n in rows]})
+
+    class Judge(ScriptedLLM):
+        def complete(self, **request: Any) -> Any:
+            if request["model"] == "writer":
+                return draft
+            sentence = json.loads(request["prompt"])["sentence"]
+            if sentence == "Unclear.":
+                raise TimeoutError
+            return reply({"reason": "r", "supported": sentence == "Right."})
+
+    app = answering(tmp_path, Judge(), ["ntrs-1-2", "std-S-1"])
+    _, (_, last) = with_app(
+        app, lambda: call(app, "POST", "/answer", {"query": "bolts"}, events=True)
+    )
+    assert [(s["text"], s["support"]) for s in last["sentences"]] == [
+        ("Right.", "supported"),
+        ("No source.", "unsupported"),
+        ("Wrong.", "unsupported"),
+        ("Unclear.", "unverified"),
+    ]
+
+
+def test_a_burst_cannot_get_past_the_limit(tmp_path: Path) -> None:
+    app = answering(tmp_path, ScriptedLLM(writer=[TimeoutError()]), ["ntrs-1-2"])
+
+    async def work() -> list[int]:
+        asked = [call(app, "POST", "/answer", {"query": f"q{n}"}, events=True) for n in range(12)]
+        return [status for status, _ in await asyncio.gather(*asked)]
+
+    assert sorted(with_app(app, work)) == [200] * main.MAX_WRITING + [503] * 8
+
+
+@pytest.mark.parametrize(("stage", "paid"), [("search", []), ("writing", ["writer"])])
+def test_nothing_more_is_bought_for_a_reader_who_left(
+    tmp_path: Path, stage: str, paid: list[str]
+) -> None:
+    go_on = threading.Event()
+
+    class Slow(ScriptedLLM):
+        def complete(self, **request: Any) -> Any:
+            found = super().complete(**request)
+            go_on.wait(5)
+            return found
+
+    llm = Slow(writer=[WRITTEN], checker=[reply({"reason": "r", "supported": True})])
+    ids = ["ntrs-1-2", "std-S-1"]
+
+    def load() -> Any:
+        service = make_service(tmp_path, ids)
+        prepare = service.prepare
+
+        def slow(text: str, n: int) -> Any:
+            if stage == "search":
+                go_on.wait(5)
+            return prepare(text, n)
+
+        service.prepare = slow
+        return service
+
+    app = answering(tmp_path, llm, ids, load)
+
+    async def work() -> int:
+        leave = asyncio.Event()
+        asked = asyncio.ensure_future(
+            call(app, "POST", "/answer", {"query": "bolts"}, events=True, leave=leave)
+        )
+        await asyncio.sleep(0.1)
+        leave.set()
+        go_on.set()
+        await asyncio.wait([asked])
+        await asyncio.sleep(0.1)
+        # The place is free again.
+        return (await call(app, "GET", "/health"))[0]
+
+    assert with_app(app, work) == 200
+    assert [c["model"] for c in llm.calls] == paid
+
+
+def test_answers_are_never_held_back_by_a_proxy(tmp_path: Path) -> None:
+    app = answering(tmp_path, ScriptedLLM(writer=[TimeoutError()]), ["ntrs-1-2"])
+    headers: list[tuple[bytes, bytes]] = []
+
+    async def spy(scope: Any, receive: Any, send: Any) -> None:
+        async def watched(message: Any) -> None:
+            headers.extend(message.get("headers", []))
+            await send(message)
+
+        await app(scope, receive, watched)
+
+    with_app(app, lambda: call(spy, "POST", "/answer", {"query": "bolts"}, events=True))
+    assert dict(headers)[b"cache-control"] == b"no-cache, no-transform"

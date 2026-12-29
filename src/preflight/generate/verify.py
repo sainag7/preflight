@@ -72,27 +72,31 @@ class CitationChecker:
 
     def _one(self, n: int, text: str, cited: Sequence[Evidence]) -> Check:
         try:
-            response = self._client.complete(
-                model=self._model.name,
-                system=SYSTEM,
-                prompt=prompt(text, cited),
-                max_tokens=self._model.max_tokens,
-                schema=SCHEMA,
-                params={"output_config": {"effort": self._model.effort}},
+            response = self._client.complete(**request(self._model, text, cited))
+            if response.parsed is None:
+                return Check(sentence=n, support="unverified", response=response)
+            return Check(
+                sentence=n,
+                support="supported" if response.parsed["supported"] else "unsupported",
+                reason=response.parsed["reason"],
+                response=response,
             )
         except Exception as error:
             # The answer is already written. Without its check it is still useful, but never
             # shown as checked.
             log.warning("could not check a sentence: %s", type(error).__name__)
             return Check(sentence=n, support="unverified", error=type(error).__name__)
-        if response.parsed is None:
-            return Check(sentence=n, support="unverified", response=response)
-        return Check(
-            sentence=n,
-            support="supported" if response.parsed["supported"] else "unsupported",
-            reason=response.parsed["reason"],
-            response=response,
-        )
+
+
+def request(model: ModelConfig, sentence: str, cited: Sequence[Evidence]) -> dict[str, Any]:
+    return {
+        "model": model.name,
+        "system": SYSTEM,
+        "prompt": prompt(sentence, cited),
+        "max_tokens": model.max_tokens,
+        "schema": SCHEMA,
+        "params": {"output_config": {"effort": model.effort}},
+    }
 
 
 def prompt(sentence: str, cited: Sequence[Evidence]) -> str:

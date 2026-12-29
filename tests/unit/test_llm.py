@@ -15,7 +15,7 @@ from preflight.interfaces import LLMClient
 from preflight.llm import budget as budget_module
 from preflight.llm.budget import PRICES, Budget, BudgetExceeded, Price
 from preflight.llm.cache import DiskCache
-from preflight.llm.client import OVERHEAD_TOKENS, AnthropicClient
+from preflight.llm.client import OVERHEAD_TOKENS, AnthropicClient, NotSignedIn
 
 HAIKU = "claude-haiku-5-5"
 SCHEMA = {"type": "object", "properties": {"n": {"type": "integer"}}, "required": ["n"]}
@@ -131,12 +131,18 @@ def test_the_real_client_never_repeats_a_request_on_its_own(
 ):
     """The SDK retries after a timeout, and that call may already have been billed."""
     settings: dict[str, Any] = {}
-    sdk = SimpleNamespace(messages=SimpleNamespace(create=FakeAPI()))
+    sdk = SimpleNamespace(
+        messages=SimpleNamespace(create=FakeAPI()), api_key="k", auth_token=None, credentials=None
+    )
     fake = SimpleNamespace(Anthropic=lambda **kwargs: settings.update(kwargs) or sdk)
     monkeypatch.setitem(sys.modules, "anthropic", fake)
     monkeypatch.setenv("PREFLIGHT_DATA_DIR", str(tmp_path))
     AnthropicClient.from_env()
     assert settings == {"max_retries": 0}
+    # Without a sign-in, the SDK fails only after we have reserved money for the call.
+    sdk.api_key = None
+    with pytest.raises(NotSignedIn):
+        AnthropicClient.from_env()
 
 
 def test_the_cap_covers_earlier_runs_and_parallel_ones(
@@ -196,8 +202,8 @@ def test_a_timeout_keeps_its_reservation_and_is_not_repeated(tmp_path: Path):
     [
         ("end_turn", {"n": 1}, 1),
         ("refusal", None, 1),
-        ("max_tokens", None, 1),
-        # Sending it again can succeed, so it is not saved.
+        # Sending these again can succeed, so they are not saved.
+        ("max_tokens", None, 2),
         ("schema_enforcement_failed", None, 2),
     ],
 )
