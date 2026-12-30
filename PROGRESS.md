@@ -7,7 +7,7 @@
 | 2. Dense search + fusion | Done, approved by Sai |
 | 3. Rewriting + reranking | Local parts done, approved by Sai. LLM parts not started: the budget is $0 |
 | 4. Product + search app | Done, approved by Sai. LLIS is left out for now, by Sai's choice |
-| 5. Answers + traces | Code built and tested with fake replies. No real answers yet: the budget is $0 |
+| 5. Answers + traces | Code done, merge approved by Sai. Not finished: no real answers yet, because the budget is $0 |
 | 6 to 8 | Not started |
 
 ## Phase 0
@@ -79,7 +79,8 @@
 - [ ] **Grounding rate: none.** Needs real answers
 - [ ] **CAT-45's questions.** Needs about 50, from Sai
 - [ ] **About 100 labeled traces and the failure taxonomy.** Needs all of the above, then Sai
-- [ ] Sai approves
+- [x] Sai approved merging the code (2026-12-29)
+- [ ] Sai approves the finished phase
 
 ## Decisions waiting for Sai
 - **To finish Phase 5:** an LLM budget above $0, an API sign-in, the writer model (D-033), and about 50 CAT-45 questions.
