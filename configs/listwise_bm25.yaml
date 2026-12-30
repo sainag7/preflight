@@ -1,0 +1,10 @@
+# Rung 5. BM25, then an LLM that orders the top 100 in windows. Fixed before any score (EVAL.md).
+id: listwise_bm25
+corpus: stella
+retrievers:
+  bm25: {impl: pyserini_bm25, top_k: 1000, params: {k1: 0.9, b: 0.4}}
+rerank:
+  method: llm
+  top_k: 100
+  out_k: 100
+  params: {model: claude-haiku-5-5, max_tokens: 2000, effort: low, depth: 100, window: 20, step: 10}

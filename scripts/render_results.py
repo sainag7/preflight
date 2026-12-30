@@ -13,8 +13,9 @@ from preflight.eval.report import Run
 from preflight.paths import REPO_ROOT, RUNS_DIR
 from preflight.schemas import RunManifest
 from scripts import hybrid_tables as hybrid
+from scripts import llm_tables as llm
 from scripts import rerank_tables as rerank
-from scripts.answer_tables import abstain_block
+from scripts.answer_tables import abstain_block, answers_block
 from scripts.diagnose.bm25_gap import INTENTS
 
 DOC = REPO_ROOT / "docs" / "RESULTS.md"
@@ -126,7 +127,16 @@ BLOCKS = {
     "rerank-dev": lambda: rerank.ladder_block(saved_run, "dev"),
     "rerank-full": lambda: scores_block("rerank_bm25", "full"),
     "rerank-hybrid-full": lambda: headline("rerank_hybrid", "full"),
+    "llm-rewrite-tuning": llm.tuning_block,
+    "llm-dev": lambda: llm.scores_block(saved_run, "dev"),
+    "llm-dev-comparisons": lambda: llm.dev_comparisons_block(saved_run),
+    "llm-replies": lambda: llm.replies_block(saved_run, "dev"),
+    "llm-test": lambda: llm.scores_block(saved_run, "test"),
+    "llm-comparisons": lambda: llm.comparisons_block(saved_run),
+    "llm-replies-test": lambda: llm.replies_block(saved_run, "test"),
+    "llm-default": lambda: llm.default_block(saved_run),
     "abstain": abstain_block,
+    "answers-standins": lambda: answers_block("standin_questions_v1.jsonl"),
 }
 
 

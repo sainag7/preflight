@@ -1,0 +1,15 @@
+# Rungs 3 and 4. rewrite_bm25, then the cross-encoder with the settings of rerank_bm25 (EVAL.md).
+id: rewrite_rerank
+corpus: stella
+retrievers:
+  bm25: {impl: pyserini_bm25, top_k: 1000, params: {k1: 0.9, b: 0.4}}
+rewrite:
+  method: terms
+  keep_original: true
+  params: {model: claude-haiku-5-5, max_tokens: 1500, effort: low}
+fusion: {method: normalized_avg, top_k: 1000, params: {weights: {bm25: 1.0}, rewrite_share: 0.2}}
+rerank:
+  method: cross_encoder
+  top_k: 100
+  out_k: 100
+  params: {model: gte-modernbert, weight: 0.8, device: mps, batch_size: 25, max_length: 512}

@@ -68,6 +68,44 @@ dev with p below 0.05. Test results are reported whatever they say, and don't ch
 **Latency** (`scripts/measure_latency.py`): 100 dev queries, one at a time, on Sai's Mac with nothing else of
 ours running. p50 and p95 for each stage. LLM cost per 1,000 queries comes from the run manifests.
 
+## Phase 3 plan for the LLM steps, written before any of their scores existed
+Sai set a cap of $10 for all LLM work and chose Claude Haiku 5.5 for these two steps. The test scores of the systems
+without an LLM were already known when this was written. No model had been called.
+
+**Fixed, not tuned:** one prompt for each method, written before any reply was seen, at low effort. If a reply can't be used
+(declined, cut off or malformed), the step changes nothing for that query, and we report how often that happened.
+
+**Query rewriting,** on dev only (`scripts/tune_rewrite.py`). Two methods, one rewrite per query:
+- `terms`: the question in the words a NASA report would use
+- `hyde`: a short made-up passage that could answer it, used only as a search query
+
+BM25 searches with the original and with the rewrite, and the two lists are merged by normalized average. The rewrite's
+share goes from 0.1 to 1.0 in steps of 0.1. Among settings within 0.005 of the best dev nDCG@10, take the smallest share,
+then the higher score. The choice gives two systems:
+- `rewrite_bm25`: rewriting, then BM25
+- `rewrite_rerank`: the same, followed by the cross-encoder with the settings already in `rerank_bm25`. Its share isn't
+  tuned again, so a better one may exist.
+
+**LLM reranking.** Haiku reads 20 passages at a time and puts them in order. Nothing to tune:
+- `listwise_bm25`: BM25's top 100, in windows of 20 that move up 10 at a time, so 9 calls per query. Can an LLM replace the
+  local cross-encoder?
+- `listwise_rerank`: only the top 20 of `rerank_bm25`, so 1 call per query. Does an LLM add anything after it?
+
+**The default system** continues the rule above, on dev. Start with `rerank_bm25` and go through `rewrite_rerank` and
+`listwise_rerank` in that order. Move only if the next one beats the current choice with p below 0.05. This names the
+best benchmark system. It doesn't change the app: an LLM step would cost money and send every search to an outside
+service, so that is Sai's decision.
+
+**Test comparisons,** nDCG@10 on the 700 test queries, four in total with Holm's correction, run only once Sai agrees to the
+cost:
+1. `rewrite_bm25` against BM25. We also show TAQ queries, because closing that gap is the reason to rewrite.
+2. `rewrite_rerank` against `rerank_bm25`
+3. `listwise_bm25` against `rerank_bm25`
+4. `listwise_rerank` against `rerank_bm25`
+
+**Known in advance.** STELLA's reports are public, so Haiku may have seen some of them in training. That could flatter both
+steps, and we can't measure it.
+
 ## Written answers (Phase 5)
 **When to say "no source found".** Confidence is the reader model's highest raw score among the 8 passages the answer
 would be written from. Below a threshold, no answer is written.
@@ -107,6 +145,8 @@ uv run --extra bench python -m scripts.run_eval --config configs/hybrid_normaliz
 uv run --extra bench python -m scripts.build_passages --corpus stella
 uv run --extra bench python -m scripts.tune_rerank  # about 35 minutes
 uv run --extra bench python -m scripts.run_eval --config configs/rerank_hybrid.yaml --split test --tuned-on dev
+# Uses the saved replies, so it costs nothing. If any are missing, it prints a price and stops.
+uv run --extra bench python -m scripts.run_eval --config configs/listwise_bm25.yaml --split test --tuned-on none
 uv run --extra bench python -m scripts.measure_latency --config configs/rerank_hybrid.yaml
 uv run python -m scripts.render_results
 ```

@@ -156,6 +156,7 @@ def test_the_factory_passes_every_setting_on(monkeypatch: pytest.MonkeyPatch):
 
     monkeypatch.setattr(factory, "CrossEncoderScorer", scorer)
     reranker = factory.make_reranker(_config(PARAMS), FakeStore())  # pyright: ignore[reportArgumentType]
+    assert isinstance(reranker, CrossEncoderReranker)
     assert seen | {"weight": reranker._weight} == PARAMS
     # Every setting is required, so none can change without changing the config hash (D-020).
     for missing in PARAMS:

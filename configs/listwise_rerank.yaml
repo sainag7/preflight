@@ -1,0 +1,12 @@
+# Rung 5. rerank_bm25, then an LLM that orders its top 20. Fixed before any score (EVAL.md).
+id: listwise_rerank
+corpus: stella
+retrievers:
+  bm25: {impl: pyserini_bm25, top_k: 1000, params: {k1: 0.9, b: 0.4}}
+rerank:
+  method: cross_encoder_then_llm
+  top_k: 100
+  out_k: 100
+  params:
+    cross_encoder: {model: gte-modernbert, weight: 0.8, device: mps, batch_size: 25, max_length: 512}
+    llm: {model: claude-haiku-5-5, max_tokens: 2000, effort: low, depth: 20, window: 20, step: 10}

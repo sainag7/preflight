@@ -1,0 +1,10 @@
+# Rung 3. BM25 with the question and an LLM's rewrite of it. Chosen on dev: results/tuning/rewrite_dev.json.
+id: rewrite_bm25
+corpus: stella
+retrievers:
+  bm25: {impl: pyserini_bm25, top_k: 1000, params: {k1: 0.9, b: 0.4}}
+rewrite:
+  method: terms
+  keep_original: true
+  params: {model: claude-haiku-5-5, max_tokens: 1500, effort: low}
+fusion: {method: normalized_avg, top_k: 1000, params: {weights: {bm25: 1.0}, rewrite_share: 0.2}}

@@ -358,3 +358,15 @@ def test_the_cap_comes_from_the_environment_and_defaults_to_nothing(
     monkeypatch.setenv("PREFLIGHT_LLM_BUDGET_USD", "1")
     with pytest.raises(RuntimeError, match="PREFLIGHT_DATA_DIR"):
         Budget.from_env()
+
+
+@pytest.mark.parametrize("text", ['{"n": ', "[1]", ""])
+def test_a_malformed_reply_is_paid_for_but_does_not_stop_the_run(tmp_path: Path, text: str):
+    api = FakeAPI(text=text)
+    client, budget = _client(tmp_path, api)
+    found = client.complete(model=HAIKU, prompt="hi", max_tokens=200, schema=SCHEMA)
+    assert (found.parsed, found.stop_reason) == (None, "end_turn")
+    assert budget.spent() == pytest.approx(COST)
+    # Not kept, because the next try may come out right.
+    client.complete(model=HAIKU, prompt="hi", max_tokens=200, schema=SCHEMA)
+    assert len(api.requests) == 2

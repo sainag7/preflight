@@ -11,7 +11,14 @@ from collections.abc import Iterator, Mapping, Sequence
 from contextlib import contextmanager
 
 from preflight.config import PipelineConfig
-from preflight.interfaces import Fuser, QueryRewriter, Reranker, Retriever
+from preflight.interfaces import (
+    BatchReranker,
+    BatchRewriter,
+    Fuser,
+    QueryRewriter,
+    Reranker,
+    Retriever,
+)
 from preflight.retrieve.checks import check_ranking
 from preflight.schemas import Candidate, Query, RetrievalResult
 
@@ -76,7 +83,7 @@ class Pipeline:
         self, queries: Sequence[Query], timings: dict[str, float]
     ) -> list[list[Candidate]]:
         cfg = self.config
-        variants = [self._variants(q, timings) for q in queries]
+        variants = self._variants(queries, timings)
         flat = [(i, suffix, v) for i, vs in enumerate(variants) for suffix, v in vs.items()]
 
         lists: list[dict[str, list[Candidate]]] = [{} for _ in queries]
@@ -91,16 +98,22 @@ class Pipeline:
                 lists[i][name + suffix] = check_ranking(name, candidates, k)
 
         ranked = [self._fuse(by_name, timings) for by_name in lists]
-        if self._reranker and cfg.rerank:
-            for i, query in enumerate(queries):
-                pool = ranked[i][: cfg.rerank.top_k]
-                with _timed(timings, "rerank"):
-                    # Rerank against the user's own words, not a rewrite.
-                    out = self._reranker.rerank(query, pool, cfg.rerank.out_k)
-                ranked[i] = check_ranking(
-                    "rerank", out, cfg.rerank.out_k, allowed=[c.passage_id for c in pool]
-                )
-        return ranked
+        if not (self._reranker and cfg.rerank):
+            return ranked
+        pools, k = [found[: cfg.rerank.top_k] for found in ranked], cfg.rerank.out_k
+        with _timed(timings, "rerank"):
+            # Rerank against the user's own words, not a rewrite.
+            if len(queries) > 1 and isinstance(self._reranker, BatchReranker):
+                outs = self._reranker.rerank_batch(queries, pools, k)
+            else:
+                outs = [
+                    self._reranker.rerank(q, pool, k)
+                    for q, pool in zip(queries, pools, strict=True)
+                ]
+        return [
+            check_ranking("rerank", out, k, allowed=[c.passage_id for c in pool])
+            for out, pool in zip(outs, pools, strict=True)
+        ]
 
     def _fuse(
         self, lists: dict[str, list[Candidate]], timings: dict[str, float]
@@ -115,30 +128,39 @@ class Pipeline:
             "fusion", fused, k, allowed={c.passage_id for lst in lists.values() for c in lst}
         )
 
-    def _variants(self, query: Query, timings: dict[str, float]) -> dict[str, Query]:
-        """Queries to search with, keyed by fusion-list suffix ("" is the original)."""
+    def _variants(
+        self, queries: Sequence[Query], timings: dict[str, float]
+    ) -> list[dict[str, Query]]:
         if not (self._rewriter and self.config.rewrite):
-            return {"": query}
+            return [{"": q} for q in queries]
         with _timed(timings, "rewrite"):
-            texts = self._rewriter.rewrite(query)
-        keep_original = self.config.rewrite.keep_original
-        # A repeated query would be counted twice by fusion, so drop blanks and repeats.
-        seen = {_normalized(query.text)} if keep_original else set()
-        variants: dict[str, Query] = {"": query} if keep_original else {}
-        for text in texts:
-            if not text.strip() or _normalized(text) in seen:
-                continue
-            seen.add(_normalized(text))
-            suffix = f"@rw{len(variants) + (0 if keep_original else 1)}"
-            variants[suffix] = query.model_copy(
-                update={
-                    "query_id": query.query_id + suffix,
-                    "text": text,
-                    "parent_query_id": query.query_id,
-                }
-            )
-        # A rewriter that returns nothing must not leave the user with no search.
-        return variants or {"": query}
+            if len(queries) > 1 and isinstance(self._rewriter, BatchRewriter):
+                texts = self._rewriter.rewrite_batch(queries)
+            else:
+                texts = [self._rewriter.rewrite(q) for q in queries]
+        keep = self.config.rewrite.keep_original
+        return [_with_rewrites(q, t, keep) for q, t in zip(queries, texts, strict=True)]
+
+
+def _with_rewrites(query: Query, texts: Sequence[str], keep_original: bool) -> dict[str, Query]:
+    """Queries to search with, keyed by fusion-list suffix ("" is the original)."""
+    # A repeated query would be counted twice by fusion, so drop blanks and repeats.
+    seen = {_normalized(query.text)} if keep_original else set()
+    variants: dict[str, Query] = {"": query} if keep_original else {}
+    for text in texts:
+        if not text.strip() or _normalized(text) in seen:
+            continue
+        seen.add(_normalized(text))
+        suffix = f"@rw{len(variants) + (0 if keep_original else 1)}"
+        variants[suffix] = query.model_copy(
+            update={
+                "query_id": query.query_id + suffix,
+                "text": text,
+                "parent_query_id": query.query_id,
+            }
+        )
+    # A rewriter that returns nothing must not leave the user with no search.
+    return variants or {"": query}
 
 
 def _normalized(text: str) -> str:

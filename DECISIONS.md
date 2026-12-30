@@ -234,3 +234,28 @@ The rule was committed before any score was seen (`EVAL.md`), and a test keeps t
 (`docs/RESULTS.md`). It limits wrong refusals and promises nothing about questions that NASA doesn't cover. Ordinary
 search shows its closest passages as before and doesn't use the threshold, because many off-topic questions scored
 just under it.
+
+## D-039: The LLM cap is $10, and Haiku does the search steps
+Sai set $10 for all LLM work together and chose `claude-haiku-5-5` for query rewriting and LLM reranking. This replaces the $0
+in D-025. Sonnet 5.6 writes answers and Haiku checks them, as in D-033. Paid runs on the 700 test questions need Sai's yes first.
+
+## D-040: Benchmark replies are saved in the repo by request
+D-008 says to commit the replies that a benchmark run used. Each is stored under the fingerprint of its exact request, with the
+reply and its cost but not the prompt. A rerun finds them there, so it needs no sign-in and costs nothing, and a changed
+prompt can't silently reuse an old reply. The manifest records what the replies cost when they were made.
+
+## D-041: The best benchmark system rewrites questions, and the app doesn't yet
+On dev, the rule in `EVAL.md` moved from `rerank_bm25` to `rewrite_rerank`. The gain is small (`docs/RESULTS.md`). `listwise_rerank`
+lost. The app keeps `rerank_bm25`, because rewriting would send every search to an outside service, cost money and add a delay we
+haven't measured. **Sai decides that after the test comparisons** (D-043).
+
+## D-042: One reply per request, and conflicts stop the run
+Within a run, a request is sent once and its reply is used every time, even if it was cut off. If two saved files hold different
+replies to one request, loading them fails, so a replay can't quietly use another run's reply. So `rewrite_bm25` and
+`rewrite_rerank`, which share their rewrites, must run one after the other. A run in which most replies are unusable isn't
+saved, because it would look like a result for the LLM.
+
+## D-043: One paid run of each LLM system on test
+Sai agreed on 2026-12-30 to run the LLM steps on the 700 test questions, at about $3. Each system ran once, because a second try
+could pick the luckier replies. A test checks that. `rewrite_rerank` stays the best benchmark system, since the rule uses dev only,
+but test didn't confirm its gain over `rerank_bm25`. **So we suggest leaving rewriting out of the app. Sai has not decided yet.**
