@@ -523,7 +523,7 @@ By what the author of the questions expected, which is a guess and not a label:
 CAT-45's own questions, which are the ones that count, don't exist yet.
 
 **What went wrong, by Sai's labels.** Sai marked all 100 results pass or fail, with notes. An AI grouped the notes into types,
-and **Sai hasn't approved that grouping yet**. `EVAL.md` defines the types:
+and Sai approved them. `EVAL.md` defines the types:
 <!-- generated:failures -->
 | What went wrong | Results |
 |---|---|

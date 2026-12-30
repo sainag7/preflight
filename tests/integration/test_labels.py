@@ -26,10 +26,10 @@ def test_every_failure_has_one_type():
     found = tables.failure_types()
     assert sorted(found) == sorted(failed)
     assert set(found.values()) == set(tables.TYPES)
-    draft = tables.load_draft()
-    grouped = [q for ids in draft["types_of_failed_answers"].values() for q in ids]
+    groups = tables.load_groups()
+    grouped = [q for ids in groups["types_of_failed_answers"].values() for q in ids]
     # Only failed answers are grouped by hand, and none of them twice.
     assert sorted(grouped) == sorted(q for q, t in found.items() if not t.startswith("refused"))
-    wanted = draft["wanted_a_question_back_or_a_pointer"]
+    wanted = groups["wanted_a_question_back_or_a_pointer"]
     assert len(set(wanted)) == len(wanted)
     assert all(found[q].startswith("refused") for q in wanted)

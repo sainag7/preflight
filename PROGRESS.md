@@ -7,7 +7,7 @@
 | 2. Dense search + fusion | Done, approved by Sai |
 | 3. Rewriting + reranking | Done, approved by Sai |
 | 4. Product + search app | Done, approved by Sai. LLIS is left out for now, by Sai's choice |
-| 5. Answers + traces | Code done, merge approved by Sai. Stand-in answers written. Labels done. Not finished: needs approval of the failure types, and CAT-45's questions |
+| 5. Answers + traces | Code done, merge approved by Sai. Stand-in answers written. Labels and failure types done. Not finished: needs CAT-45's questions |
 | 6 to 8 | Not started |
 
 ## Phase 0
@@ -86,14 +86,14 @@
 - [ ] **Grounding rate on real questions.** Needs CAT-45's questions
 - [ ] **CAT-45's questions.** Needs about 50, from Sai
 - [x] 100 results labeled by Sai (2026-12-30, D-045)
-- [ ] **Failure types.** Drafted from Sai's notes with counts. Sai approves them
+- [x] Five failure types from Sai's notes, with counts, approved by Sai (2026-12-30)
 - [x] Sai approved merging the code (2026-12-29)
 - [ ] Sai approves the finished phase
 
 ## Decisions waiting for Sai
 - **Rewriting in the app:** off, and stays off unless Sai says otherwise. The test runs showed no reliable gain over what the app does now, and every search would go to an outside service.
-- **To finish Phase 5:** approval of the failure types, whether refusing an off-topic question counts as a failure, and about 50
-  questions written by CAT-45 members (D-044).
+- **To finish Phase 5:** about 50 questions written by CAT-45 members (D-044).
+- **Before Phase 6:** whether refusing an off-topic question counts as a failure, and whether to label about 20 results again (D-045).
 - **LLIS:** reuse terms. No scraping until then.
 - **Two standards:** NASA-STD-8739.1 and 8739.4 have no release statement in the PDF, so only their scope is
   indexed (D-028). Sai can loosen that rule.
@@ -101,5 +101,5 @@
   (D-028).
 
 ## Next
-Sai's approval of the failure types, and CAT-45's own questions for Phase 5. Phase 6 checks the judge against Sai's labels. It
+CAT-45's own questions for Phase 5. Phase 6 checks the judge against Sai's labels. It
 starts only when Sai says so.

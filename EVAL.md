@@ -132,12 +132,13 @@ it controls how many of those get through. The writer can also decline, as a sec
 share of answers where every sentence is supported. The checking model has not been compared with human labels until
 Phase 6, and the number is always shown with that warning.
 
-## Failure types (draft, waiting for Sai's approval)
-Sai marked 100 results pass or fail and wrote a note on each. An AI then grouped the 69 failures. Each has one type. The counts are in
-`docs/RESULTS.md`, and the grouping is in `labels/prelabels/failure_types_draft_v1.json`.
+## Failure types
+Sai marked 100 results pass or fail and wrote a note on each. An AI then grouped the 69 failures, and Sai approved the
+types on 2026-12-30. Each failure has one type. The counts are in
+`docs/RESULTS.md`, and the grouping is in `labels/prelabels/failure_types_v1.json`.
 - **No answer, on a subject we meant to cover.** Search found no close source, or the writer said the passages don't answer.
 - **No answer, on a subject we didn't mean to cover.** The same, for questions like shop hours or cooking. Sai failed these too. Whether
-  they should count against the app is Sai's decision, because saying "no source found" is what we built it to do.
+  they should count against the app is still open, because saying "no source found" is what we built it to do.
 - **Leaves out a step or explanation the reader needs.** For example, a formula without saying what its symbols mean.
 - **Tells what one project did, not what to do.** True, but no help with a different rocket.
 - **Answers something next to the question.** For example, how to clean oxygen parts when asked which materials are unsafe.

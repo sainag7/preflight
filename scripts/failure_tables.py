@@ -1,8 +1,7 @@
 """Count the failures that Sai labeled, by type.
 
-The verdicts and notes are Sai's (labels/human/). The grouping of the notes is an AI's draft until
-Sai approves it (labels/prelabels/). Refusals aren't grouped by hand: the system's own outcome says
-which they are.
+The verdicts and notes are Sai's (labels/human/). An AI grouped the notes and Sai approved the types
+(labels/prelabels/). Refusals aren't grouped by hand: the system's own outcome says which they are.
 """
 
 from __future__ import annotations
@@ -16,7 +15,7 @@ from preflight.paths import REPO_ROOT
 from scripts.answer_tables import ANSWERS
 
 LABELS = REPO_ROOT / "labels" / "human" / "answers-2026-12-30.jsonl"
-DRAFT = REPO_ROOT / "labels" / "prelabels" / "failure_types_draft_v1.json"
+GROUPS = REPO_ROOT / "labels" / "prelabels" / "failure_types_v1.json"
 SETS = ("standin_questions_v1.jsonl", "standin_questions_v2.jsonl")
 TYPES = {
     "refused_covered": "No answer, on a subject we meant to cover",
@@ -31,8 +30,8 @@ def load_labels() -> list[dict[str, Any]]:
     return [json.loads(line) for line in LABELS.read_text(encoding="utf-8").splitlines()]
 
 
-def load_draft() -> dict[str, Any]:
-    return json.loads(DRAFT.read_text(encoding="utf-8"))
+def load_groups() -> dict[str, Any]:
+    return json.loads(GROUPS.read_text(encoding="utf-8"))
 
 
 def load_results() -> dict[str, dict[str, Any]]:
@@ -43,7 +42,7 @@ def load_results() -> dict[str, dict[str, Any]]:
 
 def failure_types() -> dict[str, str]:
     """The type of each failed question."""
-    grouped = {q: t for t, ids in load_draft()["types_of_failed_answers"].items() for q in ids}
+    grouped = {q: t for t, ids in load_groups()["types_of_failed_answers"].items() for q in ids}
     expected = {q.question_id: q.expected for s in SETS for q in load_questions(EVALSETS / s)}
     results = load_results()
     found: dict[str, str] = {}
@@ -60,7 +59,7 @@ def failures_block() -> str:
     counts = {t: list(found.values()).count(t) for t in TYPES}
     lines = ["| What went wrong | Results |", "|---|---|"]
     lines += [f"| {TYPES[t]} | {n} |" for t, n in sorted(counts.items(), key=lambda item: -item[1])]
-    asked = len(load_draft()["wanted_a_question_back_or_a_pointer"])
+    asked = len(load_groups()["wanted_a_question_back_or_a_pointer"])
     refused = counts["refused_covered"] + counts["refused_outside"]
     passed = sum(label["verdict"] == "pass" for label in labels)
     note = (
