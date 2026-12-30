@@ -570,7 +570,38 @@ Cut-off 1.9, commit `8d9749f`.
 - **Some sources are probably missing.** For fin flutter, crimping, O-ring squeeze and heating of a nose cone, the top passages still
   looked off the point. An AI read them, not a person.
 - **This is the best case, not a result.** The rewording was done by hand with the failures in view, and a higher score doesn't prove
-  that a source answers the question. The real test uses an automatic rewording (`EVAL.md`) and hasn't been run.
+  that a source answers the question. The next table uses an automatic rewording.
+
+**What a second search changes.** A question without an answer is reworded by a model and searched once more (D-047). The same 100
+stand-in questions, before and after:
+<!-- generated:second-try -->
+| | One search | With a second search |
+|---|---|---|
+| Stand-ins on our subjects: answered | 42 of 71 (59%) | 51 of 71 (72%) |
+| Stand-ins on other subjects: answered | 2 of 29 (7%) | 2 of 29 (7%) |
+| Sentences the checking model called supported | 157 of 174 (90%) | 186 of 210 (89%) |
+
+In the 9 new answers alone, 29 of 36 (81%) sentences were called supported. The second try cost $0.22 for 56 refused questions.
+<!-- /generated:second-try -->
+
+- **No more off-topic answers.** Some of those questions passed the cut-off the second time, and the writer turned them away.
+- **The new answers look weaker.** The checking model calls a smaller share of their sentences supported. There are few of them.
+- **An automatic rewording does less than the one by hand.** It piles many terms into one query, and most questions still get no answer.
+- **We don't know yet whether the new answers help.** Sai hasn't labeled them. Until then this counts answers, not good answers.
+
+**The judge, on the labels it was built with.** It reads a question and its answer and says pass or fail. Three prompts were tried on the
+44 written answers that Sai labeled, with 95% intervals:
+<!-- generated:judge-dev -->
+| Prompt | TPR: Sai's fails it caught | TNR: Sai's passes it kept | Mean |
+|---|---|---|---|
+| **v1, chosen** | 12 of 13, 92% [67%, 99%] | 20 of 31, 65% [47%, 79%] | 0.784 |
+| v2 | 1 of 13, 8% [1%, 33%] | 31 of 31, 100% [89%, 100%] | 0.538 |
+| v3 | 11 of 13, 85% [58%, 96%] | 22 of 31, 71% [53%, 84%] | 0.778 |
+<!-- /generated:judge-dev -->
+
+- **It isn't ready for claims.** These are dev scores, so they look better than they are. The test needs new labels (`EVAL.md`).
+- **It is stricter than Sai.** It fails many answers that Sai found useful, mostly ones built on examples from real projects.
+- **Loosening it went too far.** The second prompt passed nearly everything.
 
 **When we say "no source found".** The rule was fixed in `EVAL.md` before any score was seen. The STELLA rows count
 only questions whose right passage was among the top 8, so every refusal there is a mistake:

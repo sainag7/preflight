@@ -99,3 +99,11 @@
   through (`results/tuning/abstain.json`).
 - **Tests that missed real breaks, for the third time.** 22 of the reviewer's 61 deliberate breaks passed every test.
   One of them set the threshold from the test questions. Tests now cover them.
+
+## Phase 6
+- **The judge is far stricter than Sai.** It catches nearly all of Sai's fails, but it also fails about a third of the answers Sai passed.
+- **Two more prompts didn't help.** One passed nearly everything. The other did about as well as the first.
+- **Most refused questions still get no answer.** A second search answers about a third of those on our subjects. The automatic rewording
+  piles up terms, and some sources are probably missing from the collection.
+- **The new answers have weaker support.** The checking model calls a smaller share of their sentences supported than before.
+- **STELLA's questions can't test the judge.** Almost none have a source in our collection, so they would only be refused.

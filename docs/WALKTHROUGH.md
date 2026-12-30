@@ -194,7 +194,7 @@ answer (`docs/RESULTS.md`). CAT-45's own questions are still missing.
 
 ## Phase 6: checking the checker, and fixing the biggest failure
 
-**What exists.** A plan, a second search for refused questions, and a judge. Neither has run on real questions yet.
+**What exists.** A plan, a second search for refused questions, and a judge. Both have run on the stand-in questions. The app uses neither yet.
 
 **The parts worth understanding**
 - **Second search** (`generate/second_try.py`). Only for questions without an answer. A model rewords the question, we search again, and

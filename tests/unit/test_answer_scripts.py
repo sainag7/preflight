@@ -281,3 +281,33 @@ def test_a_second_try_is_run_and_recorded(
     rows = json.loads(saved.read_text())["rows"]
     assert [r["outcome"] for r in rows] == ["answered"] * 3
     assert [r.get("searched_for") for r in rows] == [None, None, "preload"]
+
+
+def test_new_answers_are_mixed_with_repeats_and_nothing_says_which(
+    tmp_path: Path, traces: list[Trace], monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """The second batch repeats the first batch's answers from saved replies, under new IDs."""
+    old, refused = traces[0], traces[2]
+    repeated = old.model_copy(update={"trace_id": "repeated"})
+    # The same words as the old answer, but to another question.
+    change = {"trace_id": "new", "query": "How tight?", "searched_for": "bolt preload"}
+    new = traces[1].model_copy(update=change)
+    other = traces[1].model_copy(update={"trace_id": "not asked for", "query": "Another?"})
+    store = TraceStore(tmp_path / "new.sqlite")
+    for trace in (old, refused, repeated, new, other):
+        store.save(trace)
+    labels, results = tmp_path / "labels.jsonl", tmp_path / "results.json"
+    labels.write_text(json.dumps({"trace_id": old.trace_id}) + "\n")
+    rows = [{"trace_id": t.trace_id} for t in (refused, repeated, new)]
+    results.write_text(json.dumps({"rows": rows}))
+    monkeypatch.setattr(export_traces, "LABELS", labels)
+    args = ["--traces", str(tmp_path / "new.sqlite"), "--new-from", str(results)]
+    assert export_traces.main(args) == 0
+    text = (tmp_path / "label_again.html").read_text()
+    shown = json.loads(text.split("const TRACES = ", 1)[1].split(";\n", 1)[0])
+    # The old answer once, to label again, and not a second time under its new ID.
+    assert {row["trace_id"] for row in shown} == {old.trace_id, "new"}
+    assert len(shown) == 2
+    # Knowing that an answer needed a second search could sway the label.
+    assert "searched_for" not in text
+    assert "bolt preload" not in text
