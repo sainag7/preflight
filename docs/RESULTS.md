@@ -516,7 +516,7 @@ By what the author of the questions expected, which is a guess and not a label:
 <!-- /generated:answers-standins-2-groups -->
 
 - **More on-topic questions got no source than in the first set.** Search may miss sources when a question is worded
-  casually, or the collection may not cover those topics. We haven't checked which.
+  casually, or the collection may not cover those topics. Phase 6 looked into it, below.
 - **Supported doesn't mean useful.** Some answers only describe what one NASA project did, and the checker still calls
   each sentence supported. It checks sources, not whether the question was answered.
 
@@ -551,6 +551,26 @@ Of 100 results, 31 passed and 69 failed. In 13 of the 56 notes on missing answer
 
 **Read these with care.** The questions are stand-ins written by an AI. Sai says that all verdicts and notes are Sai's own. The page saved
 most of them about two seconds apart, and how they were entered isn't recorded (D-045).
+
+**Why on-topic questions get no answer.** An AI put each of the 29 questions into NASA's words after reading them, and we searched again.
+No model wrote anything:
+<!-- generated:refusals -->
+| Refused questions on our subjects | Questions |
+|---|---|
+| All | 29 |
+| Best source scores higher in NASA's words | 25 |
+| Scored below the cut-off as asked | 15 |
+| Of those, at or above it in NASA's words | 11 |
+
+Cut-off 1.9, commit `8d9749f`.
+<!-- /generated:refusals -->
+
+- **Wording is a large part of it.** "Which metals corrode when they touch each other" led to histories of the Kennedy Space Center.
+  "Galvanic corrosion of dissimilar metals" led to the section on it in NASA-STD-4003.
+- **Some sources are probably missing.** For fin flutter, crimping, O-ring squeeze and heating of a nose cone, the top passages still
+  looked off the point. An AI read them, not a person.
+- **This is the best case, not a result.** The rewording was done by hand with the failures in view, and a higher score doesn't prove
+  that a source answers the question. The real test uses an automatic rewording (`EVAL.md`) and hasn't been run.
 
 **When we say "no source found".** The rule was fixed in `EVAL.md` before any score was seen. The STELLA rows count
 only questions whose right passage was among the top 8, so every refusal there is a mistake:

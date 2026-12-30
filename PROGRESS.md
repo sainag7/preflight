@@ -91,10 +91,22 @@
 - [x] Sai approved merging the code (2026-12-29)
 - [ ] Sai approves the finished phase
 
+## Phase 6
+- [x] Plan committed before any judge ran or any fix was tried (`EVAL.md`)
+- [x] Page for the second round of labels: 20 results, without the first verdicts
+- [x] Cause of the missing answers on our subjects looked into, without paid calls (`docs/RESULTS.md`)
+- [x] Code and tests for the second search and the judge. Neither has run yet
+- [ ] Sai labels the 20 results again
+- [ ] Second search and judge run, once Sai approves the price
+- [ ] Sai labels the new answers; judge's TPR and TNR on them, and the before and after
+- [ ] A floor for supported sentences, agreed with Sai, and the CI check
+- [ ] Independent review
+
 ## Decisions waiting for Sai
 - **Rewriting in the app:** off, and stays off unless Sai says otherwise. The test runs showed no reliable gain over what the app does now, and every search would go to an outside service.
 - **To finish Phase 5:** about 50 questions written by CAT-45 members (D-044).
-- **For Phase 6:** about 20 labels again, without looking at the first round (D-046).
+- **For Phase 6:** about 20 labels again, without looking at the first round (D-046), and a yes to the price of the second search and
+  the judge.
 - **LLIS:** reuse terms. No scraping until then.
 - **Two standards:** NASA-STD-8739.1 and 8739.4 have no release statement in the PDF, so only their scope is
   indexed (D-028). Sai can loosen that rule.

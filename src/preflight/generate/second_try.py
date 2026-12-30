@@ -1,8 +1,9 @@
 """Searches once more, in NASA's words, when the first search led to no answer.
 
-Students ask "how tight should the bolts be", and the standard says "preload". Most questions never
-need this, so they cost and wait no more than before. A question on another subject gets a second
-search too, and the same two checks have to turn it away again: the score, and the writer.
+Students ask which metals corrode when they touch, and the standard says "galvanic corrosion". A
+question that already has an answer doesn't get this, so it costs and waits no more than before. A
+question on another subject does get it, and the same two checks have to turn it away again: the
+score, and the writer.
 """
 
 from __future__ import annotations
