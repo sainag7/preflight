@@ -14,6 +14,8 @@ from preflight.llm.client import build_request
 from preflight.schemas import LLMResponse
 
 FILE = "replies.jsonl"
+# Not "key", which makes the secret scanner take every one of them for an API key.
+ID = "request_sha256"
 
 
 class RecordedClient:
@@ -70,7 +72,7 @@ class RecordedClient:
     def dump(self) -> str:
         """One line per reply. The prompts hold passages of the corpus, so they are left out."""
         return "".join(
-            json.dumps({"key": key} | response.model_dump(exclude={"cache_hit"})) + "\n"
+            json.dumps({ID: key} | response.model_dump(exclude={"cache_hit"})) + "\n"
             for key, response in sorted(self.used.items())
         )
 
@@ -81,5 +83,5 @@ def load_replies(files: Iterable[Path]) -> dict[str, LLMResponse]:
     for file in files:
         for line in file.read_text().splitlines():
             row = json.loads(line)
-            found.setdefault(row.pop("key"), LLMResponse.model_validate(row))
+            found.setdefault(row.pop(ID), LLMResponse.model_validate(row))
     return found

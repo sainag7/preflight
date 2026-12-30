@@ -1,0 +1,430 @@
+{
+  "provenance": {
+    "git_sha": "6ffaa6800118ef6fe0df792944b6c86e987aeb11",
+    "git_dirty": false,
+    "started_at": "2026-12-30T04:50:12.577637+00:00"
+  },
+  "questions_from": "standin_questions_v1.jsonl",
+  "config": {
+    "id": "answer_v1",
+    "passages": 8,
+    "min_confidence": 1.9,
+    "unsupported": "flag",
+    "writer": {
+      "name": "claude-sonnet-5-6",
+      "max_tokens": 4000,
+      "effort": "low"
+    },
+    "checker": {
+      "name": "claude-haiku-5-5",
+      "max_tokens": 1500,
+      "effort": "low"
+    }
+  },
+  "answer_version": "8ef71d30f46e6445",
+  "corpus_revision": "0b2e859f8534cc1b14882ba42127d8623525b765bb690ef025ef7bffa80249d4",
+  "summary": {
+    "questions": 40,
+    "written_by": {
+      "ai": 40
+    },
+    "outcomes": {
+      "answered": 20,
+      "not_covered": 5,
+      "no_match": 15
+    },
+    "answers": 20,
+    "sentences": 79,
+    "support": {
+      "supported": 68,
+      "unsupported": 11
+    },
+    "sentences_supported": 0.861,
+    "answers_fully_supported": 0.45,
+    "cost_usd": 0.2719,
+    "caveat": "Support was judged by a language model that has not been compared with human labels. Treat the shares as a rough signal, not a measurement."
+  },
+  "estimated_usd": 0.3418,
+  "charged_usd": 0.2788,
+  "rows": [
+    {
+      "question_id": "standin-covered-01",
+      "trace_id": "e84c1995075d4ecbba7e74c857c27558",
+      "outcome": "answered",
+      "confidence": 2.312,
+      "support": [
+        "supported",
+        "supported",
+        "supported",
+        "supported"
+      ]
+    },
+    {
+      "question_id": "standin-covered-02",
+      "trace_id": "c1ec705a45004cd599b02acb02294fbc",
+      "outcome": "answered",
+      "confidence": 2.988,
+      "support": [
+        "supported",
+        "supported",
+        "supported"
+      ]
+    },
+    {
+      "question_id": "standin-covered-03",
+      "trace_id": "8740c8a7733f4324b47a7f636204988c",
+      "outcome": "not_covered",
+      "confidence": 2.738,
+      "support": []
+    },
+    {
+      "question_id": "standin-covered-04",
+      "trace_id": "9d14fa84c2ec4807842a10724e6c34ae",
+      "outcome": "answered",
+      "confidence": 2.818,
+      "support": [
+        "supported",
+        "supported",
+        "supported",
+        "supported",
+        "supported"
+      ]
+    },
+    {
+      "question_id": "standin-covered-05",
+      "trace_id": "61bec34789f24407aa59cad2341ce10e",
+      "outcome": "answered",
+      "confidence": 2.344,
+      "support": [
+        "supported",
+        "supported",
+        "supported",
+        "supported"
+      ]
+    },
+    {
+      "question_id": "standin-covered-06",
+      "trace_id": "7589db45f8124b86b5457993e3869840",
+      "outcome": "answered",
+      "confidence": 2.5,
+      "support": [
+        "unsupported",
+        "supported",
+        "supported",
+        "supported"
+      ]
+    },
+    {
+      "question_id": "standin-covered-07",
+      "trace_id": "5eea770a88f94c6c999ec74e8b7f7c17",
+      "outcome": "answered",
+      "confidence": 3.248,
+      "support": [
+        "supported",
+        "unsupported",
+        "supported",
+        "supported",
+        "supported"
+      ]
+    },
+    {
+      "question_id": "standin-covered-08",
+      "trace_id": "059a6d63294e4399b7945c8494bf7602",
+      "outcome": "answered",
+      "confidence": 2.848,
+      "support": [
+        "supported",
+        "supported",
+        "supported",
+        "supported",
+        "supported"
+      ]
+    },
+    {
+      "question_id": "standin-covered-09",
+      "trace_id": "b4cdbbe5cb884fde87cf779c22382e20",
+      "outcome": "answered",
+      "confidence": 2.93,
+      "support": [
+        "supported",
+        "supported",
+        "unsupported",
+        "supported"
+      ]
+    },
+    {
+      "question_id": "standin-covered-10",
+      "trace_id": "74f2127e420e4774b3a3b7a27449d934",
+      "outcome": "answered",
+      "confidence": 2.99,
+      "support": [
+        "supported",
+        "supported",
+        "supported",
+        "supported"
+      ]
+    },
+    {
+      "question_id": "standin-covered-11",
+      "trace_id": "69a24a728f894f16ac79adedba7c3227",
+      "outcome": "answered",
+      "confidence": 3.273,
+      "support": [
+        "supported",
+        "unsupported",
+        "supported",
+        "supported"
+      ]
+    },
+    {
+      "question_id": "standin-covered-12",
+      "trace_id": "a432a1ec06e44abebfae087c9e34874f",
+      "outcome": "not_covered",
+      "confidence": 2.334,
+      "support": []
+    },
+    {
+      "question_id": "standin-covered-13",
+      "trace_id": "e93dbd307e6741aebe2bdcd7baebf32c",
+      "outcome": "answered",
+      "confidence": 3.045,
+      "support": [
+        "supported",
+        "supported",
+        "supported",
+        "supported",
+        "unsupported"
+      ]
+    },
+    {
+      "question_id": "standin-covered-14",
+      "trace_id": "99d4429a832341dfa79c3f1b76a9ec8f",
+      "outcome": "no_match",
+      "confidence": 1.669,
+      "support": []
+    },
+    {
+      "question_id": "standin-covered-15",
+      "trace_id": "d95bae898e1b46eea582067adbb31354",
+      "outcome": "answered",
+      "confidence": 2.959,
+      "support": [
+        "supported",
+        "supported",
+        "supported",
+        "unsupported",
+        "supported"
+      ]
+    },
+    {
+      "question_id": "standin-covered-16",
+      "trace_id": "1645ae6ff6a542f1abee1eac296a256e",
+      "outcome": "answered",
+      "confidence": 3.428,
+      "support": [
+        "unsupported",
+        "supported",
+        "supported"
+      ]
+    },
+    {
+      "question_id": "standin-covered-17",
+      "trace_id": "7f5bc5d0c0f6411b81ef6693832f610b",
+      "outcome": "not_covered",
+      "confidence": 2.439,
+      "support": []
+    },
+    {
+      "question_id": "standin-covered-18",
+      "trace_id": "30a3da877261448c95f8502522c8ae31",
+      "outcome": "answered",
+      "confidence": 2.615,
+      "support": [
+        "supported",
+        "supported",
+        "supported",
+        "unsupported"
+      ]
+    },
+    {
+      "question_id": "standin-covered-19",
+      "trace_id": "e04d76d3d10a474a80acfb04c5f6aa5d",
+      "outcome": "answered",
+      "confidence": 2.988,
+      "support": [
+        "supported",
+        "supported",
+        "supported",
+        "supported",
+        "unsupported"
+      ]
+    },
+    {
+      "question_id": "standin-covered-20",
+      "trace_id": "335580c982e940639e722dcb04746e11",
+      "outcome": "answered",
+      "confidence": 2.848,
+      "support": [
+        "supported",
+        "supported",
+        "unsupported",
+        "supported",
+        "supported"
+      ]
+    },
+    {
+      "question_id": "standin-covered-21",
+      "trace_id": "17e5a7421a664ade83562f7747040963",
+      "outcome": "answered",
+      "confidence": 2.164,
+      "support": [
+        "unsupported",
+        "supported"
+      ]
+    },
+    {
+      "question_id": "standin-covered-22",
+      "trace_id": "cdcc7dc3ef9449a0b2ee5fc06b25b47c",
+      "outcome": "answered",
+      "confidence": 2.252,
+      "support": [
+        "supported",
+        "supported",
+        "supported"
+      ]
+    },
+    {
+      "question_id": "standin-covered-23",
+      "trace_id": "562aa9964a2d460599c533ca2da8dedb",
+      "outcome": "answered",
+      "confidence": 3.137,
+      "support": [
+        "supported",
+        "supported",
+        "supported"
+      ]
+    },
+    {
+      "question_id": "standin-covered-24",
+      "trace_id": "8427bb02280e41a4a963824f689e34fe",
+      "outcome": "not_covered",
+      "confidence": 2.285,
+      "support": []
+    },
+    {
+      "question_id": "standin-outside-01",
+      "trace_id": "91f616f143ff4b1fa1fe8c34f0a88abf",
+      "outcome": "no_match",
+      "confidence": 1.813,
+      "support": []
+    },
+    {
+      "question_id": "standin-outside-02",
+      "trace_id": "147100ab6e25491f8a4841d8fd3f58d2",
+      "outcome": "no_match",
+      "confidence": 1.844,
+      "support": []
+    },
+    {
+      "question_id": "standin-outside-03",
+      "trace_id": "18827378276e4a60be27b0e9648ec41d",
+      "outcome": "no_match",
+      "confidence": 1.604,
+      "support": []
+    },
+    {
+      "question_id": "standin-outside-04",
+      "trace_id": "aa47e854ab64486e9049cbbdec376163",
+      "outcome": "no_match",
+      "confidence": 1.651,
+      "support": []
+    },
+    {
+      "question_id": "standin-outside-05",
+      "trace_id": "29cd723b953e4356b3b59c9d06bdae53",
+      "outcome": "no_match",
+      "confidence": 1.832,
+      "support": []
+    },
+    {
+      "question_id": "standin-outside-06",
+      "trace_id": "599a4d586c5a44b0ae402fb32347046a",
+      "outcome": "no_match",
+      "confidence": 1.299,
+      "support": []
+    },
+    {
+      "question_id": "standin-outside-07",
+      "trace_id": "4ccbe5080e48428fae206e1194b69cc8",
+      "outcome": "no_match",
+      "confidence": 0.875,
+      "support": []
+    },
+    {
+      "question_id": "standin-outside-08",
+      "trace_id": "dce3b79404a3484588d1e8e1f12e1c12",
+      "outcome": "no_match",
+      "confidence": 0.938,
+      "support": []
+    },
+    {
+      "question_id": "standin-outside-09",
+      "trace_id": "2b295096cb4d4d9cb7fac78ae7f7a663",
+      "outcome": "answered",
+      "confidence": 2.002,
+      "support": [
+        "supported",
+        "supported"
+      ]
+    },
+    {
+      "question_id": "standin-outside-10",
+      "trace_id": "7c6066d3928c45df85a1ccc17ced085f",
+      "outcome": "no_match",
+      "confidence": 1.89,
+      "support": []
+    },
+    {
+      "question_id": "standin-outside-11",
+      "trace_id": "054808776565418dae4cd6b847710057",
+      "outcome": "no_match",
+      "confidence": 1.447,
+      "support": []
+    },
+    {
+      "question_id": "standin-outside-12",
+      "trace_id": "ebfb0198dc194c1081a264e60af06ff5",
+      "outcome": "no_match",
+      "confidence": 1.86,
+      "support": []
+    },
+    {
+      "question_id": "standin-outside-13",
+      "trace_id": "8e31592703ad42efa7896664de9229a7",
+      "outcome": "no_match",
+      "confidence": 1.615,
+      "support": []
+    },
+    {
+      "question_id": "standin-outside-14",
+      "trace_id": "a6371cf5ed364cd9a35488c6d0e9df0c",
+      "outcome": "no_match",
+      "confidence": 1.438,
+      "support": []
+    },
+    {
+      "question_id": "standin-outside-15",
+      "trace_id": "2166b1997c074c1ea33afdd7a017778e",
+      "outcome": "no_match",
+      "confidence": 1.884,
+      "support": []
+    },
+    {
+      "question_id": "standin-outside-16",
+      "trace_id": "6852c8fe34b54e78a819265055c44971",
+      "outcome": "not_covered",
+      "confidence": 1.904,
+      "support": []
+    }
+  ]
+}
