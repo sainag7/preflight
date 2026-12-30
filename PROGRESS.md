@@ -5,9 +5,9 @@
 | 0. Scaffold + recon | Done, approved by Sai |
 | 1. Baseline | Done, approved by Sai |
 | 2. Dense search + fusion | Done, approved by Sai |
-| 3. Rewriting + reranking | Local parts done, approved by Sai. LLM parts built, not run yet: they need an API sign-in |
+| 3. Rewriting + reranking | Local parts done, approved by Sai. LLM parts done on dev. The paid test runs wait for Sai |
 | 4. Product + search app | Done, approved by Sai. LLIS is left out for now, by Sai's choice |
-| 5. Answers + traces | Code done, merge approved by Sai. Not finished: no real answers yet, because there is no API sign-in |
+| 5. Answers + traces | Code done, merge approved by Sai. Stand-in answers written. Not finished: needs CAT-45's questions and Sai's labels |
 | 6 to 8 | Not started |
 
 ## Phase 0
@@ -52,11 +52,13 @@
 - [x] Five planned test comparisons: reranking clearly beats plain BM25 (`docs/RESULTS.md`)
 - [x] Default system chosen on dev: BM25 plus the medium cross-encoder (D-022)
 - [x] Latency per stage, disk and cost measured
-- [x] LLM client with a spending cap, a ledger and a cache. Never called for real
+- [x] LLM client with a spending cap, a ledger and a cache
 - [x] Independent review: results reproduced with separate code; findings closed (`docs/REVIEWS/phase-3.md`)
 - [x] Plan for the LLM steps committed before any reply existed (`EVAL.md`)
-- [ ] **Query rewriting (rung 3): built, not run.** Needs an API sign-in
-- [ ] **LLM reranking (rung 5): built, not run.** Needs an API sign-in, then Sai's yes before the paid test runs
+- [x] Query rewriting (rung 3) tuned on dev: a small gain before the local reranker, none that is reliable alone
+- [x] LLM reranking (rung 5) on dev: worse than the local reranker
+- [x] Independent review of the LLM steps; findings closed (`docs/REVIEWS/phase-3-llm.md`)
+- [ ] **The four planned test comparisons.** Paid, so they wait for Sai's yes
 - [x] Sai approved the local parts
 
 ## Phase 4
@@ -71,22 +73,22 @@
 
 ## Phase 5
 - [x] Rule for declining to answer, committed before any score was seen (`EVAL.md`), then measured
-- [x] Answer writer, citation check and six separate outcomes. Tested only with fake replies
+- [x] Answer writer, citation check and six separate outcomes
 - [x] Traces in SQLite, export to JSONL, and an offline labeling page
-- [x] `/answer` in the API and the answer panel on the website. Hidden while the budget is $0
+- [x] `/answer` in the API and the answer panel on the website. Hidden without a budget or a sign-in
 - [x] Batch script that prints the cost first and spends only when told to
 - [x] Independent review; findings closed, with what was left listed (`docs/REVIEWS/phase-5.md`)
-- [ ] **Real answers: none written.** Needs an API sign-in
-- [ ] **Grounding rate: none.** Needs real answers
+- [x] Real answers to the 40 stand-in questions, checked by a second model (`docs/RESULTS.md`)
+- [ ] **Grounding rate on real questions.** Needs CAT-45's questions
 - [ ] **CAT-45's questions.** Needs about 50, from Sai
 - [ ] **About 100 labeled traces and the failure taxonomy.** Needs all of the above, then Sai
 - [x] Sai approved merging the code (2026-12-29)
 - [ ] Sai approves the finished phase
 
 ## Decisions waiting for Sai
-- **For both phases:** an API sign-in on this Mac. The cap is set to $10 (D-039).
-- **To finish Phase 5:** about 50 CAT-45 questions. Stand-in answers come first, by Sai's choice.
-- **To finish Phase 3:** a yes to the paid test runs, once dev results exist.
+- **To finish Phase 3:** a yes to the paid test runs. Then whether the app should rewrite questions, which would send
+  every search to an outside service.
+- **To finish Phase 5:** about 50 CAT-45 questions, then about 100 labels. The stand-in answers are ready for practice.
 - **LLIS:** reuse terms. No scraping until then.
 - **Two standards:** NASA-STD-8739.1 and 8739.4 have no release statement in the PDF, so only their scope is
   indexed (D-028). Sai can loosen that rule.
@@ -94,5 +96,5 @@
   (D-028).
 
 ## Next
-Once there is a sign-in: one paid question, then the stand-in answers, then rewriting and LLM reranking on dev. Phase 6 checks the judge against Sai's labels, so it can't start
+The test comparisons for Phase 3, then CAT-45's questions for Phase 5. Phase 6 checks the judge against Sai's labels, so it can't start
 before those labels exist. It starts only when Sai says so.

@@ -87,7 +87,8 @@ class AnthropicClient:
         # Saved before settling, so an answer that was paid for is kept even if settling raises.
         # A reply that was cut off or broke the schema can come out right the next time, so keeping
         # it would make "try again" useless.
-        if response.stop_reason in FINAL:
+        broken = schema is not None and response.stop_reason == "end_turn" and not response.parsed
+        if response.stop_reason in FINAL and not broken:
             self._cache.put(request, response)
         self._budget.settle(receipt, response.cost_usd)
         return response
@@ -165,10 +166,19 @@ def _read(message: Any, model: str, *, has_schema: bool) -> LLMResponse:
     finished = has_schema and message.stop_reason == "end_turn"
     return LLMResponse(
         text=text,
-        parsed=json.loads(text) if finished else None,
+        parsed=_parse(text) if finished else None,
         model_id=message.model,
         stop_reason=message.stop_reason,
         input_tokens=input_tokens,
         output_tokens=usage.output_tokens,
         cost_usd=PRICES[model].cost(input_tokens + written, usage.output_tokens),
     )
+
+
+def _parse(text: str) -> dict[str, Any] | None:
+    """None if the reply isn't the JSON object we asked for. It was paid for, so the run goes on."""
+    try:
+        found = json.loads(text)
+    except json.JSONDecodeError:
+        return None
+    return found if isinstance(found, dict) else None

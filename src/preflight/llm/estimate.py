@@ -15,11 +15,11 @@ from preflight.llm.budget import PRICES
 from preflight.llm.client import build_request, most_usd, request_bytes
 from preflight.schemas import LLMResponse
 
-# Guesses, to be replaced by real usage after the first paid run. English is about 3.5 bytes a
-# token on these models, and thinking counts as output.
-BYTES_PER_TOKEN = 3.5
+# From the first paid runs, 2026-12-30, rounded towards a higher price. Real requests averaged 2.5
+# to 2.8 bytes a token, and thinking counts as output.
+BYTES_PER_TOKEN = 2.5
 WRITER_OUTPUT = 800
-CHECKER_OUTPUT = 200
+CHECKER_OUTPUT = 150
 SENTENCES = 4
 CITED = 2
 SENTENCE = "x" * 150
@@ -60,8 +60,8 @@ class DryRun:
     unchanged. The number of calls is therefore exact, and their prompts have the right size.
     """
 
-    # A short query or a list of 20 numbers, and some thinking.
-    OUTPUT = 300
+    # A short query or a list of 20 numbers. The first paid runs averaged 148 and 85.
+    OUTPUT = 150
 
     def __init__(self) -> None:
         self.calls = 0

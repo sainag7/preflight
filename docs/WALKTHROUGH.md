@@ -97,7 +97,7 @@ caffeinate -is uv run python -m scripts.build_dense --model arctic-embed-l-v2.0 
 ## Phase 3: a slower, closer second look
 
 **What exists.** A cross-encoder reranker that runs on this Mac, a latency script, and an LLM client that
-can't spend more than a cap. Query rewriting and LLM reranking are built but have not run with a real model yet.
+can't spend more than a cap. Query rewriting and LLM reranking use that client and have run on dev.
 
 **How a reranked search works**
 1. The first stage (BM25 or the hybrid) finds candidates as before.
@@ -124,7 +124,8 @@ can't spend more than a cap. Query rewriting and LLM reranking are built but hav
   nothing reliable on top.
 - **It costs about a second per search on this Mac,** nearly all of it in the cross-encoder. The hybrid takes
   several times as long, because dense search reads every vector from disk.
-- **Still missing:** scores for query rewriting and LLM reranking.
+- **An LLM didn't beat it.** On dev, Haiku ranked worse than the local model. Rewriting the question first helped a little.
+- **Still missing:** the test scores of the LLM steps.
 
 **The two LLM steps**
 - **Rewriting** (`retrieve/rewrite.py`) asks for one better search query. BM25 searches with both, and `rewrite_share` in the
@@ -165,7 +166,7 @@ CAT-45's own questions, collected before anyone sees the app's answers.
 ## Phase 5: written answers you can check
 
 **What exists.** Code that writes a short answer from the passages search found, checks each sentence, and saves
-everything for study. It has run only with fake replies so far.
+everything for study. It has answered the 40 stand-in questions for real.
 
 **From a question to an answer**
 1. `api/service.py` searches as usual and keeps the best 8 passages.

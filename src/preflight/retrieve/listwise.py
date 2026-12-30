@@ -84,16 +84,16 @@ class ListwiseReranker:
             end -= self._step
         order += range(len(texts), len(candidates))
         # Positions are all an LLM gives us. Keeping the old scores would contradict the new order.
-        return [
-            candidates[i].model_copy(
-                update={
-                    "score": float(len(order) - place),
-                    "stage_scores": candidates[i].stage_scores
-                    | {"listwise": float(len(order) - place)},
-                }
+        ranked = []
+        for place, i in enumerate(order):
+            score = float(len(order) - place)
+            # Only what the model read gets a score from it.
+            own = {"listwise": score} if i < len(texts) else {}
+            stage_scores = candidates[i].stage_scores | own
+            ranked.append(
+                candidates[i].model_copy(update={"score": score, "stage_scores": stage_scores})
             )
-            for place, i in enumerate(order)
-        ]
+        return ranked
 
     def _ask(self, question: str, texts: Sequence[str]) -> list[int]:
         response = self._client.complete(

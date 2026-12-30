@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-import json
+import hashlib
 from pathlib import Path
 
 import pytest
@@ -11,8 +11,9 @@ from preflight.interfaces import BatchRewriter, QueryRewriter
 from preflight.llm.budget import Budget
 from preflight.retrieve import factory
 from preflight.retrieve.fusion import make_fuser
+from preflight.retrieve.listwise import SYSTEM
 from preflight.retrieve.pipeline import Pipeline
-from preflight.retrieve.rewrite import PROMPTS, LLMRewriter
+from preflight.retrieve.rewrite import PROMPTS, SCHEMA, LLMRewriter
 from preflight.schemas import Candidate, Passage, Query
 from scripts import llm_replies, tune_rewrite
 from scripts.tune_rewrite import choose, rewrite_config
@@ -20,6 +21,7 @@ from tests.fakes import OverlapRetriever, ScriptedLLM, reply
 from tests.unit.test_factory import FakeBM25
 
 MODEL = ModelConfig(name="m", max_tokens=50, effort="low")
+HASHES = {"terms": "917ba01d9b5d", "hyde": "aea738aabe8e", "listwise": "f291c6e831f4"}
 
 
 def _rewriter(*replies: object, method: str = "terms") -> tuple[LLMRewriter, ScriptedLLM]:
@@ -35,6 +37,7 @@ def test_the_question_is_sent_with_its_methods_prompt(method: str, queries: list
     assert rewriter.rewrite(queries[0]) == ["ascent vehicle"]
     (call,) = llm.calls
     assert (call["prompt"], call["system"]) == (queries[0].text, PROMPTS[method])
+    assert call["schema"] == SCHEMA
     assert (call["max_tokens"], call["params"]) == (50, {"output_config": {"effort": "low"}})
 
 
@@ -169,10 +172,10 @@ def test_tuning_without_consent_only_prints_a_price(
     assert not (tmp_path / "out.json").exists()
 
 
-def test_prompts_are_the_planned_ones():
-    """The plan fixes one prompt per method. A new one needs a new plan, not a quiet edit."""
-    assert set(PROMPTS) == set(tune_rewrite.METHODS)
-    assert json.dumps(PROMPTS).isascii()
+def test_prompts_are_the_ones_that_were_scored():
+    """The committed scores belong to these exact words. New words need a new plan and runs."""
+    texts = PROMPTS | {"listwise": SYSTEM}
+    assert {k: hashlib.sha256(v.encode()).hexdigest()[:12] for k, v in texts.items()} == HASHES
 
 
 def test_the_factory_builds_a_rewriting_system(monkeypatch: pytest.MonkeyPatch):
@@ -184,3 +187,12 @@ def test_the_factory_builds_a_rewriting_system(monkeypatch: pytest.MonkeyPatch):
     pipeline, _ = factory.build_pipeline(config, Path("/ix"), ScriptedLLM())
     assert isinstance(pipeline._rewriter, LLMRewriter)
     assert pipeline._rewriter._method == "hyde"
+
+
+def test_the_share_counts_only_the_same_retrievers_lists():
+    params = {"weights": {"bm25": 1.0, "dense": 1.0}, "rewrite_share": 0.4}
+    fuser = make_fuser(FusionConfig(method="normalized_avg", top_k=5, params=params))
+    lists = {"bm25": "a", "bm25@rw1": "b", "dense": "c", "dense@rw1": "d"}
+    found = fuser.fuse({name: _candidates(pid) for name, pid in lists.items()}, 5)
+    scores = {c.passage_id: c.score for c in found}
+    assert scores == pytest.approx({"a": 0.3, "b": 0.2, "c": 0.3, "d": 0.2})

@@ -50,7 +50,14 @@
   Among them were the ledger's lock and the reranker's pinned version. Tests now catch all ten.
 - **The first spending guard.** We said its total could never be too low. The review showed that it could:
   server errors and unreadable replies were recorded as free. It had never made a real call. Fixed.
-- **Query rewriting and LLM reranking** have no results yet. The code has not run with a real model.
+- **Query rewriting alone.** On dev it gave no reliable gain over plain BM25. A made-up passage (`hyde`) did no better than
+  a reworded question (`docs/RESULTS.md`).
+- **LLM reranking.** On dev, Haiku lost clearly to the free local reranker, and reordering the local reranker's top 20 made
+  the results worse. Part of that may be the benchmark, which accepts only one passage per query.
+- **Paying twice for one reply.** The review found that a cut-off reply would have been bought again for every setting we
+  tried, with only the first one in the reported cost. It never happened in a real run. Fixed.
+- **Tests that missed real breaks, again.** 15 of the reviewer's 28 deliberate breaks passed every test. Tests now cover
+  the ones that could change a score or a bill.
 
 ## Phase 4
 - **Section labels for reports.** Headings in reports follow no common style. We missed many, so passages from the
@@ -78,8 +85,8 @@
   home page were picked from the ones that worked.
 
 ## Phase 5
-- **No real answers.** The code has run only with fake replies. The grounding rate, the labels
-  and the failure taxonomy that this phase should end with don't exist yet.
+- **No answers to real questions yet.** Only the stand-ins have been answered. The labels and the failure taxonomy that
+  this phase should end with don't exist yet.
 - **The first cost estimate was too low.** It assumed at most six sentences, but nothing enforced that. A long answer
   could have cost several times what the script promised, though never more than the cap.
 - **Dropping unsupported sentences flattered the score.** They were removed before grounding was measured, so every

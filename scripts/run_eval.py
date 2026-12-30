@@ -62,6 +62,11 @@ def main(argv: list[str]) -> int:
     if dry and dry.calls:
         print_price(dry)
         return 0
+    if client:
+        print(f"{len(client.used)} LLM replies, {client.unusable} unusable")
+        if client.unusable * 2 > len(client.used):
+            # A stage that failed changes nothing, so this would look like a result.
+            parser.error("most replies were unusable, so this run says nothing about the LLM")
     evaluation = evaluate(results, queries, qrels)
 
     manifest = build_manifest(

@@ -243,7 +243,7 @@ Run `20261227T035619Z-hybrid_normalized_avg-full-33a09a`, commit `83c1648`. **Ca
 
 The question was whether a cross-encoder, which reads the query and a passage together, improves the order.
 Everything here runs locally. The rules and test comparisons were written in `EVAL.md` before any reranker
-score existed. **Not done:** query rewriting and LLM reranking, because no model has been called yet.
+score existed. The steps that use an LLM have [their own section](#query-rewriting-and-llm-reranking).
 
 **Tuning, on dev only.** nDCG@10 by the cross-encoder's share of the final score. Bold marks the choice for
 each starting point. The last number in a row's name is how many passages the model reads:
@@ -371,8 +371,96 @@ scores about the same, and the run changed no choice:
 nDCG@10 0.919 [0.904, 0.934], run `20261227T101915Z-rerank_hybrid-full-0583d5`.
 <!-- /generated:rerank-hybrid-full -->
 
+## Query rewriting and LLM reranking
+Can an LLM do better than the local system? Claude Haiku 5.5 was used for both steps. The prompts, the settings to try and the
+rules were written in `EVAL.md` before any reply existed. **These are dev scores only.** The four planned test comparisons
+haven't been run.
+
+**Tuning the rewrites, on dev.** nDCG@10 by the rewrite's share of the search. Bold is the choice, by the rule that
+prefers a small share when scores are close:
+<!-- generated:llm-rewrite-tuning -->
+| Method | 0.1 | 0.2 | 0.3 | 0.4 | 0.5 | 0.6 | 0.7 | 0.8 | 0.9 | 1.0 |
+|---|---|---|---|---|---|---|---|---|---|---|
+| terms | 0.868 | **0.870** | 0.874 | 0.867 | 0.865 | 0.850 | 0.828 | 0.802 | 0.772 | 0.741 |
+| hyde | 0.867 | 0.864 | 0.866 | 0.862 | 0.846 | 0.820 | 0.783 | 0.741 | 0.699 | 0.663 |
+
+600 rewrites, 1 unusable, $0.07 in all.
+<!-- /generated:llm-rewrite-tuning -->
+
+**All systems on dev:**
+<!-- generated:llm-dev -->
+| System | nDCG@10 | TCQ | TAQ | Recall@100 | LLM cost per 1,000 queries |
+|---|---|---|---|---|---|
+| BM25 | 0.867 [0.836, 0.900] | 0.959 | 0.776 | 0.973 | $0.00 |
+| BM25, rewritten | 0.870 [0.839, 0.902] | 0.949 | 0.791 | 0.977 | $0.09 |
+| BM25, reranked by the LLM | 0.882 [0.853, 0.910] | 0.912 | 0.853 | 0.973 | $3.60 |
+| BM25, reranked locally | 0.935 [0.913, 0.958] | 0.969 | 0.901 | 0.973 | $0.00 |
+| BM25, rewritten, reranked locally | 0.942 [0.921, 0.963] | 0.973 | 0.910 | 0.977 | $0.09 |
+| BM25, reranked locally, then by the LLM | 0.867 [0.833, 0.898] | 0.892 | 0.843 | 0.973 | $0.39 |
+<!-- /generated:llm-dev -->
+
+Settings were chosen on these queries, so tuned scores are flattering.
+
+**How sure we can be about the differences.** These are on dev, with no correction for making several comparisons, so they
+are for orientation:
+<!-- generated:llm-dev-comparisons -->
+| Comparison, on dev | Difference in nDCG@10 | p |
+|---|---|---|
+| BM25, rewritten vs BM25 | +0.003 [-0.008, +0.013] | 0.5801 |
+| BM25, rewritten vs BM25, TAQ queries only | +0.015 [+0.002, +0.028] | 0.0257 |
+| BM25, reranked by the LLM vs BM25 | +0.015 [-0.017, +0.047] | 0.3522 |
+| BM25, reranked by the LLM vs BM25, reranked locally | -0.053 [-0.076, -0.030] | 0.0001 |
+<!-- /generated:llm-dev-comparisons -->
+
+**The best benchmark system,** by the rule in `EVAL.md`:
+<!-- generated:llm-default -->
+| Step, on dev | Difference in nDCG@10 | p | Result |
+|---|---|---|---|
+| BM25, rewritten, reranked locally vs BM25, reranked locally | +0.006 [+0.001, +0.013] | 0.0312 | move to BM25, rewritten, reranked locally |
+| BM25, reranked locally, then by the LLM vs BM25, rewritten, reranked locally | -0.074 [-0.105, -0.048] | 0.0001 | keep BM25, rewritten, reranked locally |
+
+**Default system: BM25, rewritten, reranked locally** (`configs/rewrite_rerank.yaml`).
+<!-- /generated:llm-default -->
+
+This doesn't change the app, which still searches without an LLM. Rewriting would send every search to an outside service, so
+that is Sai's decision.
+
+**Replies that didn't work as asked,** on dev. A repaired order had repeated, invented or left out a number:
+<!-- generated:llm-replies -->
+| System | Calls | Unusable replies | Orders we had to repair |
+|---|---|---|---|
+| BM25, reranked by the LLM | 2700 | 0 | 37 |
+| BM25, reranked locally, then by the LLM | 300 | 0 | 3 |
+<!-- /generated:llm-replies -->
+
+**What this shows, on dev**
+- **Rewriting alone gives no reliable gain.** It helps paraphrased (TAQ) queries a little and hurts the others a little.
+- **Rewriting before the local reranker gives a small gain.** It passes the rule, but not by much, so test may not
+  confirm it.
+- **The local reranker beats Haiku,** and it is free. Letting Haiku reorder the local reranker's top 20 made the results worse.
+
+**What it doesn't show**
+- **That Haiku ranks badly for a reader.** STELLA counts one passage per query as right. In a one-off look at queries where
+  Haiku's first choice after the local reranker was wrong, it was often another passage from the same report. A person might
+  accept some of those, and nobody has checked.
+- **What a larger model or more effort would do.** We tried one model, one prompt per step and low effort.
+- **How long it takes.** We didn't measure the delay that a call adds to a search.
+
 ## Written answers
-**No answer has been written by a model yet,** so there is no grounding rate.
+**The first real answers,** to the 40 stand-in questions that an AI wrote for testing the software:
+<!-- generated:answers-standins -->
+| Outcome | Questions |
+|---|---|
+| Answered | 20 |
+| The writer said the passages don't answer it | 5 |
+| No source found, so no model was asked | 15 |
+
+The 20 answers have 79 sentences. The checking model called 68 of them supported (86%), and in 45% of the answers every sentence was. Support was judged by a language model that has not been compared with human labels. Treat the shares as a rough signal, not a measurement.
+
+Written by `claude-sonnet-5-6`, checked by `claude-haiku-5-5`, $0.27 in all, commit `6ffaa68`.
+<!-- /generated:answers-standins -->
+
+Nobody has labeled these answers yet. CAT-45's own questions, which are the ones that count, don't exist yet.
 
 **When we say "no source found".** The rule was fixed in `EVAL.md` before any score was seen. The STELLA rows count
 only questions whose right passage was among the top 8, so every refusal there is a mistake:

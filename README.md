@@ -4,7 +4,7 @@ Search NASA's public reports and standards in plain language. It is built for st
 rocket teams and benchmarked on [STELLA](https://huggingface.co/datasets/telepix/STELLA).
 
 **Status:** Phase 5 (a search app that runs on your own computer). It can also write short answers with checked citations,
-but that part is off until it has a budget, and has been tested only with fake replies. See [results](docs/RESULTS.md) and [PROGRESS.md](PROGRESS.md).
+but that part is off until it has a budget and an API sign-in, and no person has labeled its answers yet. See [results](docs/RESULTS.md) and [PROGRESS.md](PROGRESS.md).
 
 PreFlight is unofficial. It is not affiliated with or endorsed by NASA. It is a research aid that
 points to public documents, and does not replace a team's own safety review.

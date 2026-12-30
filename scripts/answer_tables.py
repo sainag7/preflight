@@ -1,11 +1,22 @@
-"""The table for the rule that decides when to say "no source found"."""
+"""The tables for written answers: when we say "no source found", and what was written."""
 
 from __future__ import annotations
 
 import json
 from typing import Any
 
+from preflight.paths import REPO_ROOT
 from scripts.tune_abstain import OUT
+
+ANSWERS = REPO_ROOT / "results" / "answers"
+OUTCOMES = {
+    "answered": "Answered",
+    "not_covered": "The writer said the passages don't answer it",
+    "no_match": "No source found, so no model was asked",
+    "declined": "Declined by the model",
+    "over_budget": "Stopped by the spending cap",
+    "failed": "Failed",
+}
 
 ROWS = (
     ("STELLA dev, used to set the threshold", "answerable_dev"),
@@ -24,6 +35,30 @@ def abstain_block() -> str:
     lines += [_row(label, found["standins"][key]) for label, key in STANDINS]
     sha = found["provenance"]["git_sha"][:7]
     return "\n".join([*lines, "", f"Threshold {found['threshold']}, commit `{sha}`."])
+
+
+def load_answers(questions_from: str) -> dict[str, Any]:
+    """The latest batch for one file of questions."""
+    batches = [json.loads(f.read_text()) for f in sorted(ANSWERS.glob("*.json"))]
+    return [b for b in batches if b["questions_from"] == questions_from][-1]
+
+
+def answers_block(questions_from: str) -> str:
+    batch = load_answers(questions_from)
+    s, support = batch["summary"], batch["summary"]["support"]
+    lines = ["| Outcome | Questions |", "|---|---|"]
+    lines += [f"| {OUTCOMES[k]} | {n} |" for k, n in s["outcomes"].items()]
+    models = (batch["config"][role]["name"] for role in ("writer", "checker"))
+    lines += [
+        "",
+        f"The {s['answers']} answers have {s['sentences']} sentences. The checking model called "
+        f"{support['supported']} of them supported ({s['sentences_supported']:.0%}), and in "
+        f"{s['answers_fully_supported']:.0%} of the answers every sentence was. {s['caveat']}",
+        "",
+        "Written by `{}`, checked by `{}`, ".format(*models)
+        + f"${s['cost_usd']:.2f} in all, commit `{batch['provenance']['git_sha'][:7]}`.",
+    ]
+    return "\n".join(lines)
 
 
 def _row(label: str, counts: dict[str, Any]) -> str:

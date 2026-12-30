@@ -115,6 +115,7 @@ def main(argv: Sequence[str] | None = None) -> int:
         "model": MODEL.model_dump(),
         "tolerance": TOLERANCE,
         "replies": dict(Counter(r.stop_reason for r in client.used.values())),
+        "unusable": client.unusable,
         "cost_usd": round(client.cost_usd, 6),
         "chosen": choose(rows),
         "rows": rows,

@@ -243,3 +243,14 @@ in D-025. Sonnet 5.6 writes answers and Haiku checks them, as in D-033. Paid run
 D-008 says to commit the replies that a benchmark run used. Each is stored under the fingerprint of its exact request, with the
 reply and its cost but not the prompt. A rerun finds them there, so it needs no sign-in and costs nothing, and a changed
 prompt can't silently reuse an old reply. The manifest records what the replies cost when they were made.
+
+## D-041: The best benchmark system rewrites questions, and the app doesn't yet
+On dev, the rule in `EVAL.md` moved from `rerank_bm25` to `rewrite_rerank`. The gain is small (`docs/RESULTS.md`). `listwise_rerank`
+lost. The app keeps `rerank_bm25`, because rewriting would send every search to an outside service, cost money and add a delay we
+haven't measured. **Sai decides that after the test comparisons.**
+
+## D-042: One reply per request, and conflicts stop the run
+Within a run, a request is sent once and its reply is used every time, even if it was cut off. If two saved files hold different
+replies to one request, loading them fails, so a replay can't quietly use another run's reply. So `rewrite_bm25` and
+`rewrite_rerank`, which share their rewrites, must run one after the other. A run in which most replies are unusable isn't
+saved, because it would look like a result for the LLM.

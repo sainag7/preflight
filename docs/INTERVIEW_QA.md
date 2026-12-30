@@ -102,7 +102,12 @@ I don't know. Size isn't the only difference: the models were trained on differe
 instead of assuming that bigger is better.
 
 **6. What is missing from this phase?**
-Scores for query rewriting and reranking with an LLM. The code exists, but it has never made a real call.
+The test scores of the two LLM steps. On dev, rewriting gave a small gain before the local reranker, and an LLM reranker lost
+to the local one.
+
+**7. Why would a language model rank worse than a small local model?**
+I can't say for sure. The local model was trained for ranking. Also, STELLA counts one passage as right, and the LLM often
+picked another passage from the same report. I tried one small model with one prompt, so I don't claim that LLMs can't rerank.
 
 ## Phase 4
 
@@ -143,7 +148,7 @@ The benchmark has no unanswerable questions, so it only tells me how often I ref
 many bad questions get through. For that I need real questions that NASA's documents don't cover.
 
 **4. What is your grounding rate?**
-I don't have one yet. The budget was zero, so no answer has been written. The code is tested with fake replies.
+I don't have one for real questions yet. The share in the results is for test questions that an AI wrote, judged by a model.
 
 **5. Why not stream the answer word by word?**
 Each sentence is tied to its sources, and I only have those once the reply is complete. I show the answer when it is

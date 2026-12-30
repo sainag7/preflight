@@ -7,6 +7,7 @@ comparisons and the rule for the default are the ones in EVAL.md.
 from __future__ import annotations
 
 import json
+from collections.abc import Mapping, Sequence
 from typing import Any
 
 from preflight.eval.harness import MetricSummary
@@ -54,10 +55,12 @@ def comparisons_block(load: Load) -> str:
     return comparison_rows(planned_comparisons(load), NAMES)
 
 
-def default_steps(load: Load) -> tuple[str, list[tuple[Comparison, bool]]]:
+def default_steps(
+    load: Load, ladder: Sequence[str] = LADDER
+) -> tuple[str, list[tuple[Comparison, bool]]]:
     """The default system, and each step of the rule that chose it. Reads dev runs only."""
-    current, steps = LADDER[0], []
-    for candidate in LADDER[1:]:
+    current, steps = ladder[0], []
+    for candidate in ladder[1:]:
         c = compare(load(current, "dev"), load(candidate, "dev"))
         moves = c.difference > 0 and c.p_value < 0.05
         steps.append((c, moves))
@@ -66,17 +69,19 @@ def default_steps(load: Load) -> tuple[str, list[tuple[Comparison, bool]]]:
     return current, steps
 
 
-def default_block(load: Load) -> str:
-    chosen, steps = default_steps(load)
+def default_block(
+    load: Load, ladder: Sequence[str] = LADDER, names: Mapping[str, str] = NAMES
+) -> str:
+    chosen, steps = default_steps(load, ladder)
     lines = ["| Step, on dev | Difference in nDCG@10 | p | Result |", "|---|---|---|---|"]
     for c, moves in steps:
         lines.append(
-            f"| {NAMES[c.b]} vs {NAMES[c.a]} "
+            f"| {names[c.b]} vs {names[c.a]} "
             f"| {c.difference:+.3f} [{c.ci_low:+.3f}, {c.ci_high:+.3f}] | {c.p_value:.4f} "
-            f"| {f'move to {NAMES[c.b]}' if moves else f'keep {NAMES[c.a]}'} |"
+            f"| {f'move to {names[c.b]}' if moves else f'keep {names[c.a]}'} |"
         )
     return "\n".join(
-        [*lines, "", f"**Default system: {NAMES[chosen]}** (`configs/{chosen}.yaml`)."]
+        [*lines, "", f"**Default system: {names[chosen]}** (`configs/{chosen}.yaml`)."]
     )
 
 

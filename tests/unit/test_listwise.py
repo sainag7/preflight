@@ -12,6 +12,7 @@ from preflight.interfaces import BatchReranker, Reranker
 from preflight.paths import REPO_ROOT
 from preflight.retrieve import factory
 from preflight.retrieve.listwise import (
+    SCHEMA,
     SYSTEM,
     ListwiseReranker,
     TwoStepReranker,
@@ -73,6 +74,7 @@ def test_only_the_top_is_read_and_the_rest_keeps_its_order():
     found = _reranker(llm, depth=20).rerank(QUERY, _pool(50), 50)
     assert len(llm.calls) == 1
     assert [c.passage_id for c in found] == [f"p{i}" for i in [*range(19, -1, -1), *range(20, 50)]]
+    assert ["listwise" in c.stage_scores for c in found] == [True] * 20 + [False] * 30
 
 
 def test_what_the_model_is_asked():
@@ -81,7 +83,7 @@ def test_what_the_model_is_asked():
     (call,) = llm.calls
     assert call["prompt"] == prompt(QUERY.text, ["0", "1"])
     assert call["prompt"] == "Question: What cools the nozzle?\n\nPassages:\n\n[1] 0\n\n[2] 1"
-    assert (call["system"], call["max_tokens"]) == (SYSTEM, 50)
+    assert (call["system"], call["max_tokens"], call["schema"]) == (SYSTEM, 50, SCHEMA)
     assert call["params"] == {"output_config": {"effort": "low"}}
 
 
@@ -96,6 +98,7 @@ def test_an_unusable_reply_leaves_the_order_as_it_was(bad: LLMResponse):
 def test_repeated_invented_and_missing_numbers_are_repaired():
     assert complete_order([3, 3, 9, 0, -1, 1], 4) == [2, 0, 1, 3]
     assert complete_order([], 3) == [0, 1, 2]
+    assert complete_order([4, 5], 4) == [3, 0, 1, 2]
 
 
 @pytest.mark.parametrize("n", [0, 1])
@@ -124,6 +127,9 @@ def test_two_steps_read_the_top_of_the_first_ones_order():
     assert llm.calls[0]["prompt"].endswith("[1] 5\n\n[2] 4\n\n[3] 3")
     assert [c.passage_id for c in found] == ["p5", "p4", "p3", "p2", "p1", "p0"]
     assert both.rerank_batch([QUERY], [_pool(6)], 6) == [found]
+    # The first step must order everything, even if only the top is asked for.
+    assert both.rerank(QUERY, _pool(6), 2) == found[:2]
+    assert both.rerank_batch([QUERY], [_pool(6)], 2) == [found[:2]]
 
 
 @pytest.mark.parametrize(("depth", "window", "step"), [(5, 4, 0), (5, 4, 5), (0, 4, 2)])

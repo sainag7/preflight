@@ -29,6 +29,7 @@ class RecordedClient:
         self._saved = saved
         self._inner: LLMClient | None = None
         self._lock = threading.Lock()
+        self._asking: dict[str, threading.Lock] = {}
         self.used: dict[str, LLMResponse] = {}
 
     def complete(
@@ -50,19 +51,27 @@ class RecordedClient:
             "params": params,
         }
         key = request_key(build_request(**request))
-        if found := self._saved.get(key):
-            response = found.model_copy(update={"cache_hit": True})
-        else:
-            response = self._client().complete(**request)
         with self._lock:
-            # Two threads that ask the same thing at once can get two replies. The first one stays.
-            return self.used.setdefault(key, response)
+            asking = self._asking.setdefault(key, threading.Lock())
+        # One run uses one reply for one request, also a cut-off one, which the client's own cache
+        # doesn't keep. Asking again would cost money that `cost_usd` can't show.
+        with asking:
+            if key not in self.used:
+                if found := self._saved.get(key):
+                    self.used[key] = found.model_copy(update={"cache_hit": True})
+                else:
+                    self.used[key] = self._client().complete(**request)
+            return self.used[key]
 
     def _client(self) -> LLMClient:
         with self._lock:
             if self._inner is None:
                 self._inner = self._make()
             return self._inner
+
+    @property
+    def unusable(self) -> int:
+        return sum(r.parsed is None for r in self.used.values())
 
     @property
     def cost_usd(self) -> float:
@@ -78,10 +87,12 @@ class RecordedClient:
 
 
 def load_replies(files: Iterable[Path]) -> dict[str, LLMResponse]:
-    """By request. If two files hold the same request, the first file wins, so sort them."""
+    """By request. Raises if two files disagree: a replay could then use another run's reply."""
     found: dict[str, LLMResponse] = {}
     for file in files:
         for line in file.read_text().splitlines():
             row = json.loads(line)
-            found.setdefault(row.pop(ID), LLMResponse.model_validate(row))
+            key, response = row.pop(ID), LLMResponse.model_validate(row)
+            if found.setdefault(key, response) != response:
+                raise ValueError(f"{file} has another reply to a request that was already saved")
     return found
