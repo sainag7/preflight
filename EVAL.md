@@ -123,6 +123,8 @@ it controls how many of those get through. The writer can also decline, as a sec
 **Questions.**
 - `data/evalsets/standin_questions_v1.jsonl`: 40 questions written by an AI, 24 on the collection's subjects and 16
   that it should not cover. They are for testing the software. `expected` is the author's intention, not a label.
+- `data/evalsets/standin_questions_v2.jsonl`: 60 more questions written by an AI in the style of a student, 47 and 13. They
+  are stand-ins too, so they don't count as CAT-45's.
 - STELLA dev questions, sampled by a fixed seed.
 - CAT-45's questions, written before anyone sees results. Only these say how the app serves students.
 

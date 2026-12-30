@@ -1,0 +1,60 @@
+{"question_id": "standin2-covered-01", "text": "how much should we preload the bolts on our motor retainer", "written_by": "ai", "expected": "covered"}
+{"question_id": "standin2-covered-02", "text": "do we really need a safety factor of 2 or is 1.5 ok", "written_by": "ai", "expected": "covered"}
+{"question_id": "standin2-covered-03", "text": "our fin can cracked at the root after landing, what did we do wrong", "written_by": "ai", "expected": "covered"}
+{"question_id": "standin2-covered-04", "text": "how do you know if fins are gonna flutter", "written_by": "ai", "expected": "covered"}
+{"question_id": "standin2-covered-05", "text": "is carbon fiber actually better than fiberglass for the airframe", "written_by": "ai", "expected": "covered"}
+{"question_id": "standin2-covered-06", "text": "how do we test that our epoxy joint is strong enough", "written_by": "ai", "expected": "covered"}
+{"question_id": "standin2-covered-07", "text": "bolts keep coming loose after vibration, how do we stop that", "written_by": "ai", "expected": "covered"}
+{"question_id": "standin2-covered-08", "text": "whats the difference between yield and ultimate margin", "written_by": "ai", "expected": "covered"}
+{"question_id": "standin2-covered-09", "text": "how do i calculate margin of safety for a bolted joint", "written_by": "ai", "expected": "covered"}
+{"question_id": "standin2-covered-10", "text": "can we reuse bolts after a flight", "written_by": "ai", "expected": "covered"}
+{"question_id": "standin2-covered-11", "text": "what counts as a fracture critical part", "written_by": "ai", "expected": "covered"}
+{"question_id": "standin2-covered-12", "text": "do we need to proof test our pressure vessel and to what pressure", "written_by": "ai", "expected": "covered"}
+{"question_id": "standin2-covered-13", "text": "how long do you hold pressure during a proof test", "written_by": "ai", "expected": "covered"}
+{"question_id": "standin2-covered-14", "text": "tank passed the hydro test but has a small dent, is it still safe", "written_by": "ai", "expected": "covered"}
+{"question_id": "standin2-covered-15", "text": "why did our chamber pressure spike right at ignition", "written_by": "ai", "expected": "covered"}
+{"question_id": "standin2-covered-16", "text": "motor chuffed a few times before it lit, what causes that", "written_by": "ai", "expected": "covered"}
+{"question_id": "standin2-covered-17", "text": "what makes a solid motor burn unstable", "written_by": "ai", "expected": "covered"}
+{"question_id": "standin2-covered-18", "text": "how do you pick a nozzle expansion ratio if you go through a lot of altitude", "written_by": "ai", "expected": "covered"}
+{"question_id": "standin2-covered-19", "text": "nozzle throat was bigger after the burn, how much erosion is normal", "written_by": "ai", "expected": "covered"}
+{"question_id": "standin2-covered-20", "text": "graphite or phenolic for the nozzle", "written_by": "ai", "expected": "covered"}
+{"question_id": "standin2-covered-21", "text": "how do you keep the case from burning through near the nozzle", "written_by": "ai", "expected": "covered"}
+{"question_id": "standin2-covered-22", "text": "o ring got burned on our static fire, how bad is that", "written_by": "ai", "expected": "covered"}
+{"question_id": "standin2-covered-23", "text": "how much should an o ring be squeezed", "written_by": "ai", "expected": "covered"}
+{"question_id": "standin2-covered-24", "text": "does cold weather mess with o rings", "written_by": "ai", "expected": "covered"}
+{"question_id": "standin2-covered-25", "text": "how do we know our injector is mixing well", "written_by": "ai", "expected": "covered"}
+{"question_id": "standin2-covered-26", "text": "what pressure drop do you need across the injector", "written_by": "ai", "expected": "covered"}
+{"question_id": "standin2-covered-27", "text": "what is water hammer and should we worry about it when we open the main valve", "written_by": "ai", "expected": "covered"}
+{"question_id": "standin2-covered-28", "text": "how do you clean parts for oxygen or nitrous", "written_by": "ai", "expected": "covered"}
+{"question_id": "standin2-covered-29", "text": "what materials are not safe with liquid oxygen", "written_by": "ai", "expected": "covered"}
+{"question_id": "standin2-covered-30", "text": "regulator froze up during our cold flow, why", "written_by": "ai", "expected": "covered"}
+{"question_id": "standin2-covered-31", "text": "how long do you have to chill the lines before flowing cryo", "written_by": "ai", "expected": "covered"}
+{"question_id": "standin2-covered-32", "text": "thrust curve from our static fire is really noisy, how do we clean it up", "written_by": "ai", "expected": "covered"}
+{"question_id": "standin2-covered-33", "text": "how do you measure thrust without the test stand messing up the data", "written_by": "ai", "expected": "covered"}
+{"question_id": "standin2-covered-34", "text": "rocket weathercocked hard off the rail, how do we fix that", "written_by": "ai", "expected": "covered"}
+{"question_id": "standin2-covered-35", "text": "how stable is too stable", "written_by": "ai", "expected": "covered"}
+{"question_id": "standin2-covered-36", "text": "how do we figure out max q and what loads to use there", "written_by": "ai", "expected": "covered"}
+{"question_id": "standin2-covered-37", "text": "how do you estimate drag near mach 1", "written_by": "ai", "expected": "covered"}
+{"question_id": "standin2-covered-38", "text": "how hot does the nose cone get at mach 2", "written_by": "ai", "expected": "covered"}
+{"question_id": "standin2-covered-39", "text": "do we need vent holes in the avionics bay and how big", "written_by": "ai", "expected": "covered"}
+{"question_id": "standin2-covered-40", "text": "what vibration levels should we test our electronics to", "written_by": "ai", "expected": "covered"}
+{"question_id": "standin2-covered-41", "text": "sine sweep vs random vibe, which one do we need", "written_by": "ai", "expected": "covered"}
+{"question_id": "standin2-covered-42", "text": "how do you crimp a connector so it doesnt pull out in flight", "written_by": "ai", "expected": "covered"}
+{"question_id": "standin2-covered-43", "text": "is it ok to solder wires that are gonna vibrate a lot", "written_by": "ai", "expected": "covered"}
+{"question_id": "standin2-covered-44", "text": "how do we stop static from setting off an igniter", "written_by": "ai", "expected": "covered"}
+{"question_id": "standin2-covered-45", "text": "how do you do an fmea without it taking forever", "written_by": "ai", "expected": "covered"}
+{"question_id": "standin2-covered-46", "text": "what do reviewers actually want to see at a cdr", "written_by": "ai", "expected": "covered"}
+{"question_id": "standin2-covered-47", "text": "how do you write a requirement you can actually test", "written_by": "ai", "expected": "covered"}
+{"question_id": "standin2-outside-01", "text": "what motor should we buy to hit 10k feet", "written_by": "ai", "expected": "outside"}
+{"question_id": "standin2-outside-02", "text": "how do we set up dual deploy on our altimeter", "written_by": "ai", "expected": "outside"}
+{"question_id": "standin2-outside-03", "text": "how many grams of black powder for a 6 inch airframe", "written_by": "ai", "expected": "outside"}
+{"question_id": "standin2-outside-04", "text": "what size main parachute for a 50 lb rocket", "written_by": "ai", "expected": "outside"}
+{"question_id": "standin2-outside-05", "text": "where can we launch near chapel hill", "written_by": "ai", "expected": "outside"}
+{"question_id": "standin2-outside-06", "text": "how do i get my level 2 cert", "written_by": "ai", "expected": "outside"}
+{"question_id": "standin2-outside-07", "text": "what happens if we go over the altitude limit at competition", "written_by": "ai", "expected": "outside"}
+{"question_id": "standin2-outside-08", "text": "how do we ask a company to sponsor us", "written_by": "ai", "expected": "outside"}
+{"question_id": "standin2-outside-09", "text": "why does openrocket give a different apogee than rasaero", "written_by": "ai", "expected": "outside"}
+{"question_id": "standin2-outside-10", "text": "whats the best 3d printer filament for fins", "written_by": "ai", "expected": "outside"}
+{"question_id": "standin2-outside-11", "text": "how do we ship a motor to the launch site", "written_by": "ai", "expected": "outside"}
+{"question_id": "standin2-outside-12", "text": "how do we get new members to actually show up", "written_by": "ai", "expected": "outside"}
+{"question_id": "standin2-outside-13", "text": "our gps lost lock on the way up, which tracker should we get instead", "written_by": "ai", "expected": "outside"}
