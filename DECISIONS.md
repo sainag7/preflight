@@ -264,3 +264,9 @@ but test didn't confirm its gain over `rerank_bm25`. **So we suggest leaving rew
 Sai supplied 60 "CAT-45 type" questions on 2026-12-30. Claude had written them in a side chat, so they are saved as
 `standin_questions_v2.jsonl` with `written_by: ai`, and their results are reported as stand-ins. Sai's labels on the answers are still
 human labels, and can be used to find failures and to check the judge. **Limit:** nothing here says how the app serves real students.
+
+## D-045: Where the first 100 labels came from
+Sai provided `labels/human/answers-2026-12-30.jsonl` and, when asked, said that they wrote every verdict and note. We asked because 90
+of the 99 gaps between saved labels are under 3 seconds, which is too short to type the notes on the page. How they were entered isn't
+recorded. The file is kept unchanged, and a test checks that. **Suggested, not decided:** before Phase 6 uses these labels as the
+answer key, Sai labels about 20 results again without seeing the first labels, and we report how often the two agree.

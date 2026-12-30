@@ -88,8 +88,9 @@
 ## Phase 5
 - **Casual questions often got no source.** In the second set of stand-ins, many on-topic questions were refused
   (`docs/RESULTS.md`). The threshold came from STELLA's formal wording, which may be why. We haven't tested that.
-- **No answers to real questions yet.** Only the stand-ins have been answered. The labels and the failure taxonomy that
-  this phase should end with don't exist yet.
+- **No answers to real questions yet.** Only the stand-ins have been answered.
+- **Most results failed Sai's labels.** The most common reason was no answer at all. Of the written answers that failed, most
+  had every sentence called supported, so the checking model alone can't find these failures (`docs/RESULTS.md`).
 - **The first cost estimate was too low.** It assumed at most six sentences, but nothing enforced that. A long answer
   could have cost several times what the script promised, though never more than the cap.
 - **Dropping unsupported sentences flattered the score.** They were removed before grounding was measured, so every
