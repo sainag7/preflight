@@ -102,8 +102,8 @@ I don't know. Size isn't the only difference: the models were trained on differe
 instead of assuming that bigger is better.
 
 **6. What is missing from this phase?**
-The test scores of the two LLM steps. On dev, rewriting gave a small gain before the local reranker, and an LLM reranker lost
-to the local one.
+How long the two LLM steps take, and whether a larger model would rank better. Also, on dev, rewriting before the local
+reranker passed our rule, but test didn't confirm it. I report both and don't add it to the app.
 
 **7. Why would a language model rank worse than a small local model?**
 I can't say for sure. The local model was trained for ranking. Also, STELLA counts one passage as right, and the LLM often

@@ -97,7 +97,7 @@ caffeinate -is uv run python -m scripts.build_dense --model arctic-embed-l-v2.0 
 ## Phase 3: a slower, closer second look
 
 **What exists.** A cross-encoder reranker that runs on this Mac, a latency script, and an LLM client that
-can't spend more than a cap. Query rewriting and LLM reranking use that client and have run on dev.
+can't spend more than a cap. Query rewriting and LLM reranking use that client.
 
 **How a reranked search works**
 1. The first stage (BM25 or the hybrid) finds candidates as before.
@@ -124,8 +124,8 @@ can't spend more than a cap. Query rewriting and LLM reranking use that client a
   nothing reliable on top.
 - **It costs about a second per search on this Mac,** nearly all of it in the cross-encoder. The hybrid takes
   several times as long, because dense search reads every vector from disk.
-- **An LLM didn't beat it.** On dev, Haiku ranked worse than the local model. Rewriting the question first helped a little.
-- **Still missing:** the test scores of the LLM steps.
+- **An LLM didn't beat it.** Haiku ranked worse than the local model. Rewriting the question first helps plain keyword search
+  a little, but adds nothing reliable once the local model is there.
 
 **The two LLM steps**
 - **Rewriting** (`retrieve/rewrite.py`) asks for one better search query. BM25 searches with both, and `rewrite_share` in the

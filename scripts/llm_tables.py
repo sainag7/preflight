@@ -9,10 +9,10 @@ from __future__ import annotations
 import json
 from typing import Any
 
-from preflight.eval.report import compare
+from preflight.eval.report import Comparison, compare, holm
 from preflight.paths import REPO_ROOT, RUNS_DIR
 from scripts import rerank_tables as rerank
-from scripts.hybrid_tables import Load
+from scripts.hybrid_tables import Load, comparison_rows
 
 TUNING = REPO_ROOT / "results" / "tuning" / "rewrite_dev.json"
 NAMES = {
@@ -25,6 +25,12 @@ NAMES = {
 }
 # From the plan. The default moves along only when the next one is better on dev.
 LADDER = ("rerank_bm25", "rewrite_rerank", "listwise_rerank")
+PLANNED = [
+    ("bm25_default", "rewrite_bm25"),
+    ("rerank_bm25", "rewrite_rerank"),
+    ("rerank_bm25", "listwise_bm25"),
+    ("rerank_bm25", "listwise_rerank"),
+]
 
 
 def load_tuning() -> dict[str, Any]:
@@ -86,6 +92,21 @@ def dev_comparisons_block(load: Load) -> str:
             f"| {c.difference:+.3f} [{c.ci_low:+.3f}, {c.ci_high:+.3f}] | {c.p_value:.4f} |"
         )
     return "\n".join(lines)
+
+
+def planned_comparisons(load: Load, split: str = "test") -> list[tuple[Comparison, float]]:
+    found = [compare(load(a, split), load(b, split)) for a, b in PLANNED]
+    return list(zip(found, holm([c.p_value for c in found]), strict=True))
+
+
+def comparisons_block(load: Load) -> str:
+    """The four planned ones, then the TAQ queries that EVAL.md also promises for the first."""
+    taq = compare(load("bm25_default", "test"), load("rewrite_bm25", "test"), qtype="TAQ")
+    note = (
+        f"{NAMES[taq.b]} vs {NAMES[taq.a]}, TAQ queries only: {taq.difference:+.3f} "
+        f"[{taq.ci_low:+.3f}, {taq.ci_high:+.3f}], p = {taq.p_value:.4f}. This one isn't corrected."
+    )
+    return "\n".join([comparison_rows(planned_comparisons(load), NAMES), "", note])
 
 
 def count_replies(rows: list[dict[str, Any]]) -> tuple[int, int]:

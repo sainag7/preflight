@@ -50,9 +50,10 @@ def test_a_rewriting_run_scores_what_tuning_said_it_would():
     assert run.metrics.get("ndcg_at_10").value == pytest.approx(chosen["ndcg_at_10"], abs=1e-12)
 
 
+@pytest.mark.parametrize("split", ["dev", "test"])
 @pytest.mark.parametrize("name", WITH_LLM)
-def test_the_reported_cost_is_the_sum_of_the_saved_replies(name: str):
-    run = saved_run(name, "dev")
+def test_the_reported_cost_is_the_sum_of_the_saved_replies(name: str, split: str):
+    run = saved_run(name, split)
     assert run.manifest.config_hash == _config(name).config_hash
     replies = load_replies([RUNS_DIR / run.manifest.run_id / "replies.jsonl"])
     assert run.manifest.llm_cost_usd == pytest.approx(sum(r.cost_usd for r in replies.values()))
@@ -60,8 +61,35 @@ def test_the_reported_cost_is_the_sum_of_the_saved_replies(name: str):
     assert len(replies) == calls * len(run.rows)
 
 
-def test_no_test_query_has_been_sent_without_a_yes():
-    """Paid runs on test wait for Sai (EVAL.md). Change this only together with that decision."""
+def test_each_llm_system_ran_on_test_once():
+    """Sai agreed to one paid run each (D-043). A second try could pick the luckier replies."""
+    found = []
     for file in RUNS_DIR.glob("*/replies.jsonl"):
         manifest = json.loads((file.parent / "manifest.json").read_text())
-        assert manifest["split"] == "dev"
+        if manifest["split"] != "dev":
+            found.append((manifest["split"], manifest["config"]["id"]))
+    assert sorted(found) == sorted(("test", name) for name in WITH_LLM)
+
+
+@pytest.mark.parametrize("name", WITH_LLM)
+def test_test_runs_can_be_reported(name: str):
+    assert saved_run(name, "test").manifest.is_reportable
+
+
+def test_both_rewriting_systems_used_the_same_rewrites():
+    a, b = (
+        load_replies([RUNS_DIR / saved_run(name, "test").manifest.run_id / "replies.jsonl"])
+        for name in ("rewrite_bm25", "rewrite_rerank")
+    )
+    assert a == b
+
+
+def test_the_comparisons_are_the_four_in_the_plan():
+    assert llm_tables.PLANNED == [
+        ("bm25_default", "rewrite_bm25"),
+        ("rerank_bm25", "rewrite_rerank"),
+        ("rerank_bm25", "listwise_bm25"),
+        ("rerank_bm25", "listwise_rerank"),
+    ]
+    for c, corrected in llm_tables.planned_comparisons(saved_run):
+        assert c.p_value <= corrected <= 1

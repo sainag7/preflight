@@ -145,6 +145,8 @@ uv run --extra bench python -m scripts.run_eval --config configs/hybrid_normaliz
 uv run --extra bench python -m scripts.build_passages --corpus stella
 uv run --extra bench python -m scripts.tune_rerank  # about 35 minutes
 uv run --extra bench python -m scripts.run_eval --config configs/rerank_hybrid.yaml --split test --tuned-on dev
+# Uses the saved replies, so it costs nothing. If any are missing, it prints a price and stops.
+uv run --extra bench python -m scripts.run_eval --config configs/listwise_bm25.yaml --split test --tuned-on none
 uv run --extra bench python -m scripts.measure_latency --config configs/rerank_hybrid.yaml
 uv run python -m scripts.render_results
 ```

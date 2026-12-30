@@ -5,7 +5,7 @@
 | 0. Scaffold + recon | Done, approved by Sai |
 | 1. Baseline | Done, approved by Sai |
 | 2. Dense search + fusion | Done, approved by Sai |
-| 3. Rewriting + reranking | Local parts done, approved by Sai. LLM parts done on dev. The paid test runs wait for Sai |
+| 3. Rewriting + reranking | Local parts done, approved by Sai. LLM parts done, waiting for Sai's approval |
 | 4. Product + search app | Done, approved by Sai. LLIS is left out for now, by Sai's choice |
 | 5. Answers + traces | Code done, merge approved by Sai. Stand-in answers written. Not finished: needs CAT-45's questions and Sai's labels |
 | 6 to 8 | Not started |
@@ -58,7 +58,10 @@
 - [x] Query rewriting (rung 3) tuned on dev: a small gain before the local reranker, none that is reliable alone
 - [x] LLM reranking (rung 5) on dev: worse than the local reranker
 - [x] Independent review of the LLM steps; findings closed (`docs/REVIEWS/phase-3-llm.md`)
-- [ ] **The four planned test comparisons.** Paid, so they wait for Sai's yes
+- [x] Sai agreed to the paid test runs (2026-12-30)
+- [x] Four planned test comparisons: rewriting helps plain BM25 a little and adds nothing reliable to the local reranker. LLM
+  reranking is worse than the local reranker
+- [ ] Sai approves the finished phase
 - [x] Sai approved the local parts
 
 ## Phase 4
@@ -86,8 +89,8 @@
 - [ ] Sai approves the finished phase
 
 ## Decisions waiting for Sai
-- **To finish Phase 3:** a yes to the paid test runs. Then whether the app should rewrite questions, which would send
-  every search to an outside service.
+- **To finish Phase 3:** approval, and whether the app should rewrite questions. We suggest no: the test runs showed no
+  reliable gain over what the app does now, and every search would go to an outside service.
 - **To finish Phase 5:** about 50 CAT-45 questions, then about 100 labels. The stand-in answers are ready for practice.
 - **LLIS:** reuse terms. No scraping until then.
 - **Two standards:** NASA-STD-8739.1 and 8739.4 have no release statement in the PDF, so only their scope is
@@ -96,5 +99,5 @@
   (D-028).
 
 ## Next
-The test comparisons for Phase 3, then CAT-45's questions for Phase 5. Phase 6 checks the judge against Sai's labels, so it can't start
+Sai's approval of Phase 3, then CAT-45's questions for Phase 5. Phase 6 checks the judge against Sai's labels, so it can't start
 before those labels exist. It starts only when Sai says so.

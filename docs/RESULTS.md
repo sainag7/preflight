@@ -373,8 +373,8 @@ nDCG@10 0.919 [0.904, 0.934], run `20261227T101915Z-rerank_hybrid-full-0583d5`.
 
 ## Query rewriting and LLM reranking
 Can an LLM do better than the local system? Claude Haiku 5.5 was used for both steps. The prompts, the settings to try and the
-rules were written in `EVAL.md` before any reply existed. **These are dev scores only.** The four planned test comparisons
-haven't been run.
+rules were written in `EVAL.md` before any reply existed. Dev
+results come first, then the four planned test comparisons.
 
 **Tuning the rewrites, on dev.** nDCG@10 by the rewrite's share of the search. Bold is the choice, by the rule that
 prefers a small share when scores are close:
@@ -423,7 +423,7 @@ are for orientation:
 <!-- /generated:llm-default -->
 
 This doesn't change the app, which still searches without an LLM. Rewriting would send every search to an outside service, so
-that is Sai's decision.
+that is Sai's decision. The test results below give little reason to add it.
 
 **Replies that didn't work as asked,** on dev. A repaired order had repeated, invented or left out a number:
 <!-- generated:llm-replies -->
@@ -433,11 +433,44 @@ that is Sai's decision.
 | BM25, reranked locally, then by the LLM | 300 | 0 | 3 |
 <!-- /generated:llm-replies -->
 
-**What this shows, on dev**
-- **Rewriting alone gives no reliable gain.** It helps paraphrased (TAQ) queries a little and hurts the others a little.
-- **Rewriting before the local reranker gives a small gain.** It passes the rule, but not by much, so test may not
-  confirm it.
-- **The local reranker beats Haiku,** and it is free. Letting Haiku reorder the local reranker's top 20 made the results worse.
+**Test scores,** 700 queries. Each system ran once, after Sai agreed to the cost:
+<!-- generated:llm-test -->
+| System | nDCG@10 | TCQ | TAQ | Recall@100 | LLM cost per 1,000 queries |
+|---|---|---|---|---|---|
+| BM25 | 0.846 [0.821, 0.871] | 0.921 | 0.772 | 0.976 | $0.00 |
+| BM25, rewritten | 0.858 [0.834, 0.881] | 0.927 | 0.789 | 0.983 | $0.09 |
+| BM25, reranked by the LLM | 0.834 [0.810, 0.855] | 0.859 | 0.809 | 0.976 | $3.59 |
+| BM25, reranked locally | 0.912 [0.892, 0.930] | 0.948 | 0.876 | 0.976 | $0.00 |
+| BM25, rewritten, reranked locally | 0.914 [0.895, 0.931] | 0.951 | 0.878 | 0.983 | $0.09 |
+| BM25, reranked locally, then by the LLM | 0.839 [0.817, 0.861] | 0.871 | 0.806 | 0.976 | $0.39 |
+<!-- /generated:llm-test -->
+
+**The four planned comparisons,** on test, with Holm's correction:
+<!-- generated:llm-comparisons -->
+| Comparison | Difference in nDCG@10 | p | p, corrected | Verdict |
+|---|---|---|---|---|
+| BM25, rewritten vs BM25 | +0.012 [+0.005, +0.019] | 0.0003 | 0.0006 | better |
+| BM25, rewritten, reranked locally vs BM25, reranked locally | +0.002 [-0.001, +0.006] | 0.2275 | 0.2275 | no reliable difference |
+| BM25, reranked by the LLM vs BM25, reranked locally | -0.078 [-0.099, -0.058] | 0.0001 | 0.0004 | worse |
+| BM25, reranked locally, then by the LLM vs BM25, reranked locally | -0.073 [-0.092, -0.054] | 0.0001 | 0.0004 | worse |
+
+BM25, rewritten vs BM25, TAQ queries only: +0.018 [+0.007, +0.029], p = 0.0024. This one isn't corrected.
+<!-- /generated:llm-comparisons -->
+
+**Replies that didn't work as asked,** on test:
+<!-- generated:llm-replies-test -->
+| System | Calls | Unusable replies | Orders we had to repair |
+|---|---|---|---|
+| BM25, reranked by the LLM | 6300 | 9 | 128 |
+| BM25, reranked locally, then by the LLM | 700 | 0 | 13 |
+<!-- /generated:llm-replies-test -->
+
+**What this shows**
+- **Rewriting helps plain keyword search a little.** The gain is reliable on test. It wasn't on dev, which has fewer queries.
+- **Rewriting adds nothing reliable once there is a local reranker.** The small gain on dev, which made it the best system by our
+  rule, was not confirmed on test. The rule is applied on dev only, so the choice above stays as it is.
+- **The local reranker clearly beats Haiku,** and it is free. Letting Haiku reorder the local reranker's top 20 made the
+  results worse.
 
 **What it doesn't show**
 - **That Haiku ranks badly for a reader.** STELLA counts one passage per query as right. In a one-off look at queries where

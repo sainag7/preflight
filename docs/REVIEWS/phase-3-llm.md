@@ -28,6 +28,11 @@ questions, and no test question was found among them. The plan was committed bef
 15 of its 28 deliberate breaks passed every test. Tests now cover the 11 that could change a score or a bill, and two of the
 other four.
 
+## After the review
+The rest of the runs on dev and all runs on test came later, so the reviewer didn't see them. We checked the test runs ourselves:
+- `rewrite_bm25` and `listwise_bm25` were repeated from the saved replies with a cap of $0. Every score matched byte for byte.
+- A separate script, using none of the project's scoring or statistics code, gave the same scores and the same verdicts.
+
 ## Not fixed
 - After a crash, the price shown is too high, because it doesn't count replies that are already in the local cache.
 - For the two systems with a local reranker, showing the price takes minutes, because that reranker has to run first.

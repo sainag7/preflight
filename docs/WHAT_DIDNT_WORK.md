@@ -50,9 +50,10 @@
   Among them were the ledger's lock and the reranker's pinned version. Tests now catch all ten.
 - **The first spending guard.** We said its total could never be too low. The review showed that it could:
   server errors and unreadable replies were recorded as free. It had never made a real call. Fixed.
-- **Query rewriting alone.** On dev it gave no reliable gain over plain BM25. A made-up passage (`hyde`) did no better than
-  a reworded question (`docs/RESULTS.md`).
-- **LLM reranking.** On dev, Haiku lost clearly to the free local reranker, and reordering the local reranker's top 20 made
+- **Query rewriting on top of the local reranker.** It won on dev by our rule, but test showed no reliable gain. It does help
+  plain BM25 a little (`docs/RESULTS.md`). On dev, a made-up passage (`hyde`) did no better than
+  a reworded question.
+- **LLM reranking.** On dev and test, Haiku lost clearly to the free local reranker, and reordering the local reranker's top 20 made
   the results worse. Part of that may be the benchmark, which accepts only one passage per query.
 - **Paying twice for one reply.** The review found that a cut-off reply would have been bought again for every setting we
   tried, with only the first one in the reported cost. It never happened in a real run. Fixed.
