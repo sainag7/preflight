@@ -520,7 +520,37 @@ By what the author of the questions expected, which is a guess and not a label:
 - **Supported doesn't mean useful.** Some answers only describe what one NASA project did, and the checker still calls
   each sentence supported. It checks sources, not whether the question was answered.
 
-Nobody has labeled any of these answers yet. CAT-45's own questions, which are the ones that count, don't exist yet.
+CAT-45's own questions, which are the ones that count, don't exist yet.
+
+**What went wrong, by Sai's labels.** Sai marked all 100 results pass or fail, with notes. An AI grouped the notes into types,
+and Sai approved them. `EVAL.md` defines the types:
+<!-- generated:failures -->
+| What went wrong | Results |
+|---|---|
+| No answer, on a subject we meant to cover | 29 |
+| No answer, on a subject we didn't mean to cover | 27 |
+| Leaves out a step or explanation the reader needs | 5 |
+| Tells what one project did, not what to do | 4 |
+| Answers something next to the question | 4 |
+
+Of 100 results, 31 passed and 69 failed. In 13 of the 56 notes on missing answers, the reader wanted a question back or a pointer to where to look.
+<!-- /generated:failures -->
+
+- **No answer is the most common failure.** Sai failed every one, also when the subject wasn't one we meant to cover.
+  The first kind is the one that better search might fix.
+- **Answers that failed were too thin to use.** The notes ask for a method, a missing step or a direct reply. One
+  also says that an example in the answer isn't about what was asked, according to its source.
+
+**Does the checking model see these failures?** Mostly not. It checks sources, and Sai judged whether the answer helped:
+<!-- generated:failures-support -->
+| Written answers | Every sentence called supported | At least one not |
+|---|---|---|
+| Passed | 19 | 12 |
+| Failed | 8 | 5 |
+<!-- /generated:failures-support -->
+
+**Read these with care.** The questions are stand-ins written by an AI. Sai says that all verdicts and notes are Sai's own. The page saved
+most of them about two seconds apart, and how they were entered isn't recorded (D-045).
 
 **When we say "no source found".** The rule was fixed in `EVAL.md` before any score was seen. The STELLA rows count
 only questions whose right passage was among the top 8, so every refusal there is a mistake:

@@ -1,0 +1,40 @@
+{
+  "status": "grouped by an AI, types approved by Sai on 2026-12-30",
+  "labels": "answers-2026-12-30.jsonl",
+  "types_of_failed_answers": {
+    "one_project": [
+      "standin-covered-01",
+      "standin2-covered-28",
+      "standin2-covered-43",
+      "standin2-outside-11"
+    ],
+    "missing_step": [
+      "standin2-covered-09",
+      "standin2-covered-36",
+      "standin2-covered-37",
+      "standin-covered-22",
+      "standin-covered-23"
+    ],
+    "beside_the_question": [
+      "standin-covered-18",
+      "standin-covered-21",
+      "standin2-covered-29",
+      "standin-outside-09"
+    ]
+  },
+  "wanted_a_question_back_or_a_pointer": [
+    "standin2-outside-04",
+    "standin-outside-08",
+    "standin-covered-12",
+    "standin2-outside-02",
+    "standin-outside-06",
+    "standin2-outside-06",
+    "standin2-covered-35",
+    "standin2-covered-23",
+    "standin2-outside-01",
+    "standin-outside-01",
+    "standin2-outside-07",
+    "standin-outside-11",
+    "standin2-covered-44"
+  ]
+}

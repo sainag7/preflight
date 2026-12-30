@@ -17,6 +17,7 @@ from scripts import llm_tables as llm
 from scripts import rerank_tables as rerank
 from scripts.answer_tables import abstain_block, answers_block, groups_block
 from scripts.diagnose.bm25_gap import INTENTS
+from scripts.failure_tables import failures_block, support_block
 
 DOC = REPO_ROOT / "docs" / "RESULTS.md"
 GAP = REPO_ROOT / "results" / "diagnostics" / "bm25_gap.json"
@@ -138,6 +139,8 @@ BLOCKS = {
     "abstain": abstain_block,
     "answers-standins": lambda: answers_block("standin_questions_v1.jsonl"),
     "answers-standins-2": lambda: answers_block("standin_questions_v2.jsonl"),
+    "failures": failures_block,
+    "failures-support": support_block,
     "answers-standins-2-groups": lambda: groups_block("standin_questions_v2.jsonl"),
 }
 
