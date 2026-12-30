@@ -137,13 +137,45 @@ Sai marked 100 results pass or fail and wrote a note on each. An AI then grouped
 types on 2026-12-30. Each failure has one type. The counts are in
 `docs/RESULTS.md`, and the grouping is in `labels/prelabels/failure_types_v1.json`.
 - **No answer, on a subject we meant to cover.** Search found no close source, or the writer said the passages don't answer.
-- **No answer, on a subject we didn't mean to cover.** The same, for questions like shop hours or cooking. Sai failed these too. Whether
-  they should count against the app is still open, because saying "no source found" is what we built it to do.
+- **No answer, on a subject we didn't mean to cover.** The same, for questions like shop hours or cooking. Sai failed these too. Refusing
+  them is what we built the app to do, so from Phase 6 on they don't count as failures (D-046). The labels stay as they are.
 - **Leaves out a step or explanation the reader needs.** For example, a formula without saying what its symbols mean.
 - **Tells what one project did, not what to do.** True, but no help with a different rocket.
 - **Answers something next to the question.** For example, how to clean oxygen parts when asked which materials are unsafe.
 
 "Meant to cover" is the guess of the AI that wrote the questions.
+
+## Phase 6 plan, written before any judge had run or any fix was tried
+**Known when this was written:** all 100 of Sai's labels, the failure counts and the 100 answers. So these 100 results are for building
+(dev), and no number on them counts as a test.
+
+**Is the answer key steady?** Sai labels 20 of the 100 results again without seeing the first labels: 14 written answers and 6 refusals on
+subjects we meant to cover, picked by a fixed rule. We report how often the two rounds agree, and Cohen's kappa.
+
+**One judge: does a written answer help the person who asked?** It says pass or fail for a question and its answer. It doesn't check
+sources, because the citation checker does that. It doesn't see refusals, because code can count those.
+- Haiku 5.5, no examples from Sai's labels in the prompt. At most three versions of the prompt, all scored on the 44 labeled answers.
+  Take the one with the highest mean of TPR and TNR; if tied, the earliest.
+- TPR is the share of Sai's fails that the judge also fails. TNR is the share of Sai's passes that it also passes.
+- **Test:** answers that nobody had labeled when the prompt was fixed. Reported once, with intervals. Until then the judge isn't used
+  for any claim.
+
+**The failure to fix: no answer on a subject we meant to cover.** First we look for the cause without any paid call: is there a good
+source in the collection that search misses, or is there none? Then we change one thing.
+- **Before and after:** the share of these questions that get an answer, and the share that get an answer that Sai passes.
+- **Must not get worse:** off-topic questions that get an answer, and the share of sentences called supported. We report both.
+- The same stand-in questions are used before and after, and the fix is built on them, so the gain will look better than it is. CAT-45's
+  questions are the fair test, once they exist.
+
+**The fix, fixed before any reply was seen.** When a question gets no answer, Haiku 5.5 rewords it in NASA's terms, with the "terms" prompt
+that Phase 3 already used, and we search once more with those words. The cut-off (1.9) and the writer's own check stay the same, and the
+writer sees the question as it was asked. Questions that already got an answer are left alone. We didn't lower the cut-off instead,
+because off-topic questions score about as high as the refused ones. Settings: `configs/answers/second_try.yaml`.
+- Both runs use all 100 stand-in questions. First tries come from the saved replies, so only second tries can differ.
+- Sai labels the new answers without knowing that they come from a second try. The same labels are the judge's test set, so the judge's
+  prompt has to be fixed first. There may be only a few, and then the intervals will be wide.
+
+**A check in CI** fails if the share of supported sentences in the committed answers falls below a floor that Sai agrees to.
 
 ## What counts as a reportable number
 `RunManifest.is_reportable` must be true: full corpus, the test or full split, an index of STELLA's exact

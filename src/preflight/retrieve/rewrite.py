@@ -34,6 +34,10 @@ SCHEMA: dict[str, Any] = {
     "required": ["query"],
     "additionalProperties": False,
 }
+# For a second search after no answer (generate/second_try.py), fixed before any reply was seen.
+# "hyde" would write a passage that scores well against itself, and that score is what decides
+# whether we answer at all.
+SECOND_TRY = "terms"
 AT_ONCE = 8
 
 
@@ -50,20 +54,25 @@ class LLMRewriter:
         self._method = method
 
     def rewrite(self, query: Query) -> list[str]:
-        return read(
-            self._client.complete(
-                model=self._model.name,
-                system=PROMPTS[self._method],
-                prompt=query.text,
-                max_tokens=self._model.max_tokens,
-                schema=SCHEMA,
-                params={"output_config": {"effort": self._model.effort}},
-            )
-        )
+        return read(self.ask(query))
+
+    def ask(self, query: Query) -> LLMResponse:
+        return self._client.complete(**request(self._model, self._method, query.text))
 
     def rewrite_batch(self, queries: Sequence[Query]) -> list[list[str]]:
         with ThreadPoolExecutor(AT_ONCE) as pool:
             return list(pool.map(self.rewrite, queries))
+
+
+def request(model: ModelConfig, method: str, question: str) -> dict[str, Any]:
+    return {
+        "model": model.name,
+        "system": PROMPTS[method],
+        "prompt": question,
+        "max_tokens": model.max_tokens,
+        "schema": SCHEMA,
+        "params": {"output_config": {"effort": model.effort}},
+    }
 
 
 def read(response: LLMResponse) -> list[str]:

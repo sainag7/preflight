@@ -1,0 +1,1199 @@
+{
+  "provenance": {
+    "git_sha": "8d9749fead8d74bf34d671991163e4213645f975",
+    "git_dirty": false
+  },
+  "threshold": 1.9,
+  "corpus_revision": "0b2e859f8534cc1b14882ba42127d8623525b765bb690ef025ef7bffa80249d4",
+  "rows": [
+    {
+      "question_id": "standin-covered-14",
+      "outcome": "no_match",
+      "confidence": 1.669,
+      "reworded": "galvanic corrosion of dissimilar metals in contact, galvanic compatibility",
+      "reworded_confidence": 3.539,
+      "top": [
+        {
+          "source": "NASA-STD-4003 A w/Change 1, Electrical Bonding for NASA Launch Vehicles, Spacecraft, Payloads, and Flight Equipment, B.3.7 Galvanic Corrosion of Dissimilar Materials, clause B.3.7, PDF p. 44",
+          "passage_id": "std-NASA-STD-4003-92"
+        },
+        {
+          "source": "NASA-STD-4003 A w/Change 1, Electrical Bonding for NASA Launch Vehicles, Spacecraft, Payloads, and Flight Equipment, 5.3 Galvanic Corrosion of Dissimilar Materials, clause 5.3, PDF p. 27",
+          "passage_id": "std-NASA-STD-4003-50"
+        },
+        {
+          "source": "Conference Paper, Selected Lessons Learned in Space Shuttle Orbiter Propulsion and Power Subsystems, PDF p. 15",
+          "passage_id": "ntrs-20110015485-90"
+        },
+        {
+          "source": "Conference Paper, Selected Lessons Learned in Space Shuttle Orbiter Propulsion and Power Subsystems, PDF p. 15",
+          "passage_id": "ntrs-20110015485-89"
+        },
+        {
+          "source": "Report, Annex to NASA-STD-8719.24, NASA Expendable Launch Vehicle Payload Safety Requirements: Requirements Table: Annex Rev. - A, PDF p. 91",
+          "passage_id": "ntrs-20180004879-375"
+        },
+        {
+          "source": "Conference Paper, RSRM Case Acceptance and Refurbishment Requirements, PDF pp. 2 to 3",
+          "passage_id": "ntrs-20030066129-10"
+        },
+        {
+          "source": "NASA-STD-6016 C w/Change 1, Standard Materials and Processes Requirements for Spacecraft, 4.2.6.2 Sandwich Assemblies, clause 4.2.6.2, PDF pp. 65 to 66",
+          "passage_id": "std-NASA-STD-6016-185"
+        },
+        {
+          "source": "Book Chapter, Chapter 7: Materials for Launch Vehicle Structures, PDF p. 12",
+          "passage_id": "ntrs-20170001809-40"
+        }
+      ]
+    },
+    {
+      "question_id": "standin-covered-24",
+      "outcome": "not_covered",
+      "confidence": 2.285,
+      "reworded": "launch commit criteria weather constraints winds lightning",
+      "reworded_confidence": 3.211,
+      "top": [
+        {
+          "source": "Preprint, Modeling and Simulation of Shuttle Launch and Range Operations, PDF p. 1",
+          "passage_id": "ntrs-20040070707-6"
+        },
+        {
+          "source": "Contractor Report, Three Dimensional Lightning Launch Commit Criteria Visualization Tool, Abstract",
+          "passage_id": "ntrs-20140013298-0"
+        },
+        {
+          "source": "Contractor Report, Three Dimensional Lightning Launch Commit Criteria Visualization Tool, PDF p. 8",
+          "passage_id": "ntrs-20140013298-4"
+        },
+        {
+          "source": "Technical Publication, Rationales for the Lightning Flight-Commit Criteria, Abstract",
+          "passage_id": "ntrs-20100042581-0"
+        },
+        {
+          "source": "Technical Publication, Rationales for the Lightning Flight-Commit Criteria, Abstract",
+          "passage_id": "ntrs-20100042581-1"
+        },
+        {
+          "source": "Conference Paper, Impact to Space Shuttle Vehicle Trajectory on Day of Launch from change in Low Frequency Winds, PDF p. 5",
+          "passage_id": "ntrs-20070013713-24"
+        },
+        {
+          "source": "Conference Paper, NASA Manned Launch Vehicle Lightning Protection Development, Abstract",
+          "passage_id": "ntrs-20090037586-2"
+        },
+        {
+          "source": "Abstract, A Peak Wind Probability Forecast Tool for Kennedy Space Center and Cape Canaveral Air Force Station, PDF p. 3",
+          "passage_id": "ntrs-20130010089-4"
+        }
+      ]
+    },
+    {
+      "question_id": "standin-covered-17",
+      "outcome": "not_covered",
+      "confidence": 2.439,
+      "reworded": "base heating thermal protection rocket plume radiation convective launch vehicle base",
+      "reworded_confidence": 2.58,
+      "top": [
+        {
+          "source": "Conference Paper, Space Launch System Base Heating Test: Environments and Base Flow Physics, Abstract",
+          "passage_id": "ntrs-20160001823-0"
+        },
+        {
+          "source": "Contractor Report, Engineering the System and Technical Integration, PDF p. 75",
+          "passage_id": "ntrs-20110020810-171"
+        },
+        {
+          "source": "Conference Paper, Mars Ascent Vehicle Hybrid Propulsion Configuration, PDF p. 4",
+          "passage_id": "ntrs-20200002327-26"
+        },
+        {
+          "source": "Conference Paper, Space Launch System Base Heating Test: Sub-Scale Rocket Engine/Motor Design, Development and Performance Analysis, PDF p. 1",
+          "passage_id": "ntrs-20140004076-4"
+        },
+        {
+          "source": "Conference Paper, Space Launch System Base Heating Test: Tunable Diode Laser Absorption Spectroscopy, PDF p. 1",
+          "passage_id": "ntrs-20160001826-3"
+        },
+        {
+          "source": "Extended Abstract, Update on the Ares V to Support Heavy Lift for U.S. Space Exploration Policy, PDF p. 8",
+          "passage_id": "ntrs-20090014834-26"
+        },
+        {
+          "source": "Conference Paper, Space Launch System Base Heating Test: Sub-Scale Rocket Engine/Motor Design, Development and Performance Analysis, PDF p. 2",
+          "passage_id": "ntrs-20140004076-6"
+        },
+        {
+          "source": "Conference Paper, Space Launch System Base Heating Test: Sub-Scale Rocket Engine/Motor Design, Development and Performance Analysis, PDF pp. 1 to 2",
+          "passage_id": "ntrs-20140004076-5"
+        }
+      ]
+    },
+    {
+      "question_id": "standin-covered-12",
+      "outcome": "not_covered",
+      "confidence": 2.334,
+      "reworded": "paraffin fuel regression rate hybrid rocket compared with HTPB",
+      "reworded_confidence": 2.762,
+      "top": [
+        {
+          "source": "Report, High Energy Density Additives for Hybrid Fuel Rockets to Improve Performance and Enhance Safety, PDF p. 1",
+          "passage_id": "ntrs-20140011258-4"
+        },
+        {
+          "source": "Abstract, Characterization, Operation and Analysis of Test Motors Containing Aluminized Hybrid Fuels, PDF p. 1",
+          "passage_id": "ntrs-20170008095-5"
+        },
+        {
+          "source": "Report, High Energy Density Additives for Hybrid Fuel Rockets to Improve Performance and Enhance Safety, PDF p. 2",
+          "passage_id": "ntrs-20140011258-7"
+        },
+        {
+          "source": "Conference Paper, Hybrid Propulsion In-Situ Resource Utilization Test Facility Development, Abstract",
+          "passage_id": "ntrs-20160009648-1"
+        },
+        {
+          "source": "Conference Paper, Genetic Algorithm Optimization of a Cost Competitive Hybrid Rocket Booster, PDF pp. 38 to 39",
+          "passage_id": "ntrs-20150016546-127"
+        },
+        {
+          "source": "Abstract, Characterization, Operation and Analysis of Test Motors Containing Aluminized Hybrid Fuels, Abstract",
+          "passage_id": "ntrs-20170008095-1"
+        },
+        {
+          "source": "Preprint, Large-Scale Hybrid Motor Testing, PDF p. 1",
+          "passage_id": "ntrs-20060047689-4"
+        },
+        {
+          "source": "Conference Paper, Genetic Algorithm Optimization of a Cost Competitive Hybrid Rocket Booster, PDF p. 2",
+          "passage_id": "ntrs-20150016546-11"
+        }
+      ]
+    },
+    {
+      "question_id": "standin-covered-03",
+      "outcome": "not_covered",
+      "confidence": 2.738,
+      "reworded": "solid rocket motor nozzle ablation erosion thermochemical char carbon phenolic",
+      "reworded_confidence": 2.326,
+      "top": [
+        {
+          "source": "Conference Paper, Fully Coupled Aero-Thermochemical-Elastic Simulations of an Eroding Graphite Nozzle, Abstract",
+          "passage_id": "ntrs-20170005288-1"
+        },
+        {
+          "source": "Preprint, NARC Rayon Replacement Program for the RSRM Nozzle, Phase IV Qualification and Implementation Status, Abstract",
+          "passage_id": "ntrs-20050206415-0"
+        },
+        {
+          "source": "Conference Paper, Reusable Solid Rocket Motor - Accomplishments, Lessons, and a Culture of Success, PDF p. 16",
+          "passage_id": "ntrs-20120001536-63"
+        },
+        {
+          "source": "Report, Enhancement and Analysis of Real-Time Radiography Images, Abstract",
+          "passage_id": "ntrs-20050215314-0"
+        },
+        {
+          "source": "Abstract, Arc Jet Test and Analysis of Asbestos Free Solid Rocket Motor Nozzle Dome Ablative Materials, Abstract",
+          "passage_id": "ntrs-20170005378-0"
+        },
+        {
+          "source": "Conference Paper, Reusable Solid Rocket Motor - Accomplishment, Lessons, and a Culture of Success, PDF p. 16",
+          "passage_id": "ntrs-20120002895-60"
+        },
+        {
+          "source": "Report, Enhancement and Analysis of Real-Time Radiography Images, PDF p. 2",
+          "passage_id": "ntrs-20050215314-2"
+        },
+        {
+          "source": "Preprint, Real-Time Measurements of Aft Dome Insulation Erosion on Space Shuttle Reusable Solid Rocket Motor, Abstract",
+          "passage_id": "ntrs-20040085892-0"
+        }
+      ]
+    },
+    {
+      "question_id": "standin2-covered-01",
+      "outcome": "not_covered",
+      "confidence": 2.035,
+      "reworded": "bolt preload torque determination threaded fastener minimum and maximum preload",
+      "reworded_confidence": 2.908,
+      "top": [
+        {
+          "source": "NASA-STD-5020 B, Requirements for Threaded Fastening Systems in Spaceflight Hardware, 4.3.3 Preload Variation, clause 4.3.3, PDF p. 26",
+          "passage_id": "std-NASA-STD-5020-60"
+        },
+        {
+          "source": "NASA-STD-5020 B, Requirements for Threaded Fastening Systems in Spaceflight Hardware, 4.3.2 Nominal Preload, clauses 4.3.2 to 4.3.3, PDF p. 24",
+          "passage_id": "std-NASA-STD-5020-55"
+        },
+        {
+          "source": "NASA-STD-5020 B, Requirements for Threaded Fastening Systems in Spaceflight Hardware, 3.2.1 Definition of Variables, clause 3.2.1, PDF p. 12",
+          "passage_id": "std-NASA-STD-5020-10"
+        },
+        {
+          "source": "NASA-STD-5020 B, Requirements for Threaded Fastening Systems in Spaceflight Hardware, 4.3.1 Maximum and Minimum Preload, clause 4.3.1, PDF p. 21",
+          "passage_id": "std-NASA-STD-5020-45"
+        },
+        {
+          "source": "NASA-STD-5020 B, Requirements for Threaded Fastening Systems in Spaceflight Hardware, A.9 Determining if Fastener Yielding is Detrimental for Separation or Joint, clause A.9, PDF pp. 71 to 72",
+          "passage_id": "std-NASA-STD-5020-228"
+        },
+        {
+          "source": "NASA-STD-5020 B, Requirements for Threaded Fastening Systems in Spaceflight Hardware, 3.2.2 Definition of Terms, clause 3.2.2, PDF p. 16",
+          "passage_id": "std-NASA-STD-5020-23"
+        },
+        {
+          "source": "NASA-STD-5020 B, Requirements for Threaded Fastening Systems in Spaceflight Hardware, 4.3.1 Maximum and Minimum Preload, clause 4.3.1, PDF p. 21",
+          "passage_id": "std-NASA-STD-5020-44"
+        },
+        {
+          "source": "Conference Paper, Seal Joint Analysis and Design for the Ares-I Upper Stage LOX Tank, PDF p. 8",
+          "passage_id": "ntrs-20110014814-31"
+        }
+      ]
+    },
+    {
+      "question_id": "standin2-covered-03",
+      "outcome": "not_covered",
+      "confidence": 1.914,
+      "reworded": "fin attachment structural failure landing impact loads crack root",
+      "reworded_confidence": 1.547,
+      "top": [
+        {
+          "source": "Conference Paper, Lessons Learned from the Design, Certification, and Operation of the Space Shuttle Integrated Main Propulsion System (IMPS), PDF p. 16",
+          "passage_id": "ntrs-20110013223-69"
+        },
+        {
+          "source": "Abstract, Insights into the Behavior of Potential Structural Failures Originating from Localized High Stress Regions in Configurations Relevant to Solid Rocket Motor Nozzles, Abstract",
+          "passage_id": "ntrs-20170005379-1"
+        },
+        {
+          "source": "Contractor Report, Lessons Learned in Engineering, PDF p. 99",
+          "passage_id": "ntrs-20110012689-221"
+        },
+        {
+          "source": "Patent, Ram booster, PDF p. 9",
+          "passage_id": "ntrs-20110023484-27"
+        },
+        {
+          "source": "Technical Memorandum, Mission Success of U.S. Launch Vehicle Flights from a Propulsion Stage-Based Perspective: 1980-2015, PDF p. 59",
+          "passage_id": "ntrs-20170009844-208"
+        },
+        {
+          "source": "Technical Memorandum, 40kW Fission Surface Power System (FSPS) Deployability, PDF p. 65",
+          "passage_id": "ntrs-20220012395-185"
+        },
+        {
+          "source": "Technical Memorandum, Mission Success of U.S. Launch Vehicle Flights from a Propulsion Stage-Based Perspective: 1980-2015, PDF p. 62",
+          "passage_id": "ntrs-20170009844-217"
+        },
+        {
+          "source": "Conference Paper, Stress Analysis and Testing at the Marshall Space Flight Center to Study Cause and Corrective Action of Space Shuttle External Tank Stringer Failures, PDF p. 25",
+          "passage_id": "ntrs-20120014457-98"
+        }
+      ]
+    },
+    {
+      "question_id": "standin2-covered-04",
+      "outcome": "no_match",
+      "confidence": 1.111,
+      "reworded": "fin flutter velocity aeroelastic flutter analysis margin",
+      "reworded_confidence": 1.9,
+      "top": [
+        {
+          "source": "Technical Publication, Launch Vehicle Design Process: Characterization, Technical Integration, and Lessons Learned, PDF p. 123",
+          "passage_id": "ntrs-20010066713-351"
+        },
+        {
+          "source": "Technical Publication, Launch Vehicle Design Process: Characterization, Technical Integration, and Lessons Learned, PDF pp. 236 to 237",
+          "passage_id": "ntrs-20010066713-706"
+        },
+        {
+          "source": "Technical Publication, Launch Vehicle Design Process: Characterization, Technical Integration, and Lessons Learned, PDF p. 44",
+          "passage_id": "ntrs-20010066713-81"
+        },
+        {
+          "source": "Conference Proceedings, 35th Aerospace Mechanisms Symposium, PDF p. 76",
+          "passage_id": "ntrs-20010071164-210"
+        },
+        {
+          "source": "Book, Hypersonics Before the Shuttle: A Concise History of the X-15 Research Airplane, PDF p. 33",
+          "passage_id": "ntrs-20000068530-163"
+        },
+        {
+          "source": "Abstract, Combustion Stability Assessments of the Black Brant Solid Rocket Motor, PDF p. 2",
+          "passage_id": "ntrs-20140010456-8"
+        },
+        {
+          "source": "Conference Proceedings, 35th Aerospace Mechanisms Symposium, PDF p. 75",
+          "passage_id": "ntrs-20010071164-207"
+        },
+        {
+          "source": "Conference Proceedings, 35th Aerospace Mechanisms Symposium, PDF p. 76",
+          "passage_id": "ntrs-20010071164-211"
+        }
+      ]
+    },
+    {
+      "question_id": "standin2-covered-05",
+      "outcome": "no_match",
+      "confidence": 1.519,
+      "reworded": "carbon fiber composite versus fiberglass strength stiffness weight launch vehicle structure",
+      "reworded_confidence": 2.324,
+      "top": [
+        {
+          "source": "Conference Paper, Launch Vehicle Demonstrator Using Shuttle Assets, PDF p. 7",
+          "passage_id": "ntrs-20120001581-36"
+        },
+        {
+          "source": "Technical Memorandum, Carbon-Based Ion Optics Development at NASA GRC, PDF pp. 5 to 6",
+          "passage_id": "ntrs-20020061976-9"
+        },
+        {
+          "source": "Book Chapter, Chapter 7: Materials for Launch Vehicle Structures, PDF p. 82",
+          "passage_id": "ntrs-20170001809-312"
+        },
+        {
+          "source": "Contractor or Grantee Report, StarBooster Demonstrator Cluster Configuration Analysis/Verification Program, PDF p. 7",
+          "passage_id": "ntrs-20040000558-18"
+        },
+        {
+          "source": "Book Chapter, Chapter 7: Materials for Launch Vehicle Structures, PDF pp. 62 to 63",
+          "passage_id": "ntrs-20170001809-234"
+        },
+        {
+          "source": "Report, Improving Interlaminar Shear Strength, Abstract",
+          "passage_id": "ntrs-20160008067-0"
+        },
+        {
+          "source": "Conference Paper, LEO to GEO (and Beyond) Transfers Using High Power Solar Electric Propulsion (HP-SEP), PDF p. 20",
+          "passage_id": "ntrs-20180000689-98"
+        },
+        {
+          "source": "Conference Paper, Mars Earth Return Vehicle (MERV) Propulsion Options, PDF p. 36",
+          "passage_id": "ntrs-20100029641-145"
+        }
+      ]
+    },
+    {
+      "question_id": "standin2-covered-06",
+      "outcome": "no_match",
+      "confidence": 1.72,
+      "reworded": "adhesive bonded joint strength test lap shear qualification",
+      "reworded_confidence": 2.645,
+      "top": [
+        {
+          "source": "Conference Paper, Development of Composite Sandwich Bonded Longitudinal Joints for Space Launch Vehicle Structures, PDF p. 18",
+          "passage_id": "ntrs-20200002411-68"
+        },
+        {
+          "source": "Conference Paper, Final Results for the GRC Supporting Technology Development Project for the 110-Watt Stirling Radioisotope Generator (SRG110), PDF p. 14",
+          "passage_id": "ntrs-20070023440-58"
+        },
+        {
+          "source": "Conference Paper, Development of Composite Sandwich Bonded Longitudinal Joints for Space Launch Vehicle Structures, PDF p. 4",
+          "passage_id": "ntrs-20200002411-22"
+        },
+        {
+          "source": "Technical Memorandum, Developmental Considerations on the Free-piston Stirling Power Convertor for Use in Space, PDF p. 19",
+          "passage_id": "ntrs-20070022840-87"
+        },
+        {
+          "source": "Book Chapter, Chapter 7: Materials for Launch Vehicle Structures, PDF p. 53",
+          "passage_id": "ntrs-20170001809-195"
+        },
+        {
+          "source": "Technical Memorandum, Supporting Development for the Stirling Radioisotope Generator and Advanced Stirling Technology Development at NASA Glenn, PDF p. 7",
+          "passage_id": "ntrs-20050160240-19"
+        },
+        {
+          "source": "Conference Paper, Aerocapture Technology Development Overview, PDF p. 4",
+          "passage_id": "ntrs-20080014861-34"
+        },
+        {
+          "source": "Conference Paper, Aerocapture Technology Developments from NASA's In-Space Propulsion Technology Program, PDF p. 4",
+          "passage_id": "ntrs-20070031974-31"
+        }
+      ]
+    },
+    {
+      "question_id": "standin2-covered-10",
+      "outcome": "not_covered",
+      "confidence": 2.258,
+      "reworded": "fastener reuse reinstallation limits running torque locking feature",
+      "reworded_confidence": 3.002,
+      "top": [
+        {
+          "source": "NASA-STD-5020 B, Requirements for Threaded Fastening Systems in Spaceflight Hardware, 4.6.4 Locking Feature Verification, clause 4.6.4, PDF p. 39",
+          "passage_id": "std-NASA-STD-5020-119"
+        },
+        {
+          "source": "NASA-STD-5020 B, Requirements for Threaded Fastening Systems in Spaceflight Hardware, 4.6.4 Locking Feature Verification, clause 4.6.4, PDF p. 39",
+          "passage_id": "std-NASA-STD-5020-118"
+        },
+        {
+          "source": "NASA-STD-5020 B, Requirements for Threaded Fastening Systems in Spaceflight Hardware, B.4 Best Practices for Prevailing Torque Locking Features, clauses B.4 to B.4.1, PDF pp. 85 to 86",
+          "passage_id": "std-NASA-STD-5020-268"
+        },
+        {
+          "source": "NASA-STD-5020 B, Requirements for Threaded Fastening Systems in Spaceflight Hardware, B.4.2 Prevailing Torque Locking Devices, clause B.4.4, PDF p. 90",
+          "passage_id": "std-NASA-STD-5020-284"
+        },
+        {
+          "source": "NASA-STD-5020 B, Requirements for Threaded Fastening Systems in Spaceflight Hardware, 3.2.1 Definition of Variables, clauses 3.2.1 to 3.2.2, PDF p. 14",
+          "passage_id": "std-NASA-STD-5020-14"
+        },
+        {
+          "source": "NASA-STD-5020 B, Requirements for Threaded Fastening Systems in Spaceflight Hardware, 3.2.2 Definition of Terms, clause 3.2.2, PDF p. 16",
+          "passage_id": "std-NASA-STD-5020-23"
+        },
+        {
+          "source": "NASA-STD-5020 B, Requirements for Threaded Fastening Systems in Spaceflight Hardware, B.4.2 Prevailing Torque Locking Devices, clause B.4.2.3, PDF p. 87",
+          "passage_id": "std-NASA-STD-5020-274"
+        },
+        {
+          "source": "NASA-STD-5020 B, Requirements for Threaded Fastening Systems in Spaceflight Hardware, 4.7.4 Fastener Length Selection for Thread Engagement, clause 4.7.4, PDF p. 41",
+          "passage_id": "std-NASA-STD-5020-125"
+        }
+      ]
+    },
+    {
+      "question_id": "standin2-covered-14",
+      "outcome": "not_covered",
+      "confidence": 1.994,
+      "reworded": "pressure vessel damage inspection dent rejection criteria after proof test",
+      "reworded_confidence": 2.396,
+      "top": [
+        {
+          "source": "Report, Annex to NASA-STD-8719.24, NASA Expendable Launch Vehicle Payload Safety Requirements: Requirements Table: Annex Rev. - A, PDF p. 162",
+          "passage_id": "ntrs-20180004879-830"
+        },
+        {
+          "source": "Report, Annex to NASA-STD-8719.24, NASA Expendable Launch Vehicle Payload Safety Requirements: Requirements Table: Annex Rev. - A, PDF p. 144",
+          "passage_id": "ntrs-20180004879-732"
+        },
+        {
+          "source": "NASA-STD-5019 A w/Change 4, Fracture Control Requirements for Spaceflight Hardware, 7.2.4 Fracture Critical Lines, Fittings, and Other Pressurized Components, clause 7.2.4, PDF p. 67",
+          "passage_id": "std-NASA-STD-5019-210"
+        },
+        {
+          "source": "Report, Annex to NASA-STD-8719.24, NASA Expendable Launch Vehicle Payload Safety Requirements: Requirements Table: Annex Rev. - A, PDF p. 175",
+          "passage_id": "ntrs-20180004879-913"
+        },
+        {
+          "source": "Book Chapter, Chapter 7: Materials for Launch Vehicle Structures, PDF p. 37",
+          "passage_id": "ntrs-20170001809-134"
+        },
+        {
+          "source": "Report, Annex to NASA-STD-8719.24, NASA Expendable Launch Vehicle Payload Safety Requirements: Requirements Table: Annex Rev. - A, PDF p. 152",
+          "passage_id": "ntrs-20180004879-767"
+        },
+        {
+          "source": "NASA-STD-5019 A w/Change 4, Fracture Control Requirements for Spaceflight Hardware, 7.5.5 Hazardous Fluid Containers for Payloads and Experiments, clause 7.5.5, PDF p. 89",
+          "passage_id": "std-NASA-STD-5019-292"
+        },
+        {
+          "source": "Report, Annex to NASA-STD-8719.24, NASA Expendable Launch Vehicle Payload Safety Requirements: Requirements Table: Annex Rev. - A, PDF p. 151",
+          "passage_id": "ntrs-20180004879-764"
+        }
+      ]
+    },
+    {
+      "question_id": "standin2-covered-16",
+      "outcome": "not_covered",
+      "confidence": 1.951,
+      "reworded": "solid propellant ignition chuffing low pressure combustion instability",
+      "reworded_confidence": 2.518,
+      "top": [
+        {
+          "source": "Technical Publication, Modeling of Nonacoustic Combustion Instability in Simulations of Hybrid Motor Tests, PDF pp. 1 to 9",
+          "passage_id": "ntrs-20000052472-3"
+        },
+        {
+          "source": "Conference Paper, Combustion Stability Characteristics of the Project Morpheus Liquid Oxygen / Liquid Methane Main Engine, Abstract",
+          "passage_id": "ntrs-20140009917-1"
+        },
+        {
+          "source": "Technical Publication, Modeling of Nonacoustic Combustion Instability in Simulations of Hybrid Motor Tests, PDF p. 20",
+          "passage_id": "ntrs-20000052472-27"
+        },
+        {
+          "source": "Preprint, Large-Scale Hybrid Motor Testing, PDF p. 17",
+          "passage_id": "ntrs-20060047689-47"
+        },
+        {
+          "source": "Conference Paper, Liquid Oxygen/Liquid Methane Ascent Main Engine Technology Development, PDF p. 18",
+          "passage_id": "ntrs-20090007708-37"
+        },
+        {
+          "source": "Conference Paper, Liquid-Propellant Rocket Engine Throttling: A Comprehensive Review, PDF p. 33",
+          "passage_id": "ntrs-20090037061-166"
+        },
+        {
+          "source": "Technical Publication, Modeling of Nonacoustic Combustion Instability in Simulations of Hybrid Motor Tests, PDF p. 20",
+          "passage_id": "ntrs-20000052472-26"
+        },
+        {
+          "source": "Conference Paper, Certification Testing Approach for Propulsion System Design, PDF p. 10",
+          "passage_id": "ntrs-20060004815-56"
+        }
+      ]
+    },
+    {
+      "question_id": "standin2-covered-18",
+      "outcome": "not_covered",
+      "confidence": 2.162,
+      "reworded": "nozzle expansion area ratio optimization altitude compensation overexpanded flow separation",
+      "reworded_confidence": 2.852,
+      "top": [
+        {
+          "source": "Technical Memorandum, Conceptual Design for a Dual-Bell Rocket Nozzle System Using a NASA F-15 Airplane as the Flight Testbed, PDF p. 15",
+          "passage_id": "ntrs-20140017156-72"
+        },
+        {
+          "source": "Abstract, Computational Fluid Dynamics Simulation of Dual Bell Nozzle Film Cooling, Abstract",
+          "passage_id": "ntrs-20150016366-0"
+        },
+        {
+          "source": "Abstract, Computational Fluid Dynamics Simulation of Dual Bell Nozzle Film Cooling, PDF p. 1",
+          "passage_id": "ntrs-20150016366-4"
+        },
+        {
+          "source": "Conference Paper, Development of an Integrated Nozzle for a Symmetric, RBCC Launch Vehicle Configuration, PDF p. 3",
+          "passage_id": "ntrs-20010036869-16"
+        },
+        {
+          "source": "Report, Altitude Compensating Nozzle, Abstract",
+          "passage_id": "ntrs-20160008031-0"
+        },
+        {
+          "source": "Technical Memorandum, George C. Marshall Space Flight Center Research and Technology Report 2014, PDF p. 100",
+          "passage_id": "ntrs-20150016165-21"
+        },
+        {
+          "source": "Abstract, Computational Fluid Dynamics Simulation of Dual Bell Nozzle Film Cooling, PDF p. 1",
+          "passage_id": "ntrs-20150016366-3"
+        },
+        {
+          "source": "Technical Memorandum, Converging-Diverging Nozzle Thruster Code for Nuclear or Chemical Rocket Performance Computations, PDF pp. 12 to 13",
+          "passage_id": "ntrs-20190002787-30"
+        }
+      ]
+    },
+    {
+      "question_id": "standin2-covered-19",
+      "outcome": "not_covered",
+      "confidence": 2.859,
+      "reworded": "nozzle throat erosion rate graphite carbon solid rocket motor",
+      "reworded_confidence": 3.363,
+      "top": [
+        {
+          "source": "Conference Paper, Fully Coupled Aero-Thermochemical-Elastic Simulations of an Eroding Graphite Nozzle, Abstract",
+          "passage_id": "ntrs-20170005288-1"
+        },
+        {
+          "source": "Conference Paper, High Power Flex-Propellant Arcjet Performance, PDF p. 9",
+          "passage_id": "ntrs-20120016430-49"
+        },
+        {
+          "source": "Preprint, Large-Scale Hybrid Motor Testing, PDF p. 33",
+          "passage_id": "ntrs-20060047689-91"
+        },
+        {
+          "source": "Conference Paper, Reusable Solid Rocket Motor - Accomplishments, Lessons, and a Culture of Success, PDF p. 16",
+          "passage_id": "ntrs-20120001536-63"
+        },
+        {
+          "source": "Preprint, Large-Scale Hybrid Motor Testing, PDF p. 33",
+          "passage_id": "ntrs-20060047689-92"
+        },
+        {
+          "source": "Conference Paper, High Power Flex-Propellant Arcjet Performance, PDF p. 9",
+          "passage_id": "ntrs-20120016430-48"
+        },
+        {
+          "source": "Preprint, Large-Scale Hybrid Motor Testing, PDF p. 42",
+          "passage_id": "ntrs-20060047689-114"
+        },
+        {
+          "source": "Conference Paper, Mars Ascent Vehicle Hybrid Propulsion Configuration, PDF pp. 6 to 7",
+          "passage_id": "ntrs-20200002327-43"
+        }
+      ]
+    },
+    {
+      "question_id": "standin2-covered-21",
+      "outcome": "not_covered",
+      "confidence": 2.135,
+      "reworded": "motor case insulation aft closure nozzle joint thermal protection burn through",
+      "reworded_confidence": 2.576,
+      "top": [
+        {
+          "source": "Abstract, Elastomeric Thermal Insulation Design Considerations in Long, Aluminized Solid Rocket Motors, PDF p. 3",
+          "passage_id": "ntrs-20170005377-12"
+        },
+        {
+          "source": "Abstract, Elastomeric Thermal Insulation Design Considerations in Long, Aluminized Solid Rocket Motors, PDF p. 1",
+          "passage_id": "ntrs-20170005377-3"
+        },
+        {
+          "source": "Abstract, Elastomeric Thermal Insulation Design Considerations in Long, Aluminized Solid Rocket Motors, Abstract",
+          "passage_id": "ntrs-20170005377-0"
+        },
+        {
+          "source": "Conference Paper, Development of Thermal Barriers For Solid Rocket Motor Nozzle Joints, PDF pp. 2 to 3",
+          "passage_id": "ntrs-20010000017-6"
+        },
+        {
+          "source": "Report, Thermal Barriers Developed for Solid Rocket Motor Nozzle Joints, PDF p. 1",
+          "passage_id": "ntrs-20050195834-2"
+        },
+        {
+          "source": "Conference Paper, Development of Thermal Barriers For Solid Rocket Motor Nozzle Joints, Abstract",
+          "passage_id": "ntrs-20010000017-0"
+        },
+        {
+          "source": "Report, Thermal Barriers Developed for Solid Rocket Motor Nozzle Joints, Abstract",
+          "passage_id": "ntrs-20050195834-0"
+        },
+        {
+          "source": "Conference Paper, Reusable Solid Rocket Motor - Accomplishment, Lessons, and a Culture of Success, PDF p. 1",
+          "passage_id": "ntrs-20120002895-6"
+        }
+      ]
+    },
+    {
+      "question_id": "standin2-covered-22",
+      "outcome": "no_match",
+      "confidence": 1.671,
+      "reworded": "O-ring erosion blow-by solid rocket motor joint hot gas",
+      "reworded_confidence": 3.168,
+      "top": [
+        {
+          "source": "Patent, Rocket Motor Joint Construction Including Thermal Barrier, PDF p. 7",
+          "passage_id": "ntrs-20020077950-9"
+        },
+        {
+          "source": "Report, Thermal Barriers Developed for Solid Rocket Motor Nozzle Joints, PDF p. 1",
+          "passage_id": "ntrs-20050195834-3"
+        },
+        {
+          "source": "Report, Thermal Barriers Developed for Solid Rocket Motor Nozzle Joints, Abstract",
+          "passage_id": "ntrs-20050195834-0"
+        },
+        {
+          "source": "Conference Paper, Reusable Solid Rocket Motor - Accomplishment, Lessons, and a Culture of Success, PDF p. 17",
+          "passage_id": "ntrs-20120002895-65"
+        },
+        {
+          "source": "Conference Paper, Assessment of Various Flow Solvers Used to Predict the Thermal Environment inside Space Shuttle Solid Rocket Motor Joints, Abstract",
+          "passage_id": "ntrs-20030007885-0"
+        },
+        {
+          "source": "Patent, Rocket Motor Joint Construction Including Thermal Barrier, PDF p. 8",
+          "passage_id": "ntrs-20020077950-18"
+        },
+        {
+          "source": "Conference Paper, Reusable Solid Rocket Motor Nozzle Joint-4 Thermal Analysis, Abstract",
+          "passage_id": "ntrs-20020050391-0"
+        },
+        {
+          "source": "Conference Paper, Development of Thermal Barriers For Solid Rocket Motor Nozzle Joints, PDF p. 4",
+          "passage_id": "ntrs-20010000017-8"
+        }
+      ]
+    },
+    {
+      "question_id": "standin2-covered-23",
+      "outcome": "no_match",
+      "confidence": 1.731,
+      "reworded": "O-ring squeeze compression percent gland design seal",
+      "reworded_confidence": 1.844,
+      "top": [
+        {
+          "source": "Report, Learning Design at White Sands Test Facility, PDF p. 8",
+          "passage_id": "ntrs-20170005744-42"
+        },
+        {
+          "source": "Patent, Pressure-actuated joint system, PDF p. 16",
+          "passage_id": "ntrs-20080007031-44"
+        },
+        {
+          "source": "Conference Paper, Reusable Solid Rocket Motor Nozzle Joint-4 Thermal Analysis, PDF p. 7",
+          "passage_id": "ntrs-20020050391-31"
+        },
+        {
+          "source": "Conference Paper, Maturation of Dynamic Power Convertors for RPS Robotic Space Exploration, PDF p. 2",
+          "passage_id": "ntrs-20220002487-14"
+        },
+        {
+          "source": "Technical Memorandum, Stirling Convertor Extended Operation Testing and Data Analysis at Glenn Research Center, PDF pp. 9 to 10",
+          "passage_id": "ntrs-20100031128-29"
+        },
+        {
+          "source": "Conference Paper, Reusable Solid Rocket Motor Nozzle Joint-4 Thermal Analysis, PDF p. 2",
+          "passage_id": "ntrs-20020050391-7"
+        },
+        {
+          "source": "Conference Paper, Reusable Solid Rocket Motor Nozzle Joint-4 Thermal Analysis, PDF p. 2",
+          "passage_id": "ntrs-20020050391-6"
+        },
+        {
+          "source": "Conference Paper, Reusable Solid Rocket Motor Nozzle Joint-4 Thermal Analysis, PDF p. 7",
+          "passage_id": "ntrs-20020050391-30"
+        }
+      ]
+    },
+    {
+      "question_id": "standin2-covered-30",
+      "outcome": "not_covered",
+      "confidence": 2.041,
+      "reworded": "regulator freezing Joule-Thomson cooling pressurant gas cold flow test",
+      "reworded_confidence": 1.858,
+      "top": [
+        {
+          "source": "Conference Paper, Development of a 13 kW Hall Thruster Propulsion System Performance Model for AEPS, PDF pp. 7 to 8",
+          "passage_id": "ntrs-20170007965-32"
+        },
+        {
+          "source": "Technical Memorandum, Tank System Integrated Model: A Cryogenic Tank Performance Prediction Program, PDF p. 136",
+          "passage_id": "ntrs-20170005533-289"
+        },
+        {
+          "source": "Conference Paper, NASA Ares I Launch Vehicle First Stage Roll Control System Cold Flow Development Test Program Overview, PDF p. 1",
+          "passage_id": "ntrs-20100034921-7"
+        },
+        {
+          "source": "Preprint, Thermographic Nondestructive Evaluation of the Space Shuttle Main Engine Nozzle, PDF p. 2",
+          "passage_id": "ntrs-20000096499-12"
+        },
+        {
+          "source": "Conference Paper, NASA Propulsion Concept Studies and Risk Reduction Activities for Resource Prospector Lander, PDF pp. 10 to 11",
+          "passage_id": "ntrs-20150016541-49"
+        },
+        {
+          "source": "Conference Paper, Development of a 13 kW Hall Thruster Propulsion System Performance Model for AEPS, PDF p. 8",
+          "passage_id": "ntrs-20170007965-36"
+        },
+        {
+          "source": "Conference Paper, NASA Ares I Launch Vehicle First Stage Roll Control System Cold Flow Development Test Program Overview, PDF p. 3",
+          "passage_id": "ntrs-20100034921-12"
+        },
+        {
+          "source": "Technical Memorandum, Tank System Integrated Model: A Cryogenic Tank Performance Prediction Program, PDF p. 57",
+          "passage_id": "ntrs-20170005533-116"
+        }
+      ]
+    },
+    {
+      "question_id": "standin2-covered-32",
+      "outcome": "no_match",
+      "confidence": 1.561,
+      "reworded": "static test thrust data filtering noise reduction signal processing load cell",
+      "reworded_confidence": 2.293,
+      "top": [
+        {
+          "source": "Report, Focused Rocket-Ejector RBCC Experiments, PDF p. 34",
+          "passage_id": "ntrs-20030071266-87"
+        },
+        {
+          "source": "Report, Focused RBCC Experiments: Two-Rocket Configuration Experiments and Hydrocarbon/Oxygen Rocket Ejector Experiments, PDF p. 38",
+          "passage_id": "ntrs-20030071260-98"
+        },
+        {
+          "source": "Technical Memorandum, Test Rack Development for Extended Operation of Advanced Stirling Convertors at NASA Glenn Research Center, PDF p. 12",
+          "passage_id": "ntrs-20100015760-31"
+        },
+        {
+          "source": "Preprint, Development of a Thrust Stand to Meet LISA Mission Requirements, PDF p. 2",
+          "passage_id": "ntrs-20030025383-13"
+        },
+        {
+          "source": "Contractor Report, Mars Flyer Rocket Propulsion Risk Assessment Kaiser Marquardt Testing, PDF pp. 19 to 20",
+          "passage_id": "ntrs-20010047231-38"
+        },
+        {
+          "source": "Technical Memorandum, High Power MPD Thruster Performance Measurements, PDF p. 8",
+          "passage_id": "ntrs-20040139544-24"
+        },
+        {
+          "source": "Conference Paper, Powered Explicit Guidance Modifications and Enhancements for Space Launch System Block-1 and Block-1B Vehicles, PDF p. 4",
+          "passage_id": "ntrs-20180002035-23"
+        },
+        {
+          "source": "Conference Paper, Details of Side Load Test Data and Analysis for a Truncated Ideal Contour Nozzle and a Parabolic Contour Nozzle, PDF p. 8",
+          "passage_id": "ntrs-20100033270-37"
+        }
+      ]
+    },
+    {
+      "question_id": "standin2-covered-34",
+      "outcome": "no_match",
+      "confidence": 1.657,
+      "reworded": "launch rail exit velocity wind weathercocking angle of attack static stability sounding rocket",
+      "reworded_confidence": 1.809,
+      "top": [
+        {
+          "source": "Conference Paper, Space Launch System Liftoff and Transition Aerodynamic Characterization in the NASA Langley 14- by 22-Foot Subsonic Wind Tunnel, PDF pp. 6 to 7",
+          "passage_id": "ntrs-20150006862-28"
+        },
+        {
+          "source": "Conference Paper, Space Launch System Aeroacoustic Wind Tunnel Test Results, PDF pp. 1 to 2",
+          "passage_id": "ntrs-20190000725-5"
+        },
+        {
+          "source": "Conference Paper, ADEPT Sounding Rocket One Flight Test Overview, PDF p. 2",
+          "passage_id": "ntrs-20190028862-12"
+        },
+        {
+          "source": "Conference Paper, Liftoff and Transition Aerodynamics of the Ares I (A106) Launch Vehicle, PDF p. 8",
+          "passage_id": "ntrs-20110002855-62"
+        },
+        {
+          "source": "Conference Paper, Space Launch System Liftoff and Transition Aerodynamic Characterization in the NASA Langley 14- by 22-Foot Subsonic Wind Tunnel, PDF p. 6",
+          "passage_id": "ntrs-20150006862-27"
+        },
+        {
+          "source": "Conference Paper, Aerodynamic Characteristics and Glide-Back Performance of Langley Glide-Back Booster, PDF p. 9",
+          "passage_id": "ntrs-20040095937-35"
+        },
+        {
+          "source": "Conference Paper, Ares I-X Best Estimated Trajectory Analysis and Results, PDF p. 24",
+          "passage_id": "ntrs-20110011138-113"
+        },
+        {
+          "source": "Conference Paper, Aerodynamic Characteristics and Glide-Back Performance of Langley Glide-Back Booster, PDF p. 9",
+          "passage_id": "ntrs-20040095937-36"
+        }
+      ]
+    },
+    {
+      "question_id": "standin2-covered-35",
+      "outcome": "no_match",
+      "confidence": 1.75,
+      "reworded": "static margin aerodynamic stability center of pressure center of gravity rocket",
+      "reworded_confidence": 2.844,
+      "top": [
+        {
+          "source": "Conference Paper, Estimation of Aerodynamic Stability Derivatives for Space Launch System and Impact on Stability Margins, PDF pp. 7 to 9",
+          "passage_id": "ntrs-20140002405-29"
+        },
+        {
+          "source": "Conference Paper, Estimation of Aerodynamic Stability Derivatives for Space Launch System and Impact on Stability Margins, PDF p. 1",
+          "passage_id": "ntrs-20140002405-5"
+        },
+        {
+          "source": "Conference Paper, Mars Ascent Vehicle Hybrid Propulsion Configuration, PDF p. 9",
+          "passage_id": "ntrs-20200002327-61"
+        },
+        {
+          "source": "Conference Paper, Estimation of Aerodynamic Stability Derivatives for Space Launch System and Impact on Stability Margins, PDF p. 9",
+          "passage_id": "ntrs-20140002405-30"
+        },
+        {
+          "source": "Conference Paper, Flight Performance Feasibility Studies for the Max Launch Abort System, PDF p. 13",
+          "passage_id": "ntrs-20140002406-69"
+        },
+        {
+          "source": "Conference Paper, Design of Launch Vehicle Flight Control Systems Using Ascent Vehicle Stability Analysis Tool, PDF p. 2",
+          "passage_id": "ntrs-20110015701-7"
+        },
+        {
+          "source": "Conference Paper, An Introduction to Rockets - or - Never Leave Geeks Unsupervised, Abstract",
+          "passage_id": "ntrs-20080026335-0"
+        },
+        {
+          "source": "Conference Paper, Estimation of Aerodynamic Stability Derivatives for Space Launch System and Impact on Stability Margins, PDF p. 13",
+          "passage_id": "ntrs-20140002405-41"
+        }
+      ]
+    },
+    {
+      "question_id": "standin2-covered-38",
+      "outcome": "no_match",
+      "confidence": 1.767,
+      "reworded": "aerodynamic heating nose cone stagnation temperature Mach 2",
+      "reworded_confidence": 1.76,
+      "top": [
+        {
+          "source": "Conference Paper, Transition Analysis for the Mars Science Laboratory Entry Vehicle, PDF p. 2",
+          "passage_id": "ntrs-20090024223-13"
+        },
+        {
+          "source": "Technical Memorandum, GTX Reference Vehicle Structural Verification Methods and Weight Summary, PDF p. 12",
+          "passage_id": "ntrs-20020082904-43"
+        },
+        {
+          "source": "Technical Memorandum, GTX Reference Vehicle Structural Verification Methods and Weight Summary, PDF p. 12",
+          "passage_id": "ntrs-20020082904-44"
+        },
+        {
+          "source": "Technical Memorandum, Shuttle Orbiter-like Cargo Carrier on Crew Launch Vehicle, PDF pp. 11 to 12",
+          "passage_id": "ntrs-20090033743-17"
+        },
+        {
+          "source": "Report, Multidisciplinary Modeling Software for Analysis, Design, and Optimization of HRRLS Vehicles, PDF pp. 158 to 160",
+          "passage_id": "ntrs-20140001084-49"
+        },
+        {
+          "source": "Conference Paper, Evidence of Standing Waves in Arc Jet Nozzle Flow, PDF p. 16",
+          "passage_id": "ntrs-20170010201-73"
+        },
+        {
+          "source": "Conference Paper, Magnetohydrodynamic Augmented Propulsion Experiment, PDF p. 2",
+          "passage_id": "ntrs-20080033025-10"
+        },
+        {
+          "source": "Conference Paper, Evidence of Standing Waves in Arc Jet Nozzle Flow, PDF p. 5",
+          "passage_id": "ntrs-20170010201-26"
+        }
+      ]
+    },
+    {
+      "question_id": "standin2-covered-39",
+      "outcome": "no_match",
+      "confidence": 1.651,
+      "reworded": "compartment venting vent area ascent depressurization analysis",
+      "reworded_confidence": 2.576,
+      "top": [
+        {
+          "source": "Report, Space Launch System (SLS) Mission Planner\u2019s Guide, PDF pp. 44 to 45",
+          "passage_id": "ntrs-20190000736-98"
+        },
+        {
+          "source": "Report, Space Launch System (SLS) EM-2 Secondary Payloads 6U & 12U Potential Cubesat Accommodations, PDF pp. 13 to 14",
+          "passage_id": "ntrs-20190030423-29"
+        },
+        {
+          "source": "Conference Paper, Ares I-X Upper Stage Simulator Compartment Pressure Comparisons During Ascent, PDF p. 2",
+          "passage_id": "ntrs-20110008795-8"
+        },
+        {
+          "source": "Conference Paper, Ares I-X Upper Stage Simulator Compartment Pressure Comparisons During Ascent, PDF p. 10",
+          "passage_id": "ntrs-20110008795-48"
+        },
+        {
+          "source": "Conference Paper, Ares I-X Upper Stage Simulator Compartment Pressure Comparisons During Ascent, PDF p. 8",
+          "passage_id": "ntrs-20110008795-37"
+        },
+        {
+          "source": "Conference Paper, Ares I-X Upper Stage Simulator Compartment Pressure Comparisons During Ascent, PDF p. 9",
+          "passage_id": "ntrs-20110008795-42"
+        },
+        {
+          "source": "Conference Paper, Ares I-X Upper Stage Simulator Compartment Pressure Comparisons During Ascent, Abstract",
+          "passage_id": "ntrs-20110008795-0"
+        },
+        {
+          "source": "Conference Paper, Ares I-X Upper Stage Simulator Compartment Pressure Comparisons During Ascent, PDF p. 4",
+          "passage_id": "ntrs-20110008795-14"
+        }
+      ]
+    },
+    {
+      "question_id": "standin2-covered-42",
+      "outcome": "no_match",
+      "confidence": 1.746,
+      "reworded": "crimp contact wire pull test tensile strength connector",
+      "reworded_confidence": 1.801,
+      "top": [
+        {
+          "source": "Conference Paper, Solid Rocket Booster (SRB) Flight System Integration at Its Best, PDF p. 8",
+          "passage_id": "ntrs-20120003006-37"
+        },
+        {
+          "source": "Conference Proceedings, 35th Aerospace Mechanisms Symposium, PDF p. 303",
+          "passage_id": "ntrs-20010071164-1001"
+        },
+        {
+          "source": "Conference Paper, Cryogenic Insulation Bondline Studies for Reusable Launch Vehicles, PDF p. 10",
+          "passage_id": "ntrs-20040041302-49"
+        },
+        {
+          "source": "Conference Proceedings, 35th Aerospace Mechanisms Symposium, PDF p. 303",
+          "passage_id": "ntrs-20010071164-1000"
+        },
+        {
+          "source": "Conference Paper, Cryogenic Insulation Bondline Studies for Reusable Launch Vehicles, PDF p. 12",
+          "passage_id": "ntrs-20040041302-55"
+        },
+        {
+          "source": "Report, NASA Innovative Advanced Concepts (NIAC): Heliopause Electrostatic Rapid Transit System (HERTS), Final Report, PDF p. 17",
+          "passage_id": "ntrs-20190000922-69"
+        },
+        {
+          "source": "Conference Paper, Cryogenic Insulation Bondline Studies for Reusable Launch Vehicles, PDF p. 6",
+          "passage_id": "ntrs-20040041302-28"
+        },
+        {
+          "source": "Conference Paper, Electric Sail Propulsion for Deep Space Missions, PDF p. 3",
+          "passage_id": "ntrs-20190032324-23"
+        }
+      ]
+    },
+    {
+      "question_id": "standin2-covered-44",
+      "outcome": "no_match",
+      "confidence": 1.649,
+      "reworded": "electrostatic discharge electroexplosive device initiator bonding grounding protection",
+      "reworded_confidence": 1.955,
+      "top": [
+        {
+          "source": "NASA-STD-4003 A w/Change 1, Electrical Bonding for NASA Launch Vehicles, Spacecraft, Payloads, and Flight Equipment, B.3.6 Electrostatic Discharge (Class S), clause B.3.6, PDF p. 43",
+          "passage_id": "std-NASA-STD-4003-84"
+        },
+        {
+          "source": "Report, Electrical Auxiliary Power Unit (EAPU) Corona Design Guideline, PDF p. 6",
+          "passage_id": "ntrs-20040139579-7"
+        },
+        {
+          "source": "Report, Annex to NASA-STD-8719.24, NASA Expendable Launch Vehicle Payload Safety Requirements: Requirements Table: Annex Rev. - A, PDF p. 359",
+          "passage_id": "ntrs-20180004879-1704"
+        },
+        {
+          "source": "Preprint, Development of a PPT for the EO-1 Spacecraft, PDF p. 8",
+          "passage_id": "ntrs-20000121223-23"
+        },
+        {
+          "source": "Report, Annex to NASA-STD-8719.24, NASA Expendable Launch Vehicle Payload Safety Requirements: Requirements Table: Annex Rev. - A, PDF p. 72",
+          "passage_id": "ntrs-20180004879-272"
+        },
+        {
+          "source": "Report, Annex to NASA-STD-8719.24, NASA Expendable Launch Vehicle Payload Safety Requirements: Requirements Table: Annex Rev. - A, PDF p. 91",
+          "passage_id": "ntrs-20180004879-369"
+        },
+        {
+          "source": "NASA-STD-4003 A w/Change 1, Electrical Bonding for NASA Launch Vehicles, Spacecraft, Payloads, and Flight Equipment, B.3.4 Electromagnetic Interference or Radio Frequency (Class R), clause B.3.4, PDF p. 42",
+          "passage_id": "std-NASA-STD-4003-79"
+        },
+        {
+          "source": "NASA-STD-4003 A w/Change 1, Electrical Bonding for NASA Launch Vehicles, Spacecraft, Payloads, and Flight Equipment, 3 ACRONYMS AND DEFINITIONS, clause 3.1, PDF pp. 12 to 13",
+          "passage_id": "std-NASA-STD-4003-8"
+        }
+      ]
+    },
+    {
+      "question_id": "standin2-covered-45",
+      "outcome": "not_covered",
+      "confidence": 2.16,
+      "reworded": "failure modes and effects analysis procedure criticality ranking",
+      "reworded_confidence": 2.547,
+      "top": [
+        {
+          "source": "Conference Paper, Initial Criticality Assessments to Guide FMEAs on Rocket Engine Hot Fire Testing, PDF p. 4",
+          "passage_id": "ntrs-20190029015-28"
+        },
+        {
+          "source": "Conference Paper, Goal-Function Tree Modeling for Systems Engineering and Fault Management, PDF p. 11",
+          "passage_id": "ntrs-20140002994-100"
+        },
+        {
+          "source": "Conference Paper, Reliability Demonstration Approach for Advanced Stirling Radioisotope Generator, PDF p. 4",
+          "passage_id": "ntrs-20100040438-15"
+        },
+        {
+          "source": "Technical Publication, Reliability and Maintainability (RAM) Training, PDF pp. 249 to 250",
+          "passage_id": "ntrs-20000099772-362"
+        },
+        {
+          "source": "Technical Publication, Comprehensive Design Reliability Activities for Aerospace Propulsion Systems, PDF p. 110",
+          "passage_id": "ntrs-20000021229-348"
+        },
+        {
+          "source": "Report, Consolidated Development Objectives Document (CDOD) For MB-60, PDF pp. 38 to 39",
+          "passage_id": "ntrs-20130013956-75"
+        },
+        {
+          "source": "Conference Paper, Goal-Function Tree Modeling for Systems Engineering and Fault Management, PDF p. 11",
+          "passage_id": "ntrs-20140002994-101"
+        },
+        {
+          "source": "Preprint, Use of System Safety Risk Assessments for the Space Shuttle Reusable Solid Rocket Motor (RSRM), PDF p. 4",
+          "passage_id": "ntrs-20020018565-25"
+        }
+      ]
+    },
+    {
+      "question_id": "standin2-covered-46",
+      "outcome": "no_match",
+      "confidence": 1.745,
+      "reworded": "critical design review entrance criteria success criteria",
+      "reworded_confidence": 2.375,
+      "top": [
+        {
+          "source": "Conference Paper, A New Heavy-Lift Capability for Space Exploration: NASA's Ares V Cargo Launch Vehicle, PDF p. 4",
+          "passage_id": "ntrs-20070002794-14"
+        },
+        {
+          "source": "Conference Paper, Foundation for Heavy Lift: Early Developments in the Ares V Cargo Launch Vehicle, PDF p. 5",
+          "passage_id": "ntrs-20090028666-20"
+        },
+        {
+          "source": "Report, Consolidated Development Objectives Document (CDOD) For MB-60, PDF p. 32",
+          "passage_id": "ntrs-20130013956-65"
+        },
+        {
+          "source": "Contractor Report, Fission Reactor Inadvertent Reentry: A Report to the Nuclear Power & Propulsion Technical Discipline Team, PDF p. 21",
+          "passage_id": "ntrs-20190030875-95"
+        },
+        {
+          "source": "Conference Paper, The Iodine Satellite (iSat) Project Development Towards Critical Design Review (CDR), PDF p. 3",
+          "passage_id": "ntrs-20160009490-13"
+        },
+        {
+          "source": "Technical Publication, Launch Vehicle Design Process: Characterization, Technical Integration, and Lessons Learned, PDF p. 44",
+          "passage_id": "ntrs-20010066713-82"
+        },
+        {
+          "source": "Conference Paper, Systems Integration Processes for NASA Ares I Crew Launch Vehicle, PDF pp. 7 to 8",
+          "passage_id": "ntrs-20070002810-27"
+        },
+        {
+          "source": "Technical Memorandum, Electric Propulsion Technology Development for the Jupiter Icy Moons Orbiter Project, PDF p. 17",
+          "passage_id": "ntrs-20050041919-56"
+        }
+      ]
+    },
+    {
+      "question_id": "standin2-covered-47",
+      "outcome": "no_match",
+      "confidence": 1.641,
+      "reworded": "verifiable requirements writing good requirements verification method",
+      "reworded_confidence": 1.916,
+      "top": [
+        {
+          "source": "Conference Paper, Certification Testing Approach for Propulsion System Design, PDF p. 5",
+          "passage_id": "ntrs-20060004815-26"
+        },
+        {
+          "source": "NASA-STD-5019 A w/Change 4, Fracture Control Requirements for Spaceflight Hardware, 9.2 Verification, clause 9.2, PDF p. 99",
+          "passage_id": "std-NASA-STD-5019-330"
+        },
+        {
+          "source": "NASA-STD-5019 A w/Change 4, Fracture Control Requirements for Spaceflight Hardware, 9.2 Verification, clause 9.2, PDF p. 99",
+          "passage_id": "std-NASA-STD-5019-331"
+        },
+        {
+          "source": "Report, Space Launch System (SLS) Mission Planner\u2019s Guide, PDF p. 117",
+          "passage_id": "ntrs-20190000736-300"
+        },
+        {
+          "source": "NASA-STD-4003 A w/Change 1, Electrical Bonding for NASA Launch Vehicles, Spacecraft, Payloads, and Flight Equipment, 5.4 Carbon Fiber Reinforced Plastic, clause 5.5, PDF p. 28",
+          "passage_id": "std-NASA-STD-4003-53"
+        },
+        {
+          "source": "Conference Paper, Certification Testing Approach for Propulsion System Design, PDF pp. 8 to 9",
+          "passage_id": "ntrs-20060004815-47"
+        },
+        {
+          "source": "Report, Space Launch System (SLS) EM-2 Secondary Payloads 6U & 12U Potential Cubesat Accommodations, PDF p. 11",
+          "passage_id": "ntrs-20190030423-24"
+        },
+        {
+          "source": "NASA-STD-5019 A w/Change 4, Fracture Control Requirements for Spaceflight Hardware, 1.2.2 This Standard is approved for use by NASA Headquarters and NASA Centers and, clauses 1.2.3 to 1.2.4, PDF p. 9",
+          "passage_id": "std-NASA-STD-5019-3"
+        }
+      ]
+    }
+  ]
+}

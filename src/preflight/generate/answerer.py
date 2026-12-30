@@ -23,7 +23,8 @@ from preflight.generate.answer import AnswerWriter, Evidence
 from preflight.generate.verify import CitationChecker
 from preflight.interfaces import LLMClient
 from preflight.llm.budget import BudgetExceeded
-from preflight.schemas import Answer, AnswerSentence, RetrievalResult
+from preflight.retrieve import rewrite
+from preflight.schemas import Answer, AnswerSentence, LLMResponse, RetrievalResult
 from preflight.trace.record import ABSTAINED, Outcome, Trace, running_code
 from preflight.trace.store import TraceStore
 
@@ -39,6 +40,9 @@ class Found:
     corpus_revision: str
     passages: tuple[Evidence, ...]
     confidence: float
+    # Set on a second try: the words that were searched for, and the reply they came from.
+    searched_for: str | None = None
+    rewrite: LLMResponse | None = None
 
 
 class Answerer:
@@ -123,6 +127,8 @@ def record(found: Found, question: Question | None = None) -> Trace:
         corpus_revision=found.corpus_revision,
         candidates=found.result.candidates,
         timings_ms=found.result.timings_ms,
+        searched_for=found.searched_for,
+        rewrite=found.rewrite,
     )
 
 
@@ -135,6 +141,8 @@ def save(traces: TraceStore, trace: Trace) -> None:
 
 
 def version(config: AnswerConfig) -> str:
-    """Answers are only comparable if this matches: it covers the settings and both prompts."""
+    """Answers are only comparable if this matches: it covers the settings and every prompt."""
     parts = [config.config_hash, answer.SYSTEM, answer.SCHEMA, verify.SYSTEM, verify.SCHEMA]
+    if config.second_try:
+        parts += [rewrite.PROMPTS[rewrite.SECOND_TRY], rewrite.SCHEMA]
     return hashlib.sha256(json.dumps(parts, sort_keys=True).encode()).hexdigest()[:16]

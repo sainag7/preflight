@@ -38,10 +38,11 @@ def abstain_block() -> str:
     return "\n".join([*lines, "", f"Threshold {found['threshold']}, commit `{sha}`."])
 
 
-def load_answers(questions_from: str) -> dict[str, Any]:
-    """The latest batch for one file of questions."""
+def load_answers(questions_from: str, config_id: str = "answer_v1") -> dict[str, Any]:
+    """The latest batch for one file of questions, answered by one system."""
     batches = [json.loads(f.read_text()) for f in sorted(ANSWERS.glob("*.json"))]
-    return [b for b in batches if b["questions_from"] == questions_from][-1]
+    wanted = (questions_from, config_id)
+    return [b for b in batches if (b["questions_from"], b["config"]["id"]) == wanted][-1]
 
 
 def answers_block(questions_from: str) -> str:

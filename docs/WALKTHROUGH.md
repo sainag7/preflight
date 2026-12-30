@@ -191,3 +191,17 @@ everything for study. It has answered 100 stand-in questions for real.
 
 **What we don't know.** How the answers serve real students. Sai's labels say that most stand-in results failed, usually because there was no
 answer (`docs/RESULTS.md`). CAT-45's own questions are still missing.
+
+## Phase 6: checking the checker, and fixing the biggest failure
+
+**What exists.** A plan, a second search for refused questions, and a judge. Neither has run on real questions yet.
+
+**The parts worth understanding**
+- **Second search** (`generate/second_try.py`). Only for questions without an answer. A model rewords the question, we search again, and
+  the same cut-off and writer decide. If anything goes wrong, the first result stands.
+- **The judge** (`eval/judge.py`). It reads a question and its answer, and says pass or fail. It isn't told Sai's labels or the citation
+  checker's verdicts.
+- **TPR and TNR.** Of the answers Sai failed, how many does the judge fail? Of those Sai passed, how many does it pass? One number would
+  hide a judge that passes everything.
+- **Dev and test.** The judge's prompt may be changed while looking at the first 44 labels. Its real score comes from answers that nobody
+  had labeled by then, once.

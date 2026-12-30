@@ -270,3 +270,16 @@ Sai provided `labels/human/answers-2026-12-30.jsonl` and, when asked, said that 
 of the 99 gaps between saved labels are under 3 seconds, which is too short to type the notes on the page. How they were entered isn't
 recorded. The file is kept unchanged, and a test checks that. **Suggested, not decided:** before Phase 6 uses these labels as the
 answer key, Sai labels about 20 results again without seeing the first labels, and we report how often the two agree.
+
+## D-046: How Phase 6 counts refusals and uses the labels
+Sai started Phase 6 on 2026-12-30 with two choices. Refusing an off-topic question isn't a failure, and Sai labels about 20 results a
+second time without seeing the first round. Sai's first labels are not edited: the 27 off-topic refusals are only counted apart. There is
+one judge, not two, because the top failure is a missing answer, which code can count. **Limit:** 44 labeled answers are far below the
+100 to 200 per judge that the spec asks for, so intervals will be wide.
+
+## D-047: A second search, not a lower cut-off
+On-topic questions were refused mostly because students and NASA use different words. So a question without an answer is reworded by
+Haiku 5.5 and searched once more, with the same cut-off and the same check by the writer. **Why not lower the cut-off:** off-topic
+questions score in the same range as the refused ones, so more of those would get through too. **Why only after a refusal:** answers that
+exist don't change, and those questions cost and wait no more. **Cost:** one more search, one or two more model calls for refused questions,
+and more chances to answer something off-topic. That last one is measured. It is off in the app until Sai has seen the result.

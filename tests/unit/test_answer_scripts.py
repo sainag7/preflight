@@ -185,6 +185,7 @@ def batch(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> list[str]:
     monkeypatch.setattr("preflight.llm.budget.DATA_DIR", tmp_path)
     monkeypatch.setattr(write_answers.SearchService, "load", lambda _: FakeService())
     monkeypatch.setattr(write_answers, "OUT_DIR", tmp_path / "out")
+    monkeypatch.setattr(write_answers, "DATA_DIR", tmp_path)
     monkeypatch.setattr(write_answers, "TRACES", tmp_path / "t.sqlite")
     return ["--questions", str(questions)]
 
@@ -240,3 +241,43 @@ def test_uncommitted_code_cannot_spend(batch: list[str], monkeypatch: pytest.Mon
     monkeypatch.setenv("PREFLIGHT_LLM_BUDGET_USD", "5")
     with pytest.raises(SystemExit):
         write_answers.main([*batch, "--confirm-spend"])
+
+
+def test_a_second_round_shows_a_fixed_sample_and_nothing_of_the_first(
+    tmp_path: Path, traces: list[Trace], monkeypatch: pytest.MonkeyPatch
+) -> None:
+    def many(n: int, kind: Trace, stem: str) -> list[Trace]:
+        return [
+            kind.model_copy(update={"question_id": f"{stem}{i}", "trace_id": f"{stem}{i}"})
+            for i in range(n)
+        ]
+
+    answered, refused = many(30, traces[0], "a"), many(20, traces[2], "r")
+    covered = {f"r{i}" for i in range(10)}
+    picked = export_traces.choose_again([*answered, *refused], covered)
+    assert [t.outcome for t in picked].count("answered") == 14
+    assert {t.question_id for t in picked if t.outcome != "answered"} < covered
+    assert len(picked) == 20
+    # The order of the input doesn't matter, so the page can be made again.
+    assert export_traces.choose_again([*refused, *answered][::-1], covered) == picked
+    text = page([to_label(t) for t in picked], "again")
+    # The browser keeps each round apart, or the first verdicts would show up here.
+    assert 'const ROUND = "again"' in text
+    assert "preflight-label-" not in text
+
+
+def test_a_second_try_is_run_and_recorded(
+    batch: list[str], tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    row = {"can_answer": True, "sentences": [{"text": "A.", "sources": [1]}]}
+    both = reply({"query": "preload", "reason": "because", "supported": True})
+    llm = ScriptedLLM(**{"claude-sonnet-5-6": [reply(row)], "claude-haiku-5-5": [both]})
+    _client(monkeypatch, llm)
+    monkeypatch.setattr(write_answers.RunStart, "capture", lambda: START)
+    monkeypatch.setenv("PREFLIGHT_LLM_BUDGET_USD", "5")
+    config = str(CONFIG.with_name("second_try.yaml"))
+    assert write_answers.main([*batch, "--config", config, "--confirm-spend"]) == 0
+    (saved,) = (tmp_path / "out").iterdir()
+    rows = json.loads(saved.read_text())["rows"]
+    assert [r["outcome"] for r in rows] == ["answered"] * 3
+    assert [r.get("searched_for") for r in rows] == [None, None, "preload"]
