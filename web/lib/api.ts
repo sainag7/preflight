@@ -1,4 +1,5 @@
-import type { ReviewResponse, SearchResponse } from "./types.ts";
+import { readEvents } from "./events.ts";
+import type { AnswerResponse, Health, ReviewResponse, SearchResponse } from "./types.ts";
 
 export const MAX_QUERY = 500;
 export const MAX_ITEMS = 10;
@@ -14,7 +15,38 @@ export function review(items: string[], signal?: AbortSignal): Promise<ReviewRes
   return post("/api/review", { items, k: 3 }, signal);
 }
 
+/** Whether this server can write answers. Any problem counts as no: searching still works. */
+export async function canAnswer(signal?: AbortSignal): Promise<boolean> {
+  try {
+    const response = await fetch("/api/health", { signal });
+    return response.ok && ((await response.json()) as Health).answers;
+  } catch {
+    return false;
+  }
+}
+
+/** Calls `show` when the answer is written, and again when its sentences are checked. */
+export async function answer(
+  query: string,
+  show: (update: AnswerResponse) => void,
+  signal?: AbortSignal,
+): Promise<void> {
+  const response = await send("/api/answer", { query }, signal);
+  if (!response.body) throw new SearchError(explain(500));
+  let last: AnswerResponse | null = null;
+  for await (const data of readEvents(response.body)) {
+    last = JSON.parse(data) as AnswerResponse;
+    show(last);
+  }
+  // The connection dropped. Without this the page would say "checking" for ever.
+  if (!last?.done) throw new SearchError("The answer was cut off. Try again.");
+}
+
 async function post<T>(path: string, body: unknown, signal?: AbortSignal): Promise<T> {
+  return (await send(path, body, signal)).json();
+}
+
+async function send(path: string, body: unknown, signal?: AbortSignal): Promise<Response> {
   let response: Response;
   try {
     response = await fetch(path, {
@@ -27,7 +59,7 @@ async function post<T>(path: string, body: unknown, signal?: AbortSignal): Promi
     if (signal?.aborted) throw error;
     throw new SearchError("Can't reach PreFlight. Check your connection and search again.");
   }
-  if (response.ok) return response.json();
+  if (response.ok) return response;
   throw new SearchError(explain(response.status));
 }
 

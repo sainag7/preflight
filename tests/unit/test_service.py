@@ -8,11 +8,13 @@ from pathlib import Path
 
 import pytest
 
+from preflight.api.models import PassageView
 from preflight.api.service import SearchService, check_same_corpus, link
 from preflight.index.catalog import Catalog, Place, build_catalog
 from preflight.index.store import PassageStore, build_store
 from preflight.paths import REPO_ROOT
 from preflight.schemas import Candidate, DatasetRef, Document, Passage, Query, RetrievalResult
+from preflight.trace.store import TraceStore
 
 REPORT = Document(
     doc_id="ntrs-1",
@@ -184,3 +186,57 @@ def test_loading_refuses_a_catalog_from_another_build(
     monkeypatch.setattr(module, "build_pipeline", lambda *_: (Fixed([]), {"bm25": other}))
     with pytest.raises(ValueError, match="different texts"):
         SearchService.load(REPO_ROOT / "configs" / "product.yaml", tmp_path)
+
+
+def test_an_answer_reads_the_best_passages_of_any_document(tmp_path: Path) -> None:
+    ids = ["ntrs-1-1", "ntrs-1-2", "ntrs-1-3", "ntrs-1-4", "std-S-1", "std-S-0"]
+    ready = make_service(tmp_path, ids).prepare("q", 5)
+    # Four from one report, where the results page shows three at most.
+    assert [p.passage_id for p in ready.found.passages] == ids[:5]
+    assert ready.found.passages[4].source == "NASA-STD-1 B, Bolts, 4 Loads, clause 4.1, PDF p. 9"
+    assert ready.found.confidence == 6.0
+    assert ready.views["std-S-1"].url == "https://x/s.pdf#page=9"
+
+
+def test_asking_for_an_answer_does_not_search_again(tmp_path: Path) -> None:
+    service = make_service(tmp_path, ["ntrs-1-1"])
+    runs: list[str] = []
+    ranker = service._ranker
+
+    class Counting:
+        def run(self, query: Query) -> RetrievalResult:
+            runs.append(query.text)
+            return ranker.run(query)
+
+    service._ranker = Counting()
+    service.search("q", 10)
+    service.prepare("q", 8)
+    service.search("other", 10)
+    assert runs == ["q", "other"]
+
+
+def test_searches_are_traced_without_an_outcome(tmp_path: Path) -> None:
+    service = make_service(tmp_path, ["ntrs-1-1", "std-S-1"])
+    store = TraceStore(tmp_path / "traces.sqlite")
+    service._traces = store
+    service.warm_up()
+    service.search("bolt loads", 10)
+    (trace,) = store
+    assert (trace.query, trace.outcome, len(trace.candidates)) == ("bolt loads", None, 2)
+
+
+def test_a_title_alone_is_neither_a_source_nor_a_reason_for_confidence(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    service = make_service(tmp_path, ["ntrs-1-0", "ntrs-1-1", "ntrs-1-2"])
+    whole = service.passage
+
+    def bare(passage_id: str) -> PassageView:
+        found = whole(passage_id)
+        return found.model_copy(update={"text": ""}) if passage_id == "ntrs-1-0" else found
+
+    monkeypatch.setattr(service, "passage", bare)
+    ready = service.prepare("q", 2)
+    assert [p.passage_id for p in ready.found.passages] == ["ntrs-1-1"]
+    # The title scored 3.0, but nobody can answer from it.
+    assert ready.found.confidence == 2.0

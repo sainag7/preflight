@@ -8,10 +8,10 @@ in the run manifest.
 from __future__ import annotations
 
 from pathlib import Path
-from typing import Any, Self
+from typing import Any, Literal, Self
 
 import yaml
-from pydantic import Field, model_validator
+from pydantic import Field, FiniteFloat, model_validator
 
 from preflight.schemas import Contract, Corpus, config_digest
 
@@ -84,6 +84,40 @@ class PipelineConfig(Contract):
             return depth
         # The number of rewrites isn't known here, so depth is only a cap without them.
         return self.fusion.top_k if self.rewrite else min(self.fusion.top_k, depth)
+
+    @property
+    def config_hash(self) -> str:
+        return config_digest(self.model_dump(mode="json"))
+
+    @classmethod
+    def from_yaml(cls, path: str | Path) -> Self:
+        return cls.model_validate(yaml.safe_load(Path(path).read_text()))
+
+
+class ModelConfig(Contract):
+    name: str
+    # Thinking counts towards this, so it is far above the length of the text we want.
+    max_tokens: int = Field(gt=0)
+    effort: Literal["low", "medium", "high"]
+
+
+class AnswerConfig(Contract):
+    """How answers are written and checked. Separate from the search config, which the benchmark
+    shares, so changing a prompt can never look like a new retrieval system.
+    """
+
+    id: str = Field(pattern=r"^[a-z0-9][a-z0-9_.-]*$")
+    passages: int = Field(gt=0, le=20)
+    min_confidence: FiniteFloat
+    unsupported: Literal["flag", "drop"]
+    writer: ModelConfig
+    checker: ModelConfig
+
+    @model_validator(mode="after")
+    def _checks_with_another_model(self) -> Self:
+        if self.writer.name == self.checker.name:
+            raise ValueError("the checker must not be the model that wrote the answer")
+        return self
 
     @property
     def config_hash(self) -> str:

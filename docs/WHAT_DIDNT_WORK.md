@@ -76,3 +76,15 @@
   radiator fins third, and a question about crimping wires put a rule on beryllium first. The crimping standard itself
   could only offer its scope, because its PDF has no release statement (D-028). The example questions on the
   home page were picked from the ones that worked.
+
+## Phase 5
+- **No real answers.** The LLM budget is $0, so the code has run only with fake replies. The grounding rate, the labels
+  and the failure taxonomy that this phase should end with don't exist yet.
+- **The first cost estimate was too low.** It assumed at most six sentences, but nothing enforced that. A long answer
+  could have cost several times what the script promised, though never more than the cap.
+- **Dropping unsupported sentences flattered the score.** They were removed before grounding was measured, so every
+  answer would have looked perfect. The review caught it before any answer was written.
+- **The threshold for "no source found" is narrow.** Off-topic stand-in questions often scored just below it. Two got
+  through (`results/tuning/abstain.json`).
+- **Tests that missed real breaks, for the third time.** 22 of the reviewer's 61 deliberate breaks passed every test.
+  One of them set the threshold from the test questions. Tests now cover them.

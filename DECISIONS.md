@@ -193,3 +193,44 @@ scores describe STELLA. How well the app answers students is unknown until CAT-4
 One thread owns the search engine, because SQLite connections belong to a thread and two searches on one GPU
 slow each other down. Others wait in a short queue, and past 20 they are told to try again. Rate limits come
 with deployment.
+
+## D-032: Answers are built and tested, but none is written yet
+Sai kept the budget at $0 and chose to test with stand-in questions now, and to use CAT-45's real questions later. So no
+model has written an answer. There is no grounding rate, nothing to label and no failure taxonomy.
+The stand-ins were written by an AI and marked that way. They test the software and say nothing about students.
+
+## D-033: One model writes and a different one checks
+`claude-sonnet-5-6` writes and `claude-haiku-5-5` checks, one sentence at a time. A model that checks its own work
+shares its own mistakes, so the config refuses to use one model for both. **Sai hasn't confirmed the writer yet.**
+The checker sees only the passages a sentence cites, so it can't excuse a wrong citation because another passage
+happens to say the same thing.
+**Limit:** both come from one company and may share blind spots. Phase 6 compares the checker with Sai's labels.
+
+## D-034: Citations are numbers that our code turns into passages
+The writer names its sources by number, and the code maps them to passages and drops numbers that don't exist. The
+API has its own citation feature, but it can't be combined with a fixed reply format, which we need to handle each
+sentence on its own. A sentence without a real source counts as unsupported, and no model is asked about it.
+Unsupported sentences are shown with a warning instead of removed, so that readers see the mistake. `unsupported: drop`
+in the config hides them from readers. The trace keeps them either way, or every answer would look fully supported.
+An answer has at most 6 sentences, enforced in code, because each one is another paid check.
+
+## D-035: Six outcomes, and errors are not refusals
+A question ends as answered, no close source, not covered by the sources, declined by the model, over budget, or
+failed. Only the second, third and fourth are decisions not to answer. Mixing in errors would make the abstention numbers wrong.
+
+## D-036: Answers are written only when someone asks
+Search is free and an answer isn't, so the website has a button instead of answering every search. The button is hidden
+when the server has no budget. The answer appears when it is written, and its verdicts follow. It isn't streamed word
+by word, because a sentence can't be shown with its sources until the reply is complete.
+
+## D-037: Every question leaves a trace on this computer
+Traces hold the question, what was found, the timings, the answer, the verdicts and the cost. They are in SQLite, in the data folder that git
+ignores. They also name the commit that ran. We don't record who asked. The labeling page hides the checker's verdicts, because
+Sai's labels are what we will judge the checker by.
+**Not built:** feedback buttons, `/stats` and rate limits. They belong with the pilot in Phase 7.
+
+## D-038: Below a reader score of 1.9, we say that we found no source
+The rule was committed before any score was seen (`EVAL.md`), and a test keeps the config equal to the measured value
+(`docs/RESULTS.md`). It limits wrong refusals and promises nothing about questions that NASA doesn't cover. Ordinary
+search shows its closest passages as before and doesn't use the threshold, because many off-topic questions scored
+just under it.

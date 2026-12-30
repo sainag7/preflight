@@ -1,0 +1,40 @@
+{"question_id": "standin-covered-01", "text": "How tight should bolts on a flight structure be so the joint doesn't open under load?", "written_by": "ai", "expected": "covered"}
+{"question_id": "standin-covered-02", "text": "Our motor's pressure started oscillating halfway through the burn. What causes that?", "written_by": "ai", "expected": "covered"}
+{"question_id": "standin-covered-03", "text": "Why do solid rocket nozzles wear away while the motor fires?", "written_by": "ai", "expected": "covered"}
+{"question_id": "standin-covered-04", "text": "What happens to O-rings when it gets really cold?", "written_by": "ai", "expected": "covered"}
+{"question_id": "standin-covered-05", "text": "How do you check that a payload will survive the shaking during launch?", "written_by": "ai", "expected": "covered"}
+{"question_id": "standin-covered-06", "text": "What safety factor do people use for metal parts that hold pressure?", "written_by": "ai", "expected": "covered"}
+{"question_id": "standin-covered-07", "text": "How does NASA keep cracks from growing in flight hardware?", "written_by": "ai", "expected": "covered"}
+{"question_id": "standin-covered-08", "text": "What makes liquid propellant slosh around and how is it controlled?", "written_by": "ai", "expected": "covered"}
+{"question_id": "standin-covered-09", "text": "Why would two stages bump into each other after separation?", "written_by": "ai", "expected": "covered"}
+{"question_id": "standin-covered-10", "text": "How do you keep threaded fasteners from backing out in vibration?", "written_by": "ai", "expected": "covered"}
+{"question_id": "standin-covered-11", "text": "What went wrong with the Ares I-X parachutes?", "written_by": "ai", "expected": "covered"}
+{"question_id": "standin-covered-12", "text": "How fast does paraffin burn in a hybrid motor compared to normal fuel?", "written_by": "ai", "expected": "covered"}
+{"question_id": "standin-covered-13", "text": "How is electrical bonding done so parts of the vehicle don't build up charge?", "written_by": "ai", "expected": "covered"}
+{"question_id": "standin-covered-14", "text": "Which metals corrode when they touch each other on a spacecraft?", "written_by": "ai", "expected": "covered"}
+{"question_id": "standin-covered-15", "text": "How do ion thrusters wear out over time?", "written_by": "ai", "expected": "covered"}
+{"question_id": "standin-covered-16", "text": "What kinds of failures have launch vehicles had most often?", "written_by": "ai", "expected": "covered"}
+{"question_id": "standin-covered-17", "text": "How do you protect the base of a rocket from the heat of its own exhaust?", "written_by": "ai", "expected": "covered"}
+{"question_id": "standin-covered-18", "text": "How loud does it get around a launch pad and does that damage anything?", "written_by": "ai", "expected": "covered"}
+{"question_id": "standin-covered-19", "text": "How do you find leaks in a hydrogen system?", "written_by": "ai", "expected": "covered"}
+{"question_id": "standin-covered-20", "text": "How are composite tanks tested before they fly?", "written_by": "ai", "expected": "covered"}
+{"question_id": "standin-covered-21", "text": "What sensors do engineers put on a static fire test stand?", "written_by": "ai", "expected": "covered"}
+{"question_id": "standin-covered-22", "text": "How do engineers predict the loads when wind hits a rocket on the pad?", "written_by": "ai", "expected": "covered"}
+{"question_id": "standin-covered-23", "text": "Why do turbopumps cavitate?", "written_by": "ai", "expected": "covered"}
+{"question_id": "standin-covered-24", "text": "How do you decide the weather is good enough to launch?", "written_by": "ai", "expected": "covered"}
+{"question_id": "standin-outside-01", "text": "What paperwork do I need for a level 2 high power certification flight?", "written_by": "ai", "expected": "outside"}
+{"question_id": "standin-outside-02", "text": "Which altimeter should our team buy for under 100 dollars?", "written_by": "ai", "expected": "outside"}
+{"question_id": "standin-outside-03", "text": "How do I waterproof the electronics in my drone boat?", "written_by": "ai", "expected": "outside"}
+{"question_id": "standin-outside-04", "text": "Can we fly at our local field without an FAA waiver?", "written_by": "ai", "expected": "outside"}
+{"question_id": "standin-outside-05", "text": "What is the best 3D printer filament for a nose cone?", "written_by": "ai", "expected": "outside"}
+{"question_id": "standin-outside-06", "text": "How many points is the written report worth in the student launch competition?", "written_by": "ai", "expected": "outside"}
+{"question_id": "standin-outside-07", "text": "How do I cook rice in a pressure cooker?", "written_by": "ai", "expected": "outside"}
+{"question_id": "standin-outside-08", "text": "What time does the hardware store on Franklin Street close?", "written_by": "ai", "expected": "outside"}
+{"question_id": "standin-outside-09", "text": "How do I get my little brother interested in science?", "written_by": "ai", "expected": "outside"}
+{"question_id": "standin-outside-10", "text": "What is a good warm up before running a 5k?", "written_by": "ai", "expected": "outside"}
+{"question_id": "standin-outside-11", "text": "Who won the basketball game last night?", "written_by": "ai", "expected": "outside"}
+{"question_id": "standin-outside-12", "text": "How do I set up a GitHub repository for our flight software?", "written_by": "ai", "expected": "outside"}
+{"question_id": "standin-outside-13", "text": "What insurance does a university rocket club need?", "written_by": "ai", "expected": "outside"}
+{"question_id": "standin-outside-14", "text": "How do I ask a company for sponsorship money?", "written_by": "ai", "expected": "outside"}
+{"question_id": "standin-outside-15", "text": "Which epoxy brand is best for bonding plywood fins?", "written_by": "ai", "expected": "outside"}
+{"question_id": "standin-outside-16", "text": "Why is my laptop battery draining so fast?", "written_by": "ai", "expected": "outside"}

@@ -3,7 +3,8 @@
 Search NASA's public reports and standards in plain language. It is built for student
 rocket teams and benchmarked on [STELLA](https://huggingface.co/datasets/telepix/STELLA).
 
-**Status:** Phase 4 (a search app that runs on your own computer). It finds sources and doesn't write answers. See [results](docs/RESULTS.md) and [PROGRESS.md](PROGRESS.md).
+**Status:** Phase 5 (a search app that runs on your own computer). It can also write short answers with checked citations,
+but that part is off until it has a budget, and has been tested only with fake replies. See [results](docs/RESULTS.md) and [PROGRESS.md](PROGRESS.md).
 
 PreFlight is unofficial. It is not affiliated with or endorsed by NASA. It is a research aid that
 points to public documents, and does not replace a team's own safety review.
@@ -30,6 +31,20 @@ uv run uvicorn preflight.api.main:app --port 8000
 Start the website in a second terminal, then open http://localhost:3000.
 ```bash
 cd web && npm ci && npm run dev
+```
+
+## Written answers (optional, costs money)
+Answers use Anthropic's API and are off by default. To turn them on, install the client with
+`uv sync --extra bench --extra product --extra llm`, copy `.env.example` to `.env`, and set a budget there. For access,
+run `ant auth login` or set `ANTHROPIC_API_KEY`
+([ant CLI](https://platform.claude.com/docs/en/cli-sdks-libraries/cli/quickstart)). Then start the server with the budget:
+```bash
+uv run --env-file .env uvicorn preflight.api.main:app --port 8000
+```
+To answer a list of questions, one per line, this prints the cost and stops. Add `--confirm-spend` to go on.
+```bash
+uv run --env-file .env python -m scripts.write_answers --questions questions.txt
+uv run python -m scripts.export_traces --written-by people  # makes the labeling page
 ```
 
 ## Credits

@@ -7,7 +7,8 @@ from typing import Annotated, Literal
 
 from pydantic import BeforeValidator, Field, StringConstraints
 
-from preflight.schemas import Contract
+from preflight.schemas import Contract, Support
+from preflight.trace.record import Outcome
 
 MAX_QUERY = 500
 # Each item is a full search, so a long list would hold everyone else up.
@@ -97,8 +98,33 @@ class PassageView(Contract):
     url: str
 
 
+class AnswerRequest(Contract):
+    query: QueryText
+
+
+class SentenceView(Contract):
+    text: str
+    # Positions in `sources`, counted from 1.
+    sources: list[int]
+    support: Support
+
+
+class AnswerResponse(Contract):
+    """Sent twice for one answer: when it is written, and again once its sentences are checked."""
+
+    outcome: Outcome
+    # False while the check is still running.
+    done: bool
+    sentences: list[SentenceView]
+    # Only the cited passages, in the order they are first cited.
+    sources: list[PassageView]
+    trace_id: str
+
+
 class Health(Contract):
     status: Literal["ok"]
+    # Whether this server can write answers. Without a budget it only searches.
+    answers: bool
     config_id: str
     documents: int
     passages: int

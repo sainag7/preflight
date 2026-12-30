@@ -370,3 +370,25 @@ scores about the same, and the run changed no choice:
 <!-- generated:rerank-hybrid-full -->
 nDCG@10 0.919 [0.904, 0.934], run `20261227T101915Z-rerank_hybrid-full-0583d5`.
 <!-- /generated:rerank-hybrid-full -->
+
+## Written answers
+**No answer has been written by a model yet,** because the LLM budget is $0. So there is no grounding rate.
+
+**When we say "no source found".** The rule was fixed in `EVAL.md` before any score was seen. The STELLA rows count
+only questions whose right passage was among the top 8, so every refusal there is a mistake:
+<!-- generated:abstain -->
+| Questions | n | Refused | Share |
+|---|---|---|---|
+| STELLA dev, used to set the threshold | 292 | 12 | 4.1% |
+| STELLA test, measured once | 673 | 26 | 3.9% |
+| Stand-ins on our subjects | 24 | 1 | 4.2% |
+| Stand-ins on other subjects | 16 | 14 | 87.5% |
+
+Threshold 1.9, commit `553b765`.
+<!-- /generated:abstain -->
+
+- **Wrong refusals are about as rare on test as on dev,** as the rule intended.
+- **The stand-ins are only a check of the software.** An AI wrote them and decided which ones the collection should
+  cover. Nobody has checked that.
+- **The threshold is not a safe line.** Many stand-ins on other subjects scored just under it, so slightly different
+  questions could get through. The writer can still say that its passages don't answer.

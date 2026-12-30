@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 
 import { explain, parseItems } from "../lib/api.ts";
+import { readEvents } from "../lib/events.ts";
 import { highlight, stem } from "../lib/highlight.ts";
 import { isCut, people, splitPlace, year } from "../lib/place.ts";
 
@@ -74,4 +75,21 @@ test("each failure says what to do", () => {
 test("a passage that stops mid-sentence is marked", () => {
   assert.equal(isCut("volume between the"), true);
   assert.equal(isCut("It held."), false);
+});
+
+test("events are read whole, however the network cuts them", async () => {
+  const bytes = new TextEncoder().encode('data: {"t":"5 \u00b0C"}\n\ndata: {"t":"b"}\n\n');
+  for (const size of [1, 7, bytes.length]) {
+    const body = new ReadableStream<Uint8Array>({
+      start(controller) {
+        for (let at = 0; at < bytes.length; at += size) {
+          controller.enqueue(bytes.slice(at, at + size));
+        }
+        controller.close();
+      },
+    });
+    const found: string[] = [];
+    for await (const data of readEvents(body)) found.push(JSON.parse(data).t);
+    assert.deepEqual(found, ["5 \u00b0C", "b"]);
+  }
 });

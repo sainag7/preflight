@@ -23,6 +23,11 @@ RETRY_STATUS = frozenset({429, 500, 502, 503, 504, 529})
 # whether other errors, such as a server that ran out of time, are billed, so we assume they are.
 FREE_STATUS = frozenset({400, 401, 402, 403, 404, 413, 422, 429, 529})
 ATTEMPTS = 5
+FINAL = frozenset({"end_turn", "refusal"})
+
+
+class NotSignedIn(RuntimeError):
+    pass
 
 
 class AnthropicClient:
@@ -52,6 +57,9 @@ class AnthropicClient:
         # Our own retries, because the SDK would also repeat a request that timed out. That one
         # may have been answered and billed, and we would never see the cost.
         sdk = anthropic.Anthropic(max_retries=0)
+        # The SDK notices this only when it sends, after we have reserved money for the call.
+        if not (sdk.api_key or sdk.auth_token or sdk.credentials):
+            raise NotSignedIn("sign in with `ant auth login`, or set ANTHROPIC_API_KEY")
         return cls(sdk.messages.create, Budget.from_env(), DiskCache(DATA_DIR / "llm" / "cache"))
 
     def complete(
@@ -64,38 +72,22 @@ class AnthropicClient:
         schema: Mapping[str, Any] | None = None,
         params: Mapping[str, Any] | None = None,
     ) -> LLMResponse:
-        if model not in PRICES:
-            raise ValueError(f"no price for '{model}', so its cost can't be capped")
-        if max_tokens < 1:
-            raise ValueError(f"max_tokens must be at least 1, got {max_tokens}")
-        request: dict[str, Any] = {
-            "model": model,
-            "max_tokens": max_tokens,
-            # A workspace can default to US-only inference, which costs more than `PRICES` says.
-            "inference_geo": "global",
-            "messages": [{"role": "user", "content": prompt}],
-        }
-        if system is not None:
-            request["system"] = system
-        extra = dict(params or {})
-        output_config = dict(extra.pop("output_config", {}))
-        if schema is not None:
-            output_config["format"] = {"type": "json_schema", "schema": dict(schema)}
-        if output_config:
-            request["output_config"] = output_config
-        # Tools and server features have costs that this budget does not know about.
-        if unknown := extra.keys() - {"thinking"}:
-            raise ValueError(f"unsupported params: {sorted(unknown)}")
-        request |= extra
-
+        request = build_request(
+            model=model,
+            prompt=prompt,
+            system=system,
+            max_tokens=max_tokens,
+            schema=schema,
+            params=params,
+        )
         if saved := self._cache.get(request):
             return saved.model_copy(update={"cache_hit": True})
-        ceiling = len(json.dumps(request, ensure_ascii=False).encode()) + OVERHEAD_TOKENS
-        message, receipt = self._send(request, PRICES[model].cost(ceiling, max_tokens))
+        message, receipt = self._send(request, most_usd(request))
         response = _read(message, model, has_schema=schema is not None)
         # Saved before settling, so an answer that was paid for is kept even if settling raises.
-        # The API says that sending a failed schema again can succeed, so don't keep that one.
-        if response.stop_reason != "schema_enforcement_failed":
+        # A reply that was cut off or broke the schema can come out right the next time, so keeping
+        # it would make "try again" useless.
+        if response.stop_reason in FINAL:
             self._cache.put(request, response)
         self._budget.settle(receipt, response.cost_usd)
         return response
@@ -115,6 +107,50 @@ class AnthropicClient:
                     raise
                 self._sleep(2.0**attempt)
         raise AssertionError("unreachable")
+
+
+def build_request(
+    *,
+    model: str,
+    prompt: str,
+    system: str | None = None,
+    max_tokens: int,
+    schema: Mapping[str, Any] | None = None,
+    params: Mapping[str, Any] | None = None,
+) -> dict[str, Any]:
+    if model not in PRICES:
+        raise ValueError(f"no price for '{model}', so its cost can't be capped")
+    if max_tokens < 1:
+        raise ValueError(f"max_tokens must be at least 1, got {max_tokens}")
+    request: dict[str, Any] = {
+        "model": model,
+        "max_tokens": max_tokens,
+        # A workspace can default to US-only inference, which costs more than `PRICES` says.
+        "inference_geo": "global",
+        "messages": [{"role": "user", "content": prompt}],
+    }
+    if system is not None:
+        request["system"] = system
+    extra = dict(params or {})
+    output_config = dict(extra.pop("output_config", {}))
+    if schema is not None:
+        output_config["format"] = {"type": "json_schema", "schema": dict(schema)}
+    if output_config:
+        request["output_config"] = output_config
+    # Tools and server features have costs that this budget does not know about.
+    if unknown := extra.keys() - {"thinking"}:
+        raise ValueError(f"unsupported params: {sorted(unknown)}")
+    return request | extra
+
+
+def request_bytes(request: Mapping[str, Any]) -> int:
+    return len(json.dumps(request, ensure_ascii=False).encode())
+
+
+def most_usd(request: Mapping[str, Any]) -> float:
+    """The most that one attempt at this request can cost."""
+    ceiling = request_bytes(request) + OVERHEAD_TOKENS
+    return PRICES[request["model"]].cost(ceiling, request["max_tokens"])
 
 
 def _read(message: Any, model: str, *, has_schema: bool) -> LLMResponse:

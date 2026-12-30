@@ -11,11 +11,27 @@ App = Callable[..., Coroutine[Any, Any, None]]
 Reply = tuple[int, Any]
 
 
-async def call(app: App, method: str, path: str, body: Any = None) -> Reply:
+async def call(
+    app: App,
+    method: str,
+    path: str,
+    body: Any = None,
+    *,
+    events: bool = False,
+    leave: asyncio.Event | None = None,
+) -> Reply:
+    """`events` reads a stream of server-sent events into a list. The reader leaves at `leave`."""
     sent: list[dict[str, Any]] = []
     raw = b"" if body is None else json.dumps(body).encode()
 
+    received = False
+
     async def receive() -> dict[str, Any]:
+        nonlocal received
+        if received:
+            await (leave or asyncio.Event()).wait()
+            return {"type": "http.disconnect"}
+        received = events
         return {"type": "http.request", "body": raw, "more_body": False}
 
     async def send(message: dict[str, Any]) -> None:
@@ -36,6 +52,9 @@ async def call(app: App, method: str, path: str, body: Any = None) -> Reply:
     }
     await app(scope, receive, send)
     content = b"".join(m.get("body", b"") for m in sent if m["type"] == "http.response.body")
+    if events:
+        blocks = [b for b in content.decode().split("\n\n") if b]
+        return sent[0]["status"], [json.loads(b.removeprefix("data: ")) for b in blocks]
     return sent[0]["status"], json.loads(content)
 
 

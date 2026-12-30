@@ -6,8 +6,9 @@
 | 1. Baseline | Done, approved by Sai |
 | 2. Dense search + fusion | Done, approved by Sai |
 | 3. Rewriting + reranking | Local parts done, approved by Sai. LLM parts not started: the budget is $0 |
-| 4. Product + search app | In progress. LLIS is left out for now, by Sai's choice |
-| 5 to 8 | Not started |
+| 4. Product + search app | Done, approved by Sai. LLIS is left out for now, by Sai's choice |
+| 5. Answers + traces | Code done, merge approved by Sai. Not finished: no real answers yet, because the budget is $0 |
+| 6 to 8 | Not started |
 
 ## Phase 0
 - [x] Private repo, `uv` project, pre-commit with secret scan, CI
@@ -67,14 +68,29 @@
 - [x] Independent review; all findings closed (`docs/REVIEWS/phase-4.md`)
 - [x] **Sai approves** (2026-12-29)
 
+## Phase 5
+- [x] Rule for declining to answer, committed before any score was seen (`EVAL.md`), then measured
+- [x] Answer writer, citation check and six separate outcomes. Tested only with fake replies
+- [x] Traces in SQLite, export to JSONL, and an offline labeling page
+- [x] `/answer` in the API and the answer panel on the website. Hidden while the budget is $0
+- [x] Batch script that prints the cost first and spends only when told to
+- [x] Independent review; findings closed, with what was left listed (`docs/REVIEWS/phase-5.md`)
+- [ ] **Real answers: none written.** Needs an LLM budget and an API sign-in
+- [ ] **Grounding rate: none.** Needs real answers
+- [ ] **CAT-45's questions.** Needs about 50, from Sai
+- [ ] **About 100 labeled traces and the failure taxonomy.** Needs all of the above, then Sai
+- [x] Sai approved merging the code (2026-12-29)
+- [ ] Sai approves the finished phase
+
 ## Decisions waiting for Sai
-- **To finish Phase 3:** an LLM budget above $0 and an API sign-in, or a decision to leave the LLM parts out.
+- **To finish Phase 5:** an LLM budget above $0, an API sign-in, the writer model (D-033), and about 50 CAT-45 questions.
+- **To finish Phase 3:** the same budget and sign-in, or a decision to leave the LLM parts out.
 - **LLIS:** reuse terms. No scraping until then.
 - **Two standards:** NASA-STD-8739.1 and 8739.4 have no release statement in the PDF, so only their scope is
   indexed (D-028). Sai can loosen that rule.
 - **AIAA papers that say "No copyright is asserted":** abstract only for now, because they reserve other rights
   (D-028).
 
-## Next: Phase 5
-Written answers with citations, and traces for Sai to label. It starts only when Sai says so, and needs an
-LLM budget.
+## Next
+Finish Phase 5 once there is a budget and questions. Phase 6 checks the judge against Sai's labels, so it can't start
+before those labels exist. It starts only when Sai says so.

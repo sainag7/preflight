@@ -1,0 +1,11 @@
+# How written answers are made. Nothing here has been tuned on real answers yet (EVAL.md).
+id: answer_v1
+# How many of the best passages the writer reads.
+passages: 8
+# Below this reader score, no answer is written. Chosen by scripts/tune_abstain.py.
+min_confidence: 1.9
+# What readers see of a sentence that its sources don't support: a flag, or nothing (drop).
+unsupported: flag
+writer: {name: claude-sonnet-5-6, max_tokens: 4000, effort: low}
+# Not the writer's model, so the two are less likely to share a mistake.
+checker: {name: claude-haiku-5-5, max_tokens: 1500, effort: low}

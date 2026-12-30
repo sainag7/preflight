@@ -14,6 +14,7 @@ from preflight.paths import REPO_ROOT, RUNS_DIR
 from preflight.schemas import RunManifest
 from scripts import hybrid_tables as hybrid
 from scripts import rerank_tables as rerank
+from scripts.answer_tables import abstain_block
 from scripts.diagnose.bm25_gap import INTENTS
 
 DOC = REPO_ROOT / "docs" / "RESULTS.md"
@@ -125,6 +126,7 @@ BLOCKS = {
     "rerank-dev": lambda: rerank.ladder_block(saved_run, "dev"),
     "rerank-full": lambda: scores_block("rerank_bm25", "full"),
     "rerank-hybrid-full": lambda: headline("rerank_hybrid", "full"),
+    "abstain": abstain_block,
 }
 
 

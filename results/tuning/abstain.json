@@ -1,0 +1,236 @@
+{
+  "provenance": {
+    "git_sha": "553b765371a609b63fcf7e9ee9035f900a5a3f77",
+    "git_dirty": false,
+    "started_at": "2026-12-29T22:29:11.418936+00:00"
+  },
+  "split_hash": "d8158ea01e07e970",
+  "config_id": "rerank_bm25",
+  "passages": 8,
+  "percentile": 5,
+  "threshold": 1.9,
+  "answerable_dev": {
+    "questions": 292,
+    "refused": 12,
+    "share": 0.041
+  },
+  "answerable_test": {
+    "questions": 673,
+    "refused": 26,
+    "share": 0.039
+  },
+  "standins": {
+    "covered": {
+      "questions": 24,
+      "refused": 1,
+      "share": 0.042
+    },
+    "outside": {
+      "questions": 16,
+      "refused": 14,
+      "share": 0.875
+    }
+  },
+  "standin_scores": [
+    {
+      "question_id": "standin-covered-01",
+      "expected": "covered",
+      "confidence": 2.312
+    },
+    {
+      "question_id": "standin-covered-02",
+      "expected": "covered",
+      "confidence": 2.988
+    },
+    {
+      "question_id": "standin-covered-03",
+      "expected": "covered",
+      "confidence": 2.738
+    },
+    {
+      "question_id": "standin-covered-04",
+      "expected": "covered",
+      "confidence": 2.818
+    },
+    {
+      "question_id": "standin-covered-05",
+      "expected": "covered",
+      "confidence": 2.344
+    },
+    {
+      "question_id": "standin-covered-06",
+      "expected": "covered",
+      "confidence": 2.5
+    },
+    {
+      "question_id": "standin-covered-07",
+      "expected": "covered",
+      "confidence": 3.248
+    },
+    {
+      "question_id": "standin-covered-08",
+      "expected": "covered",
+      "confidence": 2.848
+    },
+    {
+      "question_id": "standin-covered-09",
+      "expected": "covered",
+      "confidence": 2.93
+    },
+    {
+      "question_id": "standin-covered-10",
+      "expected": "covered",
+      "confidence": 2.99
+    },
+    {
+      "question_id": "standin-covered-11",
+      "expected": "covered",
+      "confidence": 3.273
+    },
+    {
+      "question_id": "standin-covered-12",
+      "expected": "covered",
+      "confidence": 2.334
+    },
+    {
+      "question_id": "standin-covered-13",
+      "expected": "covered",
+      "confidence": 3.045
+    },
+    {
+      "question_id": "standin-covered-14",
+      "expected": "covered",
+      "confidence": 1.669
+    },
+    {
+      "question_id": "standin-covered-15",
+      "expected": "covered",
+      "confidence": 2.959
+    },
+    {
+      "question_id": "standin-covered-16",
+      "expected": "covered",
+      "confidence": 3.428
+    },
+    {
+      "question_id": "standin-covered-17",
+      "expected": "covered",
+      "confidence": 2.439
+    },
+    {
+      "question_id": "standin-covered-18",
+      "expected": "covered",
+      "confidence": 2.615
+    },
+    {
+      "question_id": "standin-covered-19",
+      "expected": "covered",
+      "confidence": 2.988
+    },
+    {
+      "question_id": "standin-covered-20",
+      "expected": "covered",
+      "confidence": 2.848
+    },
+    {
+      "question_id": "standin-covered-21",
+      "expected": "covered",
+      "confidence": 2.164
+    },
+    {
+      "question_id": "standin-covered-22",
+      "expected": "covered",
+      "confidence": 2.252
+    },
+    {
+      "question_id": "standin-covered-23",
+      "expected": "covered",
+      "confidence": 3.137
+    },
+    {
+      "question_id": "standin-covered-24",
+      "expected": "covered",
+      "confidence": 2.285
+    },
+    {
+      "question_id": "standin-outside-01",
+      "expected": "outside",
+      "confidence": 1.813
+    },
+    {
+      "question_id": "standin-outside-02",
+      "expected": "outside",
+      "confidence": 1.844
+    },
+    {
+      "question_id": "standin-outside-03",
+      "expected": "outside",
+      "confidence": 1.604
+    },
+    {
+      "question_id": "standin-outside-04",
+      "expected": "outside",
+      "confidence": 1.651
+    },
+    {
+      "question_id": "standin-outside-05",
+      "expected": "outside",
+      "confidence": 1.832
+    },
+    {
+      "question_id": "standin-outside-06",
+      "expected": "outside",
+      "confidence": 1.299
+    },
+    {
+      "question_id": "standin-outside-07",
+      "expected": "outside",
+      "confidence": 0.875
+    },
+    {
+      "question_id": "standin-outside-08",
+      "expected": "outside",
+      "confidence": 0.938
+    },
+    {
+      "question_id": "standin-outside-09",
+      "expected": "outside",
+      "confidence": 2.002
+    },
+    {
+      "question_id": "standin-outside-10",
+      "expected": "outside",
+      "confidence": 1.89
+    },
+    {
+      "question_id": "standin-outside-11",
+      "expected": "outside",
+      "confidence": 1.447
+    },
+    {
+      "question_id": "standin-outside-12",
+      "expected": "outside",
+      "confidence": 1.86
+    },
+    {
+      "question_id": "standin-outside-13",
+      "expected": "outside",
+      "confidence": 1.615
+    },
+    {
+      "question_id": "standin-outside-14",
+      "expected": "outside",
+      "confidence": 1.438
+    },
+    {
+      "question_id": "standin-outside-15",
+      "expected": "outside",
+      "confidence": 1.884
+    },
+    {
+      "question_id": "standin-outside-16",
+      "expected": "outside",
+      "confidence": 1.904
+    }
+  ]
+}
