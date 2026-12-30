@@ -17,6 +17,7 @@ from preflight.schemas import Candidate, Passage, Query
 from scripts import llm_replies, tune_rewrite
 from scripts.tune_rewrite import choose, rewrite_config
 from tests.fakes import OverlapRetriever, ScriptedLLM, reply
+from tests.unit.test_factory import FakeBM25
 
 MODEL = ModelConfig(name="m", max_tokens=50, effort="low")
 
@@ -172,3 +173,14 @@ def test_prompts_are_the_planned_ones():
     """The plan fixes one prompt per method. A new one needs a new plan, not a quiet edit."""
     assert set(PROMPTS) == set(tune_rewrite.METHODS)
     assert json.dumps(PROMPTS).isascii()
+
+
+def test_the_factory_builds_a_rewriting_system(monkeypatch: pytest.MonkeyPatch):
+    monkeypatch.setattr(factory, "BM25Retriever", FakeBM25)
+    config = rewrite_config("hyde", 4)
+    assert factory.model_ids(config) == {"rewrite": "claude-haiku-5-5"}
+    with pytest.raises(ValueError, match="calls an LLM"):
+        factory.build_pipeline(config, Path("/ix"))
+    pipeline, _ = factory.build_pipeline(config, Path("/ix"), ScriptedLLM())
+    assert isinstance(pipeline._rewriter, LLMRewriter)
+    assert pipeline._rewriter._method == "hyde"

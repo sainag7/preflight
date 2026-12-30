@@ -7,7 +7,7 @@ from typing import Any
 
 import pytest
 
-from preflight.config import ModelConfig, PipelineConfig
+from preflight.config import ModelConfig, PipelineConfig, RerankConfig, RetrieverConfig
 from preflight.interfaces import BatchReranker, Reranker
 from preflight.paths import REPO_ROOT
 from preflight.retrieve import factory
@@ -18,8 +18,9 @@ from preflight.retrieve.listwise import (
     complete_order,
     prompt,
 )
-from preflight.schemas import Candidate, LLMResponse, Query
-from tests.fakes import ReverseReranker, ScriptedLLM, reply
+from preflight.retrieve.pipeline import Pipeline
+from preflight.schemas import Candidate, LLMResponse, Passage, Query
+from tests.fakes import OverlapRetriever, ReverseReranker, ScriptedLLM, reply
 from tests.unit.test_factory import FakeBM25, _meta
 
 MODEL = ModelConfig(name="m", max_tokens=50, effort="low")
@@ -160,3 +161,32 @@ def test_the_factory_builds_the_planned_systems(name: str, monkeypatch: pytest.M
     assert not factory.needs_llm(
         PipelineConfig.from_yaml(REPO_ROOT / "configs" / "rerank_bm25.yaml")
     )
+
+
+def test_a_batch_pairs_each_question_with_its_own_passages():
+    """Through the pipeline, because that is where the pairs are made."""
+    passages = [
+        Passage(passage_id=f"p{i}", doc_id="d", text=w, source="stella")
+        for i, w in enumerate(["nozzle", "valve"])
+    ]
+    config = PipelineConfig(
+        id="x",
+        corpus="fixture",
+        retrievers={"r": RetrieverConfig(impl="fake", top_k=5)},
+        rerank=RerankConfig(method="llm", top_k=5, out_k=5),
+    )
+    llm = Sorter()
+    # One passage would not need a call, so every question matches two.
+    twins = [
+        *passages,
+        *(p.model_copy(update={"passage_id": f"p{i + 2}"}) for i, p in enumerate(passages)),
+    ]
+    pipeline = Pipeline(config, {"r": OverlapRetriever(twins)}, reranker=_reranker(llm))
+    queries = [QUERY.model_copy(update={"query_id": w, "text": w}) for w in ("nozzle", "valve")]
+    results = pipeline.run_batch(queries)
+    assert [{c.passage_id for c in r.candidates} for r in results] == [{"p0", "p2"}, {"p1", "p3"}]
+    asked = {c["prompt"].split("\n")[0]: c["prompt"].split("Passages:")[1] for c in llm.calls}
+    assert asked == {
+        "Question: nozzle": "\n\n[1] 0\n\n[2] 2",
+        "Question: valve": "\n\n[1] 1\n\n[2] 3",
+    }
