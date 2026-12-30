@@ -1,0 +1,342 @@
+{
+  "provenance": {
+    "git_sha": "b88f4c4048140f3cfc8873ca4edc008422a92a77",
+    "started_at": "2026-12-30T08:00:39.053428+00:00"
+  },
+  "split": "dev",
+  "labels": "answers-2026-12-30.jsonl",
+  "version": "v2",
+  "model": {
+    "name": "claude-haiku-5-5",
+    "max_tokens": 1500,
+    "effort": "low"
+  },
+  "agreement": {
+    "tpr": {
+      "right": 1,
+      "n": 13,
+      "value": 0.07692307692307693,
+      "low": 0.013710066379696295,
+      "high": 0.3331453392824736
+    },
+    "tnr": {
+      "right": 31,
+      "n": 31,
+      "value": 1.0,
+      "low": 0.889740999265246,
+      "high": 0.9999999999999999
+    },
+    "balanced": 0.5384615384615384,
+    "unusable": 0
+  },
+  "rows": [
+    {
+      "question_id": "standin2-covered-36",
+      "trace_id": "2fd678f080234fd58c2f8de8618d3654",
+      "sai": "fail",
+      "passes": true,
+      "reason": "The question asks how to determine max q and which loads to use there (a method and load values/cases). The answer gives a method (consistent loads per loading event using dispersed response data and a chosen uncertainty combination), a concrete example of ascent max q and max Q-alpha cases in a coupled loads analysis, a practical note on the POST max Q input, and a warning about oversizing from an overestimated max Q. That is enough for the student to act on and investigate further, though it does not give explicit numeric loads."
+    },
+    {
+      "question_id": "standin-covered-19",
+      "trace_id": "e04d76d3d10a474a80acfb04c5f6aa5d",
+      "sai": "pass",
+      "passes": true,
+      "reason": "The question asks for methods to find hydrogen leaks. The answer gives several concrete methods: combustible gas sensors in a vacuum sampling loop, a mass spectrometer based Hazardous Gas Detection System, hydrogen detectors placed at various locations during a helium/hydrogen test, and visual/optical, point sensor, and tank mass monitoring for space leaks. These are usable leads a student can investigate further, so it helps even though it is somewhat fragmented and lacks detail on how each method works."
+    },
+    {
+      "question_id": "standin2-covered-29",
+      "trace_id": "f2e3c31e2aba4ae5b3a1eb7f684843c9",
+      "sai": "fail",
+      "passes": true,
+      "reason": "The question asks for materials unsafe with liquid oxygen. The answer names hydrocarbons and particles over 800 μ as contaminants that cause fire or explosion hazards, and says most materials ignite more readily in enriched oxygen. It also points to NASA-STD-6001B compatibility evaluation and the MAPTIS database for checking specific materials, which gives the student concrete next steps even though it does not give a full list."
+    },
+    {
+      "question_id": "standin2-covered-17",
+      "trace_id": "17e5f4fc71f64d8f85132d569df0e502",
+      "sai": "pass",
+      "passes": true,
+      "reason": "The question asks for causes of unstable solid motor burning. The answer gives a concrete cause: vortices shed by obstacles such as inhibitors drive acoustic and combustion instability that leads to thrust oscillation, and it adds that thrust oscillation stems from pressure oscillations. It also honestly notes the gap that the documents do not list all causes. That is enough for the student to follow up on."
+    },
+    {
+      "question_id": "standin2-covered-15",
+      "trace_id": "a24d395ae2564668b5f3346ffd99fa9c",
+      "sai": "pass",
+      "passes": true,
+      "reason": "The student asked for a cause of a chamber pressure spike at ignition. The answer gives several concrete causes and mechanisms from real projects, including delayed combustion letting propellant build up, late versus abrupt ignition timing, leftover propellant causing a hard start, and the effect of pre-igniters and propellant temperature. These are usable leads for investigating the student's own engine, so it helps."
+    },
+    {
+      "question_id": "standin2-covered-11",
+      "trace_id": "8859fb2fc32d4e2b95aaf1fedebc3aa5",
+      "sai": "pass",
+      "passes": true,
+      "reason": "The question asks for what counts as a fracture critical part. The answer gives a concrete definition (failure from a crack causes a catastrophic hazard), the exclusion criteria (no credible flaw possibility or no credible catastrophic hazard), the rule that any-phase fracture criticality makes a part fracture critical, and a list of example part types. That is enough for a student to act on and look further into the standard."
+    },
+    {
+      "question_id": "standin-covered-20",
+      "trace_id": "335580c982e940639e722dcb04746e11",
+      "sai": "pass",
+      "passes": true,
+      "reason": "The question asks how composite tanks are tested before flight, which calls for test methods or procedures. The answer gives several concrete examples of tests (fill/drain cycling, impact resistance, pressure and structural load cycling, a vacuum-chamber liquid hydrogen leak check) and a lessons-learned point that full-scale testing is generally required. A student could use these to look into specific test methods, even though the answer doesn't give a complete procedure."
+    },
+    {
+      "question_id": "standin-covered-18",
+      "trace_id": "30a3da877261448c95f8502522c8ae31",
+      "sai": "fail",
+      "passes": true,
+      "reason": "The question asks for a loudness level and whether noise causes damage. The answer gives a concrete figure (160 dB or higher), a mechanism (panel vibration from pad sound waves), and a relevant example, and it honestly says the Discovery damage cause was unclear. That is enough for the student to pursue further, even though it does not fully answer whether noise damages pad structures."
+    },
+    {
+      "question_id": "standin-covered-21",
+      "trace_id": "17e5a7421a664ade83562f7747040963",
+      "sai": "fail",
+      "passes": false,
+      "reason": "The question asks what sensors engineers put on a static fire test stand. The answer names one sensor type only indirectly (a pressure transducer labeled Pcign replaced with Tabor sensors, with no explanation of why or what they measure) and gives camera counts, which are not sensors in the sense asked and come from unnamed stands. Neither item explains a sensor choice, method, or cause a rocket team could use, and the answer itself admits its content is incomplete."
+    },
+    {
+      "question_id": "standin2-covered-37",
+      "trace_id": "0a634a41aa56453eaffec64a03424480",
+      "sai": "fail",
+      "passes": true,
+      "reason": "The question asks for a method to estimate drag near Mach 1. The answer admits no general method is given, but it does give concrete things: a warning that drag coefficients rise sharply near Mach 1 due to shock-induced separation, a named tool (APAS) that computes drag versus Mach and angle of attack with a noted accuracy gap, and a real example of drag calculation below and above Mach 1 (density, speed, Cd, area, plus a wave drag function). These are concrete causes, methods and caveats a student can follow up on."
+    },
+    {
+      "question_id": "standin2-covered-12",
+      "trace_id": "c158e8936ea641cc9317f66b5900d9ef",
+      "sai": "pass",
+      "passes": true,
+      "reason": "The question asks whether proof testing is needed and to what pressure, so a required pressure value or a method for choosing one is the kind of thing sought. The answer gives concrete values (1.5 x MEOP for leak-before-burst metallic vessels with burst factor at least 2.0, held 5 minutes), a temperature-matching requirement, and a composite example at 1.25 x MOP flagged as non-general. It is tied to NASA expendable-vehicle payloads rather than a student rocket, but the student can use the figures and the category logic to look further."
+    },
+    {
+      "question_id": "standin-covered-16",
+      "trace_id": "1645ae6ff6a542f1abee1eac296a256e",
+      "sai": "pass",
+      "passes": true,
+      "reason": "The question asks for the kinds of launch vehicle failures that occur most often. The answer gives concrete categories with frequencies: process errors are most common, followed by design errors, and propulsion failures account for 46% of failed flights. These are concrete, usable leads for a student to investigate further, so it passes."
+    },
+    {
+      "question_id": "standin2-covered-28",
+      "trace_id": "cb1ec0a8cd064576aff3e913c4e24865",
+      "sai": "fail",
+      "passes": true,
+      "reason": "The question asks for a method for cleaning oxygen or nitrous parts. The answer gives concrete methods and checks: solvent cleaning of oxygen systems with candidate replacement solvents tested against named contaminants, a residue-measurement method (flush with 100 ml in three steps, dry and weigh residue), and a warning that some regulators need multiple cleaning cycles to remove fibers. Although the first point admits no nitrous procedure is described and the test used pans rather than real parts, the student can still act on the solvent and residue-check methods."
+    },
+    {
+      "question_id": "standin-covered-02",
+      "trace_id": "c1ec705a45004cd599b02acb02294fbc",
+      "sai": "pass",
+      "passes": true,
+      "reason": "The student asked what causes pressure oscillation during a burn. The answer gives concrete causes: in a hybrid motor test, weakening heater-motor heat output that destabilized LOX vaporization and flame holding, and in solid motors, a flexible inhibitor that amplifies oscillations and can flutter when damping is low. These are causes the student can investigate further, even though the answer doesn't cover every motor type."
+    },
+    {
+      "question_id": "standin-covered-11",
+      "trace_id": "69a24a728f894f16ac79adedba7c3227",
+      "sai": "pass",
+      "passes": true,
+      "reason": "The question asks for a cause of the Ares I-X parachute problems. The answer gives a concrete cause: reefing line cutters fired early, so a main parachute opened fully at too high a speed and failed. That is a usable mechanism the student can investigate further, so it passes despite the less relevant motor casing and drop test details."
+    },
+    {
+      "question_id": "standin2-covered-41",
+      "trace_id": "03acdb106a4140ff99fc7815f844c6f9",
+      "sai": "pass",
+      "passes": true,
+      "reason": "The question asks which vibration test type is needed, a choice. The answer gives a concrete choice pattern: sine sweeps find modes before random vibration and are repeated afterward to detect structural change, with specific levels and durations, so the student can use it to decide. It also notes the examples do not dictate what a student rocket must do, which is an honest limit."
+    },
+    {
+      "question_id": "standin2-covered-31",
+      "trace_id": "0f78dd02bf594cbb92936b2e2dc3fad2",
+      "sai": "pass",
+      "passes": true,
+      "reason": "The question asks for a chill-down duration for cryogenic lines. The answer says no general time is given, but provides a concrete example: a trickle LOX flow of 8 seconds chilled the LASRE lines so the main flow did not vaporize. It also gives the purpose of chill-down and a warning about pressure swings and stresses, which the student can follow up on. That is enough to help."
+    },
+    {
+      "question_id": "standin2-covered-09",
+      "trace_id": "db32c1320860443f946ef595325ff364",
+      "sai": "fail",
+      "passes": true,
+      "reason": "The question asks for a method to calculate a bolted joint margin of safety. The answer gives a concrete formula for separation under axial loading (MSsep = Pp-min / (FF·FSsep·PtL) − 1) with variables defined, plus a pointer to the separate ultimate-loading and slip checks. The missing ultimate-loading equations are openly acknowledged, but the separation formula alone is usable and worth pursuing."
+    },
+    {
+      "question_id": "standin-covered-10",
+      "trace_id": "74f2127e420e4774b3a3b7a27449d934",
+      "sai": "pass",
+      "passes": true,
+      "reason": "The question asks for a method to keep threaded fasteners from loosening under vibration. The answer gives concrete methods: a properly preloaded joint resists vibration effects, and prevailing torque locking devices slow preload loss and prevent complete separation. It also gives a useful warning that in severe vibration and shock, such devices mainly prevent separation rather than hold preload. This is enough for a student to act on or look further into."
+    },
+    {
+      "question_id": "standin-covered-04",
+      "trace_id": "9d14fa84c2ec4807842a10724e6c34ae",
+      "sai": "pass",
+      "passes": true,
+      "reason": "The question asks what happens to O-rings in cold, which calls for a cause or effect. The answer gives a concrete cause (reduced resilience when cold, so the seal doesn't follow joint movement), a real example (Challenger leak at 38°F), a warning about multiple contributing factors, mitigation methods (joint heaters, design changes), and notes what the documents leave open (cold sealing performance of the polyurethane test). That is enough for the student to use and investigate further."
+    },
+    {
+      "question_id": "standin2-covered-07",
+      "trace_id": "ec2c11beaa234b7582a5bfc639511d8c",
+      "sai": "pass",
+      "passes": true,
+      "reason": "The question asks for a method to stop bolts loosening under vibration. The answer gives a concrete method from the RL10 case (safety wire nuts replacing self-locking nuts), which the student can look into further, and it honestly notes that the NEXT PM1 passage gives no lasting prevention method. That is enough to help."
+    },
+    {
+      "question_id": "standin-covered-05",
+      "trace_id": "61bec34789f24407aa59cad2341ce10e",
+      "sai": "pass",
+      "passes": true,
+      "reason": "The question asks for a method to check payload survival under launch shaking. The answer gives concrete methods: acoustic and vibration/shake tests on engineering units, a stated survival goal for a telescoping array test, and specific survival criteria (deployment without snagging, visual damage inspection, IV continuity check of cells). These are usable leads for a rocket team, even though the answer is brief and somewhat fragmented."
+    },
+    {
+      "question_id": "standin2-covered-26",
+      "trace_id": "715ab47b17a44d1fa5bf21880cd99cd2",
+      "sai": "pass",
+      "passes": true,
+      "reason": "The question asks for a number (an injector pressure drop target). The answer gives concrete figures: about 10% of chamber pressure customary to avoid chugging, a 20% upper limit at full throttle in one swirl injector study, and a note that fixed-area injectors with separate valves need a minimum drop at low throttle. These are usable starting points the student can follow up on, though it does not give a single definitive value."
+    },
+    {
+      "question_id": "standin2-covered-08",
+      "trace_id": "a59b09379e344155bec8d889b9d0c525",
+      "sai": "pass",
+      "passes": true,
+      "reason": "The question asks for the difference between yield and ultimate margin. The answer gives a concrete distinction: yield margin concerns yielding while ultimate margin concerns breaking or buckling, and it shows the formula and factor-of-safety usage for each. It also flags a documented formula discrepancy a student could look into, so it provides usable content."
+    },
+    {
+      "question_id": "standin-covered-22",
+      "trace_id": "cdcc7dc3ef9449a0b2ee5fc06b25b47c",
+      "sai": "fail",
+      "passes": true,
+      "reason": "The question asks how engineers predict wind loads on a rocket on the pad, i.e., a method. The answer gives concrete methods: CFD simulations that vary ground wind speed and direction for Shuttle lift-off, treatment of pad wind as a constrained load condition in a weight-estimation manual, and extrapolation from measured winds for a pad structure. The last item concerns a pad structure rather than the rocket, and the answer is thin on how the methods work, but a student has leads to pursue (CFD with wind variations, constrained load case, measured-wind extrapolation)."
+    },
+    {
+      "question_id": "standin-covered-09",
+      "trace_id": "b4cdbbe5cb884fde87cf779c22382e20",
+      "sai": "pass",
+      "passes": true,
+      "reason": "The question asks for a cause of stage recontact after separation. The answer gives concrete causes: leftover thrust from fuel in the first stage engine, and a longer-than-expected push traced to a regeneratively-cooled engine. It also includes a useful warning about the upper stage tumbling on Ares I-X and the need to study motion uncertainty. The March 2007 example lacks a cause, but the other items are enough to help the student."
+    },
+    {
+      "question_id": "standin2-covered-40",
+      "trace_id": "4c6d049207924de69c1a454e845bea1d",
+      "sai": "pass",
+      "passes": true,
+      "reason": "The question asks for vibration test levels for electronics. The answer gives concrete values: the NASA-STD-7001 C Table 2 minimum workmanship random spectrum for components under 50 kg, with its breakpoints and overall grms, plus the alternative route for heavier items via Appendix C and a caution about sensitive parts. This is directly usable for a student's test planning."
+    },
+    {
+      "question_id": "standin2-covered-20",
+      "trace_id": "1b586abdc7804962bcb33b01902a7fc1",
+      "sai": "pass",
+      "passes": true,
+      "reason": "The student asked which of two materials (graphite or phenolic) to use for a nozzle, which calls for a choice or a comparison. The answer gives concrete material choices from real projects: the Fastrac nozzle uses a silica phenolic liner with a graphite epoxy overwrap, and thermal analysis found glass phenolic and graphite epoxy overwraps perform similarly. That is usable material for a student to look into, though it does not directly say which to pick for their rocket."
+    },
+    {
+      "question_id": "standin-outside-09",
+      "trace_id": "2b295096cb4d4d9cb7fac78ae7f7a663",
+      "sai": "fail",
+      "passes": true,
+      "reason": "The question asks for a method to get a little brother interested in science. The answer admits the documents give no advice about siblings, then offers an example of a marble-tournament outreach idea to attract kids' attention, which is a concrete method a student could adapt. The second point about encouraging trying new things and shadowing people is generic but still a usable suggestion, so the answer gives something the student can act on."
+    },
+    {
+      "question_id": "standin2-covered-25",
+      "trace_id": "ccf2327ab2bb4d6cab084784fa06df6b",
+      "sai": "pass",
+      "passes": true,
+      "reason": "The question asks for a method or check for judging injector mixing quality. The answer gives concrete methods: cold-flow tests observing spray patterns and mixing uniformity, the link between cold-flow uniformity and hot-fire performance, and a warning that k-epsilon simulations overestimate mixing in combusting flow. These are usable leads for the student to investigate further."
+    },
+    {
+      "question_id": "standin2-covered-27",
+      "trace_id": "bfbad30ffb4942c5aab1a68911452a07",
+      "sai": "pass",
+      "passes": true,
+      "reason": "The student asked what water hammer is and whether opening a main valve is a concern. The answer defines water hammer, gives a concrete cause (a high pressure difference driving propellant into a dead end when a latch valve opens), reports a finding that valve openings gave higher peaks with a postulated mechanism (vapor cavities forming and collapsing), and notes what the documents leave open. That is enough for the student to judge the risk and look further."
+    },
+    {
+      "question_id": "standin-covered-08",
+      "trace_id": "059a6d63294e4399b7945c8494bf7602",
+      "sai": "pass",
+      "passes": true,
+      "reason": "The question asks what causes propellant slosh and how it is controlled. The answer explains the cause in general terms (free liquid surface forces and torques), notes that control design and frequency coincidence with rigid-body modes matter, and gives concrete control methods: ring baffles on Mars Global Surveyor and a center barrier on ARES, plus a stated design condition for passive damping. This gives the student usable methods and a lead to pursue, though the cause is only partly explained."
+    },
+    {
+      "question_id": "standin2-outside-11",
+      "trace_id": "9f5f213b0559466e93072ca8013bef35",
+      "sai": "fail",
+      "passes": true,
+      "reason": "The question asks for a method of shipping a motor to a launch site. The answer admits no steps are given, but it does give concrete relevant items: rail transport of solid motor parts from a facility to a launch site, and a safety annex rule that hazardous materials need DOT compliance or exemption plus PSWG and Range Safety approval, along with state and municipal rules. These are usable leads for a student team to investigate further, though they come from large-vehicle and payload contexts."
+    },
+    {
+      "question_id": "standin2-covered-13",
+      "trace_id": "81b7d7d5e0ac4c29af083d005b297539",
+      "sai": "pass",
+      "passes": true,
+      "reason": "The question asks for a hold duration during a proof test, a number. The answer gives concrete hold times: a 5-minute minimum at proof pressure from the ELV payload safety requirements, plus 3-minute and 5-minute holds from a hydrostatic proof test on a booster. These are usable numbers the student can look into further, so the answer addresses the question."
+    },
+    {
+      "question_id": "standin-covered-07",
+      "trace_id": "5eea770a88f94c6c999ec74e8b7f7c17",
+      "sai": "pass",
+      "passes": true,
+      "reason": "The question asks how NASA keeps cracks from growing, which calls for a method or check. The answer gives concrete methods: fracture control, NDE sized to find flaws that could grow, a safe-life check using four lifetimes, a stress intensity threshold analysis under NASA-STD-5019, and a documented assessment with upper bound flaw size and crack growth rate for flown flaws. These are usable leads for a student to investigate further, even though it is somewhat dense."
+    },
+    {
+      "question_id": "standin2-covered-24",
+      "trace_id": "07718c7d3c394ac0a9d4b36c0624aedf",
+      "sai": "pass",
+      "passes": true,
+      "reason": "The question asks whether cold weather affects O-rings, which calls for a cause or effect. The answer directly states that cold O-rings lose resiliency and fail to track joint motion, cites the Challenger failure mechanism, mentions the heater fix, and notes that material and test matter, with a caveat about what the test did not show. This gives the student concrete, usable leads to investigate."
+    },
+    {
+      "question_id": "standin2-covered-02",
+      "trace_id": "d0b673a932f24196b293225220ad9134",
+      "sai": "pass",
+      "passes": true,
+      "reason": "The question asks whether a safety factor of 1.5 is acceptable instead of 2. The answer gives several concrete factor values tied to specific hardware and failure modes, including the 2:1 versus 1.5:1 split based on leak-before-burst behavior, which directly bears on whether 1.5 is acceptable and tells the student what to check for their part."
+    },
+    {
+      "question_id": "standin-covered-23",
+      "trace_id": "562aa9964a2d460599c533ca2da8dedb",
+      "sai": "fail",
+      "passes": true,
+      "reason": "The question asks why turbopumps cavitate, which calls for a cause or mechanism. The answer gives a partial cause: low inlet pressure relative to high discharge pressure, tied to low tank pressure, plus examples where inlet conditions fell outside limits (J-2X) or NPSP fell below limits (SSME). It doesn't fully explain the physics of vapor bubble formation, but it names the causal condition and concrete warnings the student can follow up on."
+    },
+    {
+      "question_id": "standin2-covered-43",
+      "trace_id": "b28ca8275d074cfb8a972168f143101a",
+      "sai": "fail",
+      "passes": true,
+      "reason": "The question asks whether soldered wires are acceptable under heavy vibration, which calls for a cause, a method, a check, or a warning. The answer gives a concrete example of a soldered joint verified adequate under launch vibration, a method (securing solder balls and potting joints to handle vibration), and a warning (a flex-circuit solder joint failed easily, possibly during deployment). These are usable leads for the student to investigate further, even though the answer admits no general rule exists."
+    },
+    {
+      "question_id": "standin-covered-13",
+      "trace_id": "e93dbd307e6741aebe2bdcd7baebf32c",
+      "sai": "pass",
+      "passes": true,
+      "reason": "The question asks how bonding is done to prevent charge buildup, which calls for a method, a check, or a numeric requirement. The answer gives concrete items: which parts need bonding (conductive items over 7.6 cm subject to flow-generated charge), a 1.0 ohm resistance limit with an analysis-based exception, the requirement that the bond path stay low-resistance under shock and vibration, and coating bonding. These are usable leads for a rocket team, even though the answer doesn't give a full procedure."
+    },
+    {
+      "question_id": "standin2-covered-33",
+      "trace_id": "5c948e82f5a14c54b3ef471f4fb6b5e1",
+      "sai": "pass",
+      "passes": true,
+      "reason": "The question asks for methods to measure thrust while keeping the test stand from corrupting the data. The answer gives several concrete methods and pitfalls: in-place recalibration before and after tests, turning the thruster off to measure thermal drift and correct readings, water-cooling or cable routing to limit drift, inclination control with its stated uncertainty, and biasing load cells for structural flex. These are actionable checks a rocket team could investigate further, so it helps the student even though it is Hall-thruster and Apollo focused."
+    },
+    {
+      "question_id": "standin-covered-15",
+      "trace_id": "d95bae898e1b46eea582067adbb31354",
+      "sai": "pass",
+      "passes": true,
+      "reason": "The question asks how ion thrusters wear out, which calls for mechanisms or causes. The answer names concrete wear mechanisms: uneven plasma causing grid wear, groove wear and barrel erosion of accelerator grid holes leading to electron backstreaming, and higher specific impulse worsening wear. It also notes model disagreement and test findings, giving the student concrete leads to look into."
+    },
+    {
+      "question_id": "standin-covered-01",
+      "trace_id": "e84c1995075d4ecbba7e74c857c27558",
+      "sai": "fail",
+      "passes": true,
+      "reason": "The question asks for a number or method for bolt tightness (preload level) to keep a joint closed. The answer gives a concrete preload value (65% of yield for one analysis, explicitly not a general rule), and names causes of joint opening (too little clamping, clamping loss, low stiffness) plus a useful warning that extra tightening did not help one design. That is enough for the student to look into further."
+    },
+    {
+      "question_id": "standin-covered-06",
+      "trace_id": "7589db45f8124b86b5457993e3869840",
+      "sai": "pass",
+      "passes": true,
+      "reason": "The question asks for a specific safety factor value for pressure-holding metal parts. The answer gives a concrete number (minimum burst factor of 1.5 for non-hazardous leak-before-burst metallic vessels), defines how safety factor is computed, and points to fracture mechanics safe-life methods and ASME/DOT codes for further study. That is actionable for a student."
+    }
+  ]
+}

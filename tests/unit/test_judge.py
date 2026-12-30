@@ -21,7 +21,7 @@ from tests.unit.test_answerer import judged, run, written
 MODEL = "claude-haiku-5-5"
 START = RunStart(datetime(2026, 1, 1, tzinfo=UTC), "a" * 40, git_dirty=False)
 # A prompt that has been scored is never edited. Add a version instead.
-HASHES = {"v1": "89a621149155", "v2": "75823ce10892"}
+HASHES = {"v1": "89a621149155", "v2": "75823ce10892", "v3": "ab0919732145"}
 
 
 def verdict(passes: bool) -> Any:
