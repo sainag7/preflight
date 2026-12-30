@@ -205,3 +205,5 @@ answer (`docs/RESULTS.md`). CAT-45's own questions are still missing.
   hide a judge that passes everything.
 - **Dev and test.** The judge's prompt may be changed while looking at the first 44 labels. Its real score comes from answers that nobody
   had labeled by then, once.
+- **The floor** (`scripts/support_floor.py`). Tests fail if too few sentences in the saved answers are called supported, or if those answers
+  were made with older settings or prompts. It guards against getting worse. It doesn't show that the answers are good.
