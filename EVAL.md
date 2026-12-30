@@ -176,6 +176,7 @@ because off-topic questions score about as high as the refused ones. Settings: `
   prompt has to be fixed first. There may be only a few, and then the intervals will be wide.
 
 **A check in CI** fails if the share of supported sentences in the committed answers falls below a floor that Sai agrees to.
+Sai set it at 85% on 2026-12-30, after seeing the shares it would apply to (D-049).
 
 **What happened, 2026-12-30.** All three judge prompts were scored, and the rule picked the first (D-048). The second search ran once on
 all 100 questions. Results are in `docs/RESULTS.md`. No setting of the second search was changed after its replies were seen.

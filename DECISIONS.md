@@ -290,3 +290,12 @@ can't tell them apart, but choosing it for looking more balanced would mean chan
 too small so far:** only nine answers are both written and unlabeled. STELLA questions can't fill it, because almost none of them have a
 source in our collection. CAT-45's questions can, and they are the ones that count. **Cost:** until then the judge is only a hint about
 which answers to read first.
+
+## D-049: Tests fail if under 85% of answer sentences are supported
+Sai chose 85% on 2026-12-30, knowing the shares at the time (`docs/RESULTS.md`). It is a little below both, so it catches a real drop and not
+a small change. It covers each file in `configs/answers/`, on the latest saved answers to all stand-in questions together, plus any other
+questions answered with the same settings. A sentence whose check failed counts as not supported.
+**The answers must come from the current settings and prompts.** So changing a prompt means answering the questions again, which costs
+money and needs Sai's yes. **If it fails,** we look for the cause, and only Sai can lower the floor. **Limits:** CI asks no model, so it can't
+notice a model that changes behind the same name. The verdicts are the checking model's, which hasn't been compared with human labels, and
+supported doesn't mean useful.

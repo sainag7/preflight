@@ -101,14 +101,13 @@
 - [ ] Sai labels the 20 results again
 - [ ] Sai labels the nine new answers, for the share of answers that pass before and after
 - [ ] The judge's test, once there are enough unlabeled answers (CAT-45's questions)
-- [ ] A floor for supported sentences, agreed with Sai, and the CI check
+- [x] A floor for supported sentences, 85%, set by Sai, and the CI check (D-049)
 - [ ] Independent review
 
 ## Decisions waiting for Sai
 - **Rewriting in the app:** off, and stays off unless Sai says otherwise. The test runs showed no reliable gain over what the app does now, and every search would go to an outside service.
 - **To finish Phase 5:** about 50 questions written by CAT-45 members (D-044).
-- **For Phase 6:** about 20 labels again, without looking at the first round (D-046), labels for the nine new answers, and a floor
-  for the share of supported sentences.
+- **For Phase 6:** about 20 labels again, without looking at the first round (D-046), and labels for the nine new answers.
 - **LLIS:** reuse terms. No scraping until then.
 - **Two standards:** NASA-STD-8739.1 and 8739.4 have no release statement in the PDF, so only their scope is
   indexed (D-028). Sai can loosen that rule.
