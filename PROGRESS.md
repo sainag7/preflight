@@ -5,7 +5,7 @@
 | 0. Scaffold + recon | Done, approved by Sai |
 | 1. Baseline | Done, approved by Sai |
 | 2. Dense search + fusion | Done, approved by Sai |
-| 3. Rewriting + reranking | Local parts done, approved by Sai. LLM parts done, waiting for Sai's approval |
+| 3. Rewriting + reranking | Done, approved by Sai |
 | 4. Product + search app | Done, approved by Sai. LLIS is left out for now, by Sai's choice |
 | 5. Answers + traces | Code done, merge approved by Sai. Stand-in answers written. Not finished: needs CAT-45's questions and Sai's labels |
 | 6 to 8 | Not started |
@@ -61,8 +61,8 @@
 - [x] Sai agreed to the paid test runs (2026-12-30)
 - [x] Four planned test comparisons: rewriting helps plain BM25 a little and adds nothing reliable to the local reranker. LLM
   reranking is worse than the local reranker
-- [ ] Sai approves the finished phase
 - [x] Sai approved the local parts
+- [x] **Sai approves the finished phase** (2026-12-30)
 
 ## Phase 4
 - [x] NTRS records and reports for two subjects, used only as far as each record allows (D-026, D-028)
@@ -89,8 +89,7 @@
 - [ ] Sai approves the finished phase
 
 ## Decisions waiting for Sai
-- **To finish Phase 3:** approval, and whether the app should rewrite questions. We suggest no: the test runs showed no
-  reliable gain over what the app does now, and every search would go to an outside service.
+- **Rewriting in the app:** off, and stays off unless Sai says otherwise. The test runs showed no reliable gain over what the app does now, and every search would go to an outside service.
 - **To finish Phase 5:** about 50 CAT-45 questions, then about 100 labels. The stand-in answers are ready for practice.
 - **LLIS:** reuse terms. No scraping until then.
 - **Two standards:** NASA-STD-8739.1 and 8739.4 have no release statement in the PDF, so only their scope is
@@ -99,5 +98,5 @@
   (D-028).
 
 ## Next
-Sai's approval of Phase 3, then CAT-45's questions for Phase 5. Phase 6 checks the judge against Sai's labels, so it can't start
+CAT-45's questions for Phase 5. Phase 6 checks the judge against Sai's labels, so it can't start
 before those labels exist. It starts only when Sai says so.
