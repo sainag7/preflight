@@ -493,7 +493,34 @@ The 20 answers have 79 sentences. The checking model called 68 of them supported
 Written by `claude-sonnet-5-6`, checked by `claude-haiku-5-5`, $0.27 in all, commit `6ffaa68`.
 <!-- /generated:answers-standins -->
 
-Nobody has labeled these answers yet. CAT-45's own questions, which are the ones that count, don't exist yet.
+**60 more stand-ins,** written by an AI the way a student might type. They have the same limits as the first 40:
+<!-- generated:answers-standins-2 -->
+| Outcome | Questions |
+|---|---|
+| The writer said the passages don't answer it | 11 |
+| Answered | 24 |
+| No source found, so no model was asked | 25 |
+
+The 24 answers have 95 sentences. The checking model called 89 of them supported (94%), and in 75% of the answers every sentence was. Support was judged by a language model that has not been compared with human labels. Treat the shares as a rough signal, not a measurement.
+
+Written by `claude-sonnet-5-6`, checked by `claude-haiku-5-5`, $0.39 in all, commit `0eeb463`.
+<!-- /generated:answers-standins-2 -->
+
+By what the author of the questions expected, which is a guess and not a label:
+<!-- generated:answers-standins-2-groups -->
+| Outcome | Stand-ins on our subjects | Stand-ins on other subjects |
+|---|---|---|
+| Answered | 23 | 1 |
+| The writer said the passages don't answer it | 10 | 1 |
+| No source found, so no model was asked | 14 | 11 |
+<!-- /generated:answers-standins-2-groups -->
+
+- **More on-topic questions got no source than in the first set.** Search may miss sources when a question is worded
+  casually, or the collection may not cover those topics. We haven't checked which.
+- **Supported doesn't mean useful.** Some answers only describe what one NASA project did, and the checker still calls
+  each sentence supported. It checks sources, not whether the question was answered.
+
+Nobody has labeled any of these answers yet. CAT-45's own questions, which are the ones that count, don't exist yet.
 
 **When we say "no source found".** The rule was fixed in `EVAL.md` before any score was seen. The STELLA rows count
 only questions whose right passage was among the top 8, so every refusal there is a mistake:

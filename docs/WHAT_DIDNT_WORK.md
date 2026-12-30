@@ -86,6 +86,8 @@
   home page were picked from the ones that worked.
 
 ## Phase 5
+- **Casual questions often got no source.** In the second set of stand-ins, many on-topic questions were refused
+  (`docs/RESULTS.md`). The threshold came from STELLA's formal wording, which may be why. We haven't tested that.
 - **No answers to real questions yet.** Only the stand-ins have been answered. The labels and the failure taxonomy that
   this phase should end with don't exist yet.
 - **The first cost estimate was too low.** It assumed at most six sentences, but nothing enforced that. A long answer

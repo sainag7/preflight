@@ -81,16 +81,17 @@
 - [x] `/answer` in the API and the answer panel on the website. Hidden without a budget or a sign-in
 - [x] Batch script that prints the cost first and spends only when told to
 - [x] Independent review; findings closed, with what was left listed (`docs/REVIEWS/phase-5.md`)
-- [x] Real answers to the 40 stand-in questions, checked by a second model (`docs/RESULTS.md`)
+- [x] Real answers to 100 stand-in questions, all written by an AI, checked by a second model (`docs/RESULTS.md`)
+- [x] Labeling page with all 100, without the checker's verdicts
 - [ ] **Grounding rate on real questions.** Needs CAT-45's questions
 - [ ] **CAT-45's questions.** Needs about 50, from Sai
-- [ ] **About 100 labeled traces and the failure taxonomy.** Needs all of the above, then Sai
+- [ ] **About 100 labeled traces and the failure taxonomy.** The 100 stand-ins are ready for Sai
 - [x] Sai approved merging the code (2026-12-29)
 - [ ] Sai approves the finished phase
 
 ## Decisions waiting for Sai
 - **Rewriting in the app:** off, and stays off unless Sai says otherwise. The test runs showed no reliable gain over what the app does now, and every search would go to an outside service.
-- **To finish Phase 5:** about 50 CAT-45 questions, then about 100 labels. The stand-in answers are ready for practice.
+- **To finish Phase 5:** labels for the 100 stand-in answers, and about 50 questions written by CAT-45 members (D-044).
 - **LLIS:** reuse terms. No scraping until then.
 - **Two standards:** NASA-STD-8739.1 and 8739.4 have no release statement in the PDF, so only their scope is
   indexed (D-028). Sai can loosen that rule.
@@ -98,5 +99,5 @@
   (D-028).
 
 ## Next
-CAT-45's questions for Phase 5. Phase 6 checks the judge against Sai's labels, so it can't start
+Sai's labels and CAT-45's own questions for Phase 5. Phase 6 checks the judge against Sai's labels, so it can't start
 before those labels exist. It starts only when Sai says so.

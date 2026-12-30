@@ -5,6 +5,7 @@ from __future__ import annotations
 import json
 from typing import Any
 
+from preflight.eval.questions import EVALSETS, load_questions
 from preflight.paths import REPO_ROOT
 from scripts.tune_abstain import OUT
 
@@ -58,6 +59,18 @@ def answers_block(questions_from: str) -> str:
         "Written by `{}`, checked by `{}`, ".format(*models)
         + f"${s['cost_usd']:.2f} in all, commit `{batch['provenance']['git_sha'][:7]}`.",
     ]
+    return "\n".join(lines)
+
+
+def groups_block(questions_from: str) -> str:
+    """Outcomes by what the author of the questions expected. That is a guess, not a label."""
+    expected = {q.question_id: q.expected for q in load_questions(EVALSETS / questions_from)}
+    rows = load_answers(questions_from)["rows"]
+    lines = ["| Outcome | " + " | ".join(label for label, _ in STANDINS) + " |", "|---|---|---|"]
+    for outcome, name in OUTCOMES.items():
+        found = [expected[r["question_id"]] for r in rows if r["outcome"] == outcome]
+        if found:
+            lines.append(f"| {name} | {' | '.join(str(found.count(k)) for _, k in STANDINS)} |")
     return "\n".join(lines)
 
 

@@ -15,7 +15,7 @@ from preflight.schemas import RunManifest
 from scripts import hybrid_tables as hybrid
 from scripts import llm_tables as llm
 from scripts import rerank_tables as rerank
-from scripts.answer_tables import abstain_block, answers_block
+from scripts.answer_tables import abstain_block, answers_block, groups_block
 from scripts.diagnose.bm25_gap import INTENTS
 
 DOC = REPO_ROOT / "docs" / "RESULTS.md"
@@ -137,6 +137,8 @@ BLOCKS = {
     "llm-default": lambda: llm.default_block(saved_run),
     "abstain": abstain_block,
     "answers-standins": lambda: answers_block("standin_questions_v1.jsonl"),
+    "answers-standins-2": lambda: answers_block("standin_questions_v2.jsonl"),
+    "answers-standins-2-groups": lambda: groups_block("standin_questions_v2.jsonl"),
 }
 
 

@@ -259,3 +259,8 @@ saved, because it would look like a result for the LLM.
 Sai agreed on 2026-12-30 to run the LLM steps on the 700 test questions, at about $3. Each system ran once, because a second try
 could pick the luckier replies. A test checks that. `rewrite_rerank` stays the best benchmark system, since the rule uses dev only,
 but test didn't confirm its gain over `rerank_bm25`. **So we suggest leaving rewriting out of the app. Sai has not decided yet.**
+
+## D-044: The 60 student-style questions are stand-ins, not CAT-45's
+Sai supplied 60 "CAT-45 type" questions on 2026-12-30. Claude had written them in a side chat, so they are saved as
+`standin_questions_v2.jsonl` with `written_by: ai`, and their results are reported as stand-ins. Sai's labels on the answers are still
+human labels, and can be used to find failures and to check the judge. **Limit:** nothing here says how the app serves real students.
