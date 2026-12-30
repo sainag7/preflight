@@ -172,10 +172,13 @@ that Phase 3 already used, and we search once more with those words. The cut-off
 writer sees the question as it was asked. Questions that already got an answer are left alone. We didn't lower the cut-off instead,
 because off-topic questions score about as high as the refused ones. Settings: `configs/answers/second_try.yaml`.
 - Both runs use all 100 stand-in questions. First tries come from the saved replies, so only second tries can differ.
-- Sai labels the new answers without knowing that they come from a second try. The same labels are the judge's test set, so the judge's
+- Sai labels the new answers on the same page as the 20 repeats, and the page doesn't say which are which. The same labels are the judge's test set, so the judge's
   prompt has to be fixed first. There may be only a few, and then the intervals will be wide.
 
 **A check in CI** fails if the share of supported sentences in the committed answers falls below a floor that Sai agrees to.
+
+**What happened, 2026-12-30.** All three judge prompts were scored, and the rule picked the first (D-048). The second search ran once on
+all 100 questions. Results are in `docs/RESULTS.md`. No setting of the second search was changed after its replies were seen.
 
 ## What counts as a reportable number
 `RunManifest.is_reportable` must be true: full corpus, the test or full split, an index of STELLA's exact

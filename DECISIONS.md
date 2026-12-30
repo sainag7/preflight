@@ -283,3 +283,10 @@ Haiku 5.5 and searched once more, with the same cut-off and the same check by th
 questions score in the same range as the refused ones, so more of those would get through too. **Why only after a refusal:** answers that
 exist don't change, and those questions cost and wait no more. **Cost:** one more search, one or two more model calls for refused questions,
 and more chances to answer something off-topic. That last one is measured. It is off in the app until Sai has seen the result.
+
+## D-048: The judge uses its first prompt, and waits for a real test
+Three prompts were tried, the most the plan allowed. The rule fixed beforehand picks the first one. The third is so close that 44 labels
+can't tell them apart, but choosing it for looking more balanced would mean changing the rule after seeing the scores. **The test set is
+too small so far:** only nine answers are both written and unlabeled. STELLA questions can't fill it, because almost none of them have a
+source in our collection. CAT-45's questions can, and they are the ones that count. **Cost:** until then the judge is only a hint about
+which answers to read first.

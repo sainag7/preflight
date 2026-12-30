@@ -6,10 +6,18 @@ import json
 
 import pytest
 
+from preflight.eval.judge import agreement
 from preflight.eval.questions import EVALSETS, load_questions
 from scripts.answer_tables import load_answers
-from scripts.failure_tables import failure_types, load_results
-from scripts.phase6_tables import REFUSALS
+from scripts.failure_tables import failure_types, load_labels, load_results
+from scripts.phase6_tables import (
+    AFTER,
+    BEFORE,
+    REFUSALS,
+    answers_of,
+    chosen_judge,
+    load_judge,
+)
 
 
 @pytest.mark.parametrize("name", ["standin_questions_v1.jsonl", "standin_questions_v2.jsonl"])
@@ -34,9 +42,32 @@ def test_the_diagnosis_covers_every_refusal_on_our_subjects():
     assert {r["question_id"] for r in found["rows"]} == refused
     assert found["provenance"]["git_dirty"] is False
     # Compared with the scores that the answers were refused on, not with a later search.
-    before = {r["question_id"]: r for r in load_results().values()}
+    before = answers_of(BEFORE)
     for row in found["rows"]:
         assert row["confidence"] == before[row["question_id"]]["confidence"]
     batch = load_answers("standin_questions_v2.jsonl")
     assert found["corpus_revision"] == batch["corpus_revision"]
     assert found["threshold"] == batch["config"]["min_confidence"]
+
+
+def test_a_second_search_changed_only_questions_without_an_answer():
+    """Otherwise the before and after would compare two sets of replies, not one change."""
+    before, after = answers_of(BEFORE), answers_of(AFTER)
+    assert list(before) == list(after)
+    for question, row in before.items():
+        if row["outcome"] == "answered":
+            assert after[question]["support"] == row["support"]
+            assert "searched_for" not in after[question]
+
+
+def test_the_judge_was_scored_on_every_labeled_answer():
+    results = load_results()
+    labels = {x["trace_id"]: x["verdict"] for x in load_labels()}
+    written = {t: v for t, v in labels.items() if results[t]["outcome"] == "answered"}
+    runs = load_judge("dev")
+    assert [r["version"] for r in runs] == ["v1", "v2", "v3"]
+    for found in runs:
+        assert {r["trace_id"]: r["sai"] for r in found["rows"]} == written
+        pairs = [(r["sai"] == "pass", r["passes"]) for r in found["rows"]]
+        assert agreement(pairs) == found["agreement"]
+    assert chosen_judge()["version"] == "v1"

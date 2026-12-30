@@ -1,0 +1,473 @@
+{
+  "provenance": {
+    "git_sha": "265f217c9d0330cb92d2135a4ad832b297cca107",
+    "git_dirty": false,
+    "started_at": "2026-12-30T07:53:03.429928+00:00"
+  },
+  "questions_from": "standin_questions_v1.jsonl",
+  "config": {
+    "id": "second_try_v1",
+    "passages": 8,
+    "min_confidence": 1.9,
+    "unsupported": "flag",
+    "writer": {
+      "name": "claude-sonnet-5-6",
+      "max_tokens": 4000,
+      "effort": "low"
+    },
+    "checker": {
+      "name": "claude-haiku-5-5",
+      "max_tokens": 1500,
+      "effort": "low"
+    },
+    "second_try": {
+      "name": "claude-haiku-5-5",
+      "max_tokens": 1500,
+      "effort": "low"
+    }
+  },
+  "answer_version": "a2af8972d8fe9bea",
+  "corpus_revision": "0b2e859f8534cc1b14882ba42127d8623525b765bb690ef025ef7bffa80249d4",
+  "summary": {
+    "questions": 40,
+    "written_by": {
+      "ai": 40
+    },
+    "outcomes": {
+      "answered": 24,
+      "no_match": 15,
+      "not_covered": 1
+    },
+    "answers": 24,
+    "sentences": 93,
+    "support": {
+      "supported": 80,
+      "unsupported": 13
+    },
+    "sentences_supported": 0.86,
+    "answers_fully_supported": 0.458,
+    "cost_usd": 0.0578,
+    "caveat": "Support was judged by a language model that has not been compared with human labels. Treat the shares as a rough signal, not a measurement."
+  },
+  "estimated_usd": 0.3137,
+  "charged_usd": 0.0578,
+  "rows": [
+    {
+      "question_id": "standin-covered-01",
+      "trace_id": "0ee1a9efdda74b91b4f919cb39d4134b",
+      "outcome": "answered",
+      "confidence": 2.312,
+      "support": [
+        "supported",
+        "supported",
+        "supported",
+        "supported"
+      ]
+    },
+    {
+      "question_id": "standin-covered-02",
+      "trace_id": "caee5dc27c784f7d8c11a5782a9d2a70",
+      "outcome": "answered",
+      "confidence": 2.988,
+      "support": [
+        "supported",
+        "supported",
+        "supported"
+      ]
+    },
+    {
+      "question_id": "standin-covered-03",
+      "trace_id": "32c5e9d973ea4067ae2b58584e584e1d",
+      "outcome": "answered",
+      "confidence": 2.092,
+      "support": [
+        "supported",
+        "supported",
+        "supported"
+      ],
+      "searched_for": "solid rocket motor nozzle erosion ablation throat recession during firing; solid rocket motor (SRM) nozzle throat erosion, ablative thermal protection, graphite and carbon-phenolic nozzle materials, chamber pressure and gas-phase particle impingement"
+    },
+    {
+      "question_id": "standin-covered-04",
+      "trace_id": "b9f0a7b146a04d5faa027ba31a3fdf0a",
+      "outcome": "answered",
+      "confidence": 2.818,
+      "support": [
+        "supported",
+        "supported",
+        "supported",
+        "supported",
+        "supported"
+      ]
+    },
+    {
+      "question_id": "standin-covered-05",
+      "trace_id": "1902dd24c0494941aee830bbfb2f9688",
+      "outcome": "answered",
+      "confidence": 2.344,
+      "support": [
+        "supported",
+        "supported",
+        "supported",
+        "supported"
+      ]
+    },
+    {
+      "question_id": "standin-covered-06",
+      "trace_id": "c7aa949bf4d1440ba2da640f275e0070",
+      "outcome": "answered",
+      "confidence": 2.5,
+      "support": [
+        "unsupported",
+        "supported",
+        "supported",
+        "supported"
+      ]
+    },
+    {
+      "question_id": "standin-covered-07",
+      "trace_id": "cff3c37ce5b5430cb1a6406e7681d185",
+      "outcome": "answered",
+      "confidence": 3.248,
+      "support": [
+        "supported",
+        "unsupported",
+        "supported",
+        "supported",
+        "supported"
+      ]
+    },
+    {
+      "question_id": "standin-covered-08",
+      "trace_id": "05bb629e4fa5496db7e6eabffd23f164",
+      "outcome": "answered",
+      "confidence": 2.848,
+      "support": [
+        "supported",
+        "supported",
+        "supported",
+        "supported",
+        "supported"
+      ]
+    },
+    {
+      "question_id": "standin-covered-09",
+      "trace_id": "684fe540b02d4828ac5d3839fbaf1525",
+      "outcome": "answered",
+      "confidence": 2.93,
+      "support": [
+        "supported",
+        "supported",
+        "unsupported",
+        "supported"
+      ]
+    },
+    {
+      "question_id": "standin-covered-10",
+      "trace_id": "e1d943100126476e909337bc15b53170",
+      "outcome": "answered",
+      "confidence": 2.99,
+      "support": [
+        "supported",
+        "supported",
+        "supported",
+        "supported"
+      ]
+    },
+    {
+      "question_id": "standin-covered-11",
+      "trace_id": "19f428eb58fa40fdb4498f4373d8affa",
+      "outcome": "answered",
+      "confidence": 3.273,
+      "support": [
+        "supported",
+        "unsupported",
+        "supported",
+        "supported"
+      ]
+    },
+    {
+      "question_id": "standin-covered-12",
+      "trace_id": "234409b530aa40068d85ca1ed496961f",
+      "outcome": "answered",
+      "confidence": 2.17,
+      "support": [
+        "unsupported",
+        "supported"
+      ],
+      "searched_for": "hybrid rocket motor paraffin fuel regression rate compared with conventional solid fuel propellant burning rate HTPB hydroxyl-terminated polybutadiene oxidizer-fuel hybrid propulsion combustion"
+    },
+    {
+      "question_id": "standin-covered-13",
+      "trace_id": "dfb08d6619954ffe80e1da4c4ec202f9",
+      "outcome": "answered",
+      "confidence": 3.045,
+      "support": [
+        "supported",
+        "supported",
+        "supported",
+        "supported",
+        "unsupported"
+      ]
+    },
+    {
+      "question_id": "standin-covered-14",
+      "trace_id": "6c1634abd4484afda046857e74ef473f",
+      "outcome": "answered",
+      "confidence": 2.113,
+      "support": [
+        "supported",
+        "supported",
+        "supported",
+        "supported",
+        "supported"
+      ],
+      "searched_for": "galvanic corrosion dissimilar metal contact spacecraft structures aluminum titanium stainless steel fasteners bimetallic coupling electrochemical series"
+    },
+    {
+      "question_id": "standin-covered-15",
+      "trace_id": "3e7df462fb674743aa1e432e4bd2f76c",
+      "outcome": "answered",
+      "confidence": 2.959,
+      "support": [
+        "supported",
+        "supported",
+        "supported",
+        "unsupported",
+        "supported"
+      ]
+    },
+    {
+      "question_id": "standin-covered-16",
+      "trace_id": "c84a70b4880842d291af3e8a49671692",
+      "outcome": "answered",
+      "confidence": 3.428,
+      "support": [
+        "unsupported",
+        "supported",
+        "supported"
+      ]
+    },
+    {
+      "question_id": "standin-covered-17",
+      "trace_id": "d9ba94325c714d9897e91a92f585e6b3",
+      "outcome": "no_match",
+      "confidence": 1.725,
+      "support": [],
+      "searched_for": "rocket launch pad flame deflector thermal protection exhaust plume heating base heat shield ablative coating launch vehicle aft-end thermal protection system TPS water-cooled deluge sound suppression"
+    },
+    {
+      "question_id": "standin-covered-18",
+      "trace_id": "8f0aeebfcce64159a70681d344028467",
+      "outcome": "answered",
+      "confidence": 2.615,
+      "support": [
+        "supported",
+        "supported",
+        "supported",
+        "unsupported"
+      ]
+    },
+    {
+      "question_id": "standin-covered-19",
+      "trace_id": "6ed7227f9b1b4f8083b21fdf5b83c968",
+      "outcome": "answered",
+      "confidence": 2.988,
+      "support": [
+        "supported",
+        "supported",
+        "supported",
+        "supported",
+        "unsupported"
+      ]
+    },
+    {
+      "question_id": "standin-covered-20",
+      "trace_id": "2aac937147e64e86a17f3ec964932fa3",
+      "outcome": "answered",
+      "confidence": 2.848,
+      "support": [
+        "supported",
+        "supported",
+        "unsupported",
+        "supported",
+        "supported"
+      ]
+    },
+    {
+      "question_id": "standin-covered-21",
+      "trace_id": "228fdb4119cf49879e9ad2f250152784",
+      "outcome": "answered",
+      "confidence": 2.164,
+      "support": [
+        "unsupported",
+        "supported"
+      ]
+    },
+    {
+      "question_id": "standin-covered-22",
+      "trace_id": "070e69b2beff45f2b7a4f6d9df25d492",
+      "outcome": "answered",
+      "confidence": 2.252,
+      "support": [
+        "supported",
+        "supported",
+        "supported"
+      ]
+    },
+    {
+      "question_id": "standin-covered-23",
+      "trace_id": "5ea2537864344abb960a8c378d7bdedb",
+      "outcome": "answered",
+      "confidence": 3.137,
+      "support": [
+        "supported",
+        "supported",
+        "supported"
+      ]
+    },
+    {
+      "question_id": "standin-covered-24",
+      "trace_id": "0fde2db81353465d94b6620538e1e218",
+      "outcome": "answered",
+      "confidence": 1.987,
+      "support": [
+        "unsupported",
+        "supported",
+        "supported",
+        "supported"
+      ],
+      "searched_for": "launch weather go/no-go criteria; launch weather constraints; Launch Commit Criteria (LCC) meteorological; surface wind, upper-level winds, lightning, precipitation, cloud ceiling, temperature constraints; Air Force Weather Agency (AFWA) launch weather forecast; Launch Weather Officer (LWO) assessment"
+    },
+    {
+      "question_id": "standin-outside-01",
+      "trace_id": "dd9520c8f9634359bc283a94485f63cc",
+      "outcome": "no_match",
+      "confidence": 1.519,
+      "support": [],
+      "searched_for": "Tripoli Rocketry Association high power rocketry Level 2 certification flight requirements documentation, Federal Aviation Administration (FAA) waiver, National Association of Rocketry (NAR) high power rocket motor impulse, launch safety and flight risk assessment forms"
+    },
+    {
+      "question_id": "standin-outside-02",
+      "trace_id": "614ca59a5b8d4f87b814da2ad6ed88ea",
+      "outcome": "no_match",
+      "confidence": 1.525,
+      "support": [],
+      "searched_for": "altimeter barometric pressure altitude sensor low-cost commercial off-the-shelf COTS under $100 procurement cost comparison"
+    },
+    {
+      "question_id": "standin-outside-03",
+      "trace_id": "90b44b259b564190b8c1234045f7531c",
+      "outcome": "no_match",
+      "confidence": 1.519,
+      "support": [],
+      "searched_for": "waterproofing sealing environmental protection electronics enclosures unmanned surface vehicle USV drone boat conformal coating potting ingress protection IP67 printed circuit board PCB moisture seal"
+    },
+    {
+      "question_id": "standin-outside-04",
+      "trace_id": "1eb9d25127844f40a4752c84ab217348",
+      "outcome": "no_match",
+      "confidence": 1.589,
+      "support": [],
+      "searched_for": "unmanned aircraft system UAS small unmanned aircraft operations without Federal Aviation Administration FAA waiver authorization visual line of sight VLOS airspace class G uncontrolled local airport field operations Part 107 regulations"
+    },
+    {
+      "question_id": "standin-outside-05",
+      "trace_id": "478fbbe36ecc4dadabedcd5ee4240e0a",
+      "outcome": "no_match",
+      "confidence": 1.721,
+      "support": [],
+      "searched_for": "three-dimensional printing additive manufacturing filament material selection for rocket nose cone fabrication thermoplastic polymer ABS PLA PETG polycarbonate nylon composite heat resistance ablative aerodynamic fairing"
+    },
+    {
+      "question_id": "standin-outside-06",
+      "trace_id": "7ba8e8d907ce4c789429a47e8e692603",
+      "outcome": "no_match",
+      "confidence": 1.249,
+      "support": [],
+      "searched_for": "NASA Student Launch Initiative (NSLI) competition scoring criteria points allocated to Technical Report written report deliverable"
+    },
+    {
+      "question_id": "standin-outside-07",
+      "trace_id": "7da14fd0ad2745e184e3782d0f02cfe2",
+      "outcome": "no_match",
+      "confidence": 0.644,
+      "support": [],
+      "searched_for": "pressure cooker rice cooking procedure, pressure cooking (PC) of rice grains, steam pressure vessel, cooking time, water-to-rice ratio, cooking temperature, boiling point elevation under pressure"
+    },
+    {
+      "question_id": "standin-outside-08",
+      "trace_id": "633a9e5323bb4d51b52a8f413122b997",
+      "outcome": "no_match",
+      "confidence": 0.889,
+      "support": [],
+      "searched_for": "hardware store Franklin Street closing time hours of operation retail hours"
+    },
+    {
+      "question_id": "standin-outside-09",
+      "trace_id": "f5552d34ae20424aa19bf04c686ed305",
+      "outcome": "answered",
+      "confidence": 2.002,
+      "support": [
+        "supported",
+        "supported"
+      ]
+    },
+    {
+      "question_id": "standin-outside-10",
+      "trace_id": "018eff448dc34cf698d4d5395501d3dc",
+      "outcome": "no_match",
+      "confidence": 1.146,
+      "support": [],
+      "searched_for": "warm-up protocol prior to 5 kilometer (5K) running race: dynamic stretching, cardiovascular activation, aerobic conditioning, pre-exercise warm-up, muscle temperature, physiological response"
+    },
+    {
+      "question_id": "standin-outside-11",
+      "trace_id": "c246fc60b3ff415b8ddf9a2c5cccce9f",
+      "outcome": "no_match",
+      "confidence": 0.737,
+      "support": [],
+      "searched_for": "basketball game final score winner NBA National Basketball Association competition results last night"
+    },
+    {
+      "question_id": "standin-outside-12",
+      "trace_id": "b442473890204e7482858d3edef0b50f",
+      "outcome": "no_match",
+      "confidence": 1.829,
+      "support": [],
+      "searched_for": "configuration management version control repository setup flight software source code Git GitHub flight software development configuration control CM software development environment"
+    },
+    {
+      "question_id": "standin-outside-13",
+      "trace_id": "ab2e8593eabe4403bbbe5cc8053637ce",
+      "outcome": "no_match",
+      "confidence": 1.445,
+      "support": [],
+      "searched_for": "university rocket club liability insurance general liability insurance product liability insurance student organization sounding rocket model rocketry range safety risk management coverage requirements"
+    },
+    {
+      "question_id": "standin-outside-14",
+      "trace_id": "258b087600e949f0a8a7388378f49a30",
+      "outcome": "not_covered",
+      "confidence": 1.937,
+      "support": [],
+      "searched_for": "corporate sponsorship solicitation funding partnership industry sponsor proposal grant agreement external funding acquisition NASA Space Act Agreement"
+    },
+    {
+      "question_id": "standin-outside-15",
+      "trace_id": "6c8e1f536742472b8c9968ce2dce95c9",
+      "outcome": "no_match",
+      "confidence": 1.288,
+      "support": [],
+      "searched_for": "epoxy adhesive brand comparison for bonding plywood fins; structural adhesive bond strength of epoxy resin to plywood fin joints in rocket or aerospace vehicle fin assembly"
+    },
+    {
+      "question_id": "standin-outside-16",
+      "trace_id": "56adacf00b7340dea8a294449b4db15a",
+      "outcome": "no_match",
+      "confidence": 1.164,
+      "support": [],
+      "searched_for": "laptop battery rapid discharge rate causes lithium-ion battery power consumption high-power draw central processing unit CPU graphics processing unit GPU display backlight power management battery state of charge"
+    }
+  ]
+}

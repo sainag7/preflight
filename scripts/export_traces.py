@@ -6,8 +6,9 @@ Open data/traces/label.html in a browser. It works offline and saves a labels fi
 labels/human/. The page leaves out what the checking model said: seeing its verdict first would
 pull your labels towards it, and those labels are what we will judge it by.
 
-`--again` makes data/traces/label_again.html instead: 20 results from the first round, to label a
-second time without seeing the first labels (EVAL.md).
+`--new-from results/answers/A.json B.json` makes data/traces/label_again.html for the second round
+(EVAL.md): 20 results from the first round, mixed with the written answers in those files that
+nobody has labeled. The page doesn't say which are which, or show any earlier label.
 """
 
 from __future__ import annotations
@@ -61,6 +62,35 @@ def choose_again(traces: Sequence[Trace], covered: set[str]) -> list[Trace]:
     return [t for t in order if t in picked]
 
 
+def choose_new(traces: Iterable[Trace], wanted: set[str], labeled: set[str]) -> list[Trace]:
+    """The written answers among `wanted` whose text wasn't labeled before, in a random order that
+    stays the same. A saved reply gives an old answer a new trace, so IDs alone can't tell.
+    """
+    found = [t for t in traces if t.outcome == "answered"]
+    seen = {_text(t) for t in found if t.trace_id in labeled}
+    new = {_text(t): t for t in found if t.trace_id in wanted and _text(t) not in seen}
+    order = sorted(new, key=lambda text: hashlib.sha256("\n".join(text).encode()).digest())
+    return [new[text] for text in order]
+
+
+def second_round(traces: Sequence[Trace], results: Sequence[Path]) -> list[Trace]:
+    labeled = labeled_traces()
+    sets = (load_questions(f) for f in sorted(EVALSETS.glob("standin_*.jsonl")))
+    covered = {q.question_id for qs in sets for q in qs if q.expected == "covered"}
+    first = choose([t for t in traces if t.trace_id in labeled], None, len(labeled))
+    wanted = {row["trace_id"] for f in results for row in json.loads(f.read_text())["rows"]}
+    both = [*choose_again(first, covered), *choose_new(traces, wanted, labeled)]
+    return sorted(both, key=lambda t: hashlib.sha256(f"mixed {t.trace_id}".encode()).digest())
+
+
+def labeled_traces() -> set[str]:
+    return {json.loads(line)["trace_id"] for line in LABELS.read_text().splitlines()}
+
+
+def _text(trace: Trace) -> tuple[str, ...]:
+    return (trace.query, *(s.text for s in (trace.answer.sentences if trace.answer else [])))
+
+
 def to_label(trace: Trace) -> dict[str, Any]:
     """What a labeler sees: everything except the machine's own verdicts."""
     number = {p.passage_id: n for n, p in enumerate(trace.passages, start=1)}
@@ -92,25 +122,20 @@ def main(argv: Sequence[str] | None = None) -> int:
     parser.add_argument("--traces", type=Path, default=TRACES)
     parser.add_argument("--written-by", choices=["ai", "stella", "people"])
     parser.add_argument("-n", type=int, default=100)
-    parser.add_argument("--again", action="store_true", help="the second round, 20 results")
+    parser.add_argument("--new-from", type=Path, nargs="+", metavar="RESULTS")
     args = parser.parse_args(argv)
     traces: Iterable[Trace] = TraceStore(args.traces)
-    if args.again:
-        labeled = {json.loads(line)["trace_id"] for line in LABELS.read_text().splitlines()}
-        traces = [t for t in traces if t.trace_id in labeled]
+    out = args.traces.parent
+    if args.new_from:
+        rows = second_round(list(traces), args.new_from)
+        file = out / "label_again.html"
+        file.write_text(page([to_label(t) for t in rows], "again"), encoding="utf-8")
+        print(f"{len(rows)} results to label: {file}")
+        return 0
     chosen = choose(traces, args.written_by, args.n)
     if not chosen:
         print("There are no answers to label yet.", file=sys.stderr)
         return 1
-    out = args.traces.parent
-    if args.again:
-        sets = (load_questions(f) for f in sorted(EVALSETS.glob("standin_*.jsonl")))
-        covered = {q.question_id for qs in sets for q in qs if q.expected == "covered"}
-        chosen = choose_again(chosen, covered)
-        file = out / "label_again.html"
-        file.write_text(page([to_label(t) for t in chosen], "again"), encoding="utf-8")
-        print(f"{len(chosen)} results to label again: {file}")
-        return 0
     lines = [t.model_dump_json() + "\n" for t in chosen]
     (out / "traces.jsonl").write_text("".join(lines), encoding="utf-8")
     (out / "label.html").write_text(page([to_label(t) for t in chosen]), encoding="utf-8")
