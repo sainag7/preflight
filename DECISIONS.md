@@ -234,3 +234,12 @@ The rule was committed before any score was seen (`EVAL.md`), and a test keeps t
 (`docs/RESULTS.md`). It limits wrong refusals and promises nothing about questions that NASA doesn't cover. Ordinary
 search shows its closest passages as before and doesn't use the threshold, because many off-topic questions scored
 just under it.
+
+## D-039: The LLM cap is $10, and Haiku does the search steps
+Sai set $10 for all LLM work together and chose `claude-haiku-5-5` for query rewriting and LLM reranking. This replaces the $0
+in D-025. Sonnet 5.6 writes answers and Haiku checks them, as in D-033. Paid runs on the 700 test questions need Sai's yes first.
+
+## D-040: Benchmark replies are saved in the repo by request
+D-008 says to commit the replies that a benchmark run used. Each is stored under the fingerprint of its exact request, with the
+reply and its cost but not the prompt. A rerun finds them there, so it needs no sign-in and costs nothing, and a changed
+prompt can't silently reuse an old reply. The manifest records what the replies cost when they were made.
