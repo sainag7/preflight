@@ -1,9 +1,11 @@
-"""What a batch of answers would cost, worked out before anything is spent."""
+"""What a batch of LLM calls would cost, worked out before anything is spent."""
 
 from __future__ import annotations
 
+import threading
 from collections.abc import Sequence
 from dataclasses import dataclass
+from typing import Any
 
 from preflight.config import AnswerConfig
 from preflight.generate import answer, verify
@@ -11,6 +13,7 @@ from preflight.generate.answer import MAX_SENTENCE_CHARS, MAX_SENTENCES
 from preflight.generate.answerer import Found
 from preflight.llm.budget import PRICES
 from preflight.llm.client import build_request, most_usd, request_bytes
+from preflight.schemas import LLMResponse
 
 # Guesses, to be replaced by real usage after the first paid run. English is about 3.5 bytes a
 # token on these models, and thinking counts as output.
@@ -48,6 +51,37 @@ def estimate(asked: Sequence[Found], config: AnswerConfig) -> Estimate:
         likely += SENTENCES * PRICES[config.checker.name].cost(_tokens(check), CHECKER_OUTPUT)
         most += most_usd(write) + MAX_SENTENCES * most_usd(worst)
     return Estimate(len(asked), len(asked) * (1 + SENTENCES), likely, most)
+
+
+class DryRun:
+    """Implements `LLMClient` without sending anything. Adds up what each call would cost.
+
+    Every reply is unusable, so a stage does what it does when a real one fails: it goes on
+    unchanged. The number of calls is therefore exact, and their prompts have the right size.
+    """
+
+    # A short query or a list of 20 numbers, and some thinking.
+    OUTPUT = 300
+
+    def __init__(self) -> None:
+        self.calls = 0
+        self.likely_usd = self.most_usd = 0.0
+        self._lock = threading.Lock()
+
+    def complete(self, **kwargs: Any) -> LLMResponse:
+        request = build_request(**kwargs)
+        with self._lock:
+            self.calls += 1
+            self.likely_usd += PRICES[request["model"]].cost(_tokens(request), self.OUTPUT)
+            self.most_usd += most_usd(request)
+        return LLMResponse(
+            text="",
+            model_id=request["model"],
+            stop_reason="dry_run",
+            input_tokens=0,
+            output_tokens=0,
+            cost_usd=0,
+        )
 
 
 def _tokens(request: dict[str, object]) -> int:

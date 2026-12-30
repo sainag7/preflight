@@ -16,6 +16,7 @@ from pydantic import Field, FiniteFloat
 
 from preflight.eval.metrics import mrr_at_k, ndcg_at_k, recall_at_k
 from preflight.eval.stats import bootstrap_ci
+from preflight.llm.record import FILE
 from preflight.manifest import write_manifest
 from preflight.retrieve.checks import check_ranking
 from preflight.schemas import Contract, Qrel, Query, QueryType, RetrievalResult, RunManifest
@@ -117,11 +118,14 @@ def evaluate(
     return Evaluation(metrics=metrics, per_query=rows)
 
 
-def write_run(manifest: RunManifest, evaluation: Evaluation, runs_dir: Path) -> Path:
-    """Save manifest.json, metrics.json and per_query.jsonl; return the run directory.
+def write_run(
+    manifest: RunManifest, evaluation: Evaluation, runs_dir: Path, replies: str = ""
+) -> Path:
+    """Save manifest.json, metrics.json and per_query.jsonl; return the run directory. A run that
+    used an LLM also saves its `replies`, so that it can be repeated (D-040).
 
     Files are written to a temporary directory that is renamed at the end, so a run
-    directory either has all three files or does not exist.
+    directory either has all its files or does not exist.
     """
     if manifest.config.get("id") != evaluation.metrics.config_id:
         raise ValueError("the manifest and the evaluation come from different configs")
@@ -136,6 +140,8 @@ def write_run(manifest: RunManifest, evaluation: Evaluation, runs_dir: Path) -> 
         (staged / "per_query.jsonl").write_text(
             "".join(row.model_dump_json() + "\n" for row in evaluation.per_query)
         )
+        if replies:
+            (staged / FILE).write_text(replies)
         staged.rename(run_dir)
     return run_dir
 

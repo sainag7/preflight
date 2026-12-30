@@ -71,6 +71,24 @@ class Reranker(Protocol):
 
 
 @runtime_checkable
+class BatchRewriter(Protocol):
+    """Optional for a rewriter that waits on a network, so a benchmark can overlap the waits.
+    Must return what `rewrite` would for each query, in order.
+    """
+
+    def rewrite_batch(self, queries: Sequence[Query]) -> list[list[str]]: ...
+
+
+@runtime_checkable
+class BatchReranker(Protocol):
+    """The same for a reranker."""
+
+    def rerank_batch(
+        self, queries: Sequence[Query], pools: Sequence[Sequence[Candidate]], k: int
+    ) -> list[list[Candidate]]: ...
+
+
+@runtime_checkable
 class LLMClient(Protocol):
     """Implementations cache on (model, system, prompt, schema, params) and check the
     budget *before* a call, raising instead of overspending.

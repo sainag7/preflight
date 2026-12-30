@@ -15,6 +15,10 @@ from typing import Any
 from preflight.schemas import LLMResponse
 
 
+def request_key(request: Mapping[str, Any]) -> str:
+    return hashlib.sha256(json.dumps(request, sort_keys=True).encode()).hexdigest()
+
+
 class DiskCache:
     def __init__(self, root: Path) -> None:
         self._root = root
@@ -37,5 +41,5 @@ class DiskCache:
         partial.rename(path)
 
     def _path(self, request: Mapping[str, Any]) -> Path:
-        key = hashlib.sha256(json.dumps(request, sort_keys=True).encode()).hexdigest()
+        key = request_key(request)
         return self._root / key[:2] / f"{key}.json"

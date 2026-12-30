@@ -4,6 +4,9 @@
         --split full --tuned-on none
 
 Commit first: a run from uncommitted code can't be reported, so this refuses to start one.
+
+A config that calls an LLM uses the replies saved in results/. If some are missing, this prints
+what they would cost and stops, unless you add --confirm-spend.
 """
 
 from __future__ import annotations
@@ -19,8 +22,9 @@ from preflight.eval.harness import evaluate, write_run
 from preflight.eval.splits import check_split, load_split
 from preflight.manifest import RunStart, build_manifest
 from preflight.paths import INDEX_DIR, RUNS_DIR, SPLITS_DIR, STELLA_DIR
-from preflight.retrieve.factory import build_pipeline, model_ids, shared_dataset
+from preflight.retrieve.factory import build_pipeline, model_ids, needs_llm, shared_dataset
 from scripts.download_stella import verify_files
+from scripts.llm_replies import open_client, print_price
 
 SPLIT_FILE = SPLITS_DIR / "stella_split_v2.json"
 
@@ -34,6 +38,7 @@ def main(argv: list[str]) -> int:
     parser.add_argument("--index-root", type=Path, default=INDEX_DIR)
     parser.add_argument("--runs-dir", type=Path, default=RUNS_DIR)
     parser.add_argument("--allow-dirty", action="store_true", help="for debugging only")
+    parser.add_argument("--confirm-spend", action="store_true", help="pay for missing replies")
     args = parser.parse_args(argv)
 
     start = RunStart.capture()
@@ -49,8 +54,15 @@ def main(argv: list[str]) -> int:
         keep = set(split.dev if args.split == "dev" else split.test)
         queries = [q for q in queries if q.query_id in keep]
 
-    pipeline, metas = build_pipeline(config, args.index_root)
-    evaluation = evaluate(pipeline.run_batch(queries), queries, qrels)
+    client, dry = (
+        open_client(confirm_spend=args.confirm_spend) if needs_llm(config) else (None, None)
+    )
+    pipeline, metas = build_pipeline(config, args.index_root, client)
+    results = pipeline.run_batch(queries)
+    if dry and dry.calls:
+        print_price(dry)
+        return 0
+    evaluation = evaluate(results, queries, qrels)
 
     manifest = build_manifest(
         start,
@@ -62,8 +74,9 @@ def main(argv: list[str]) -> int:
         command=shlex.join(["python", "-m", "scripts.run_eval", *argv]),
         indexes=metas,
         model_ids=model_ids(config),
+        llm_cost_usd=client.cost_usd if client else 0.0,
     )
-    run_dir = write_run(manifest, evaluation, args.runs_dir)
+    run_dir = write_run(manifest, evaluation, args.runs_dir, client.dump() if client else "")
     print(f"{run_dir}  reportable={manifest.is_reportable}")
     return 0
 

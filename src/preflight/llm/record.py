@@ -1,0 +1,85 @@
+"""Keeps the replies a benchmark run used, so anyone can repeat it without paying (D-040)."""
+
+from __future__ import annotations
+
+import json
+import threading
+from collections.abc import Callable, Iterable, Mapping
+from pathlib import Path
+from typing import Any
+
+from preflight.interfaces import LLMClient
+from preflight.llm.cache import request_key
+from preflight.llm.client import build_request
+from preflight.schemas import LLMResponse
+
+FILE = "replies.jsonl"
+
+
+class RecordedClient:
+    """Implements `LLMClient`. Answers from saved replies and asks the real client for the rest.
+
+    `make` builds that client only when something is missing, so a full replay needs no sign-in.
+    """
+
+    def __init__(self, make: Callable[[], LLMClient], saved: Mapping[str, LLMResponse]) -> None:
+        self._make = make
+        self._saved = saved
+        self._inner: LLMClient | None = None
+        self._lock = threading.Lock()
+        self.used: dict[str, LLMResponse] = {}
+
+    def complete(
+        self,
+        *,
+        model: str,
+        prompt: str,
+        system: str | None = None,
+        max_tokens: int,
+        schema: Mapping[str, Any] | None = None,
+        params: Mapping[str, Any] | None = None,
+    ) -> LLMResponse:
+        request: dict[str, Any] = {
+            "model": model,
+            "prompt": prompt,
+            "system": system,
+            "max_tokens": max_tokens,
+            "schema": schema,
+            "params": params,
+        }
+        key = request_key(build_request(**request))
+        if found := self._saved.get(key):
+            response = found.model_copy(update={"cache_hit": True})
+        else:
+            response = self._client().complete(**request)
+        with self._lock:
+            # Two threads that ask the same thing at once can get two replies. The first one stays.
+            return self.used.setdefault(key, response)
+
+    def _client(self) -> LLMClient:
+        with self._lock:
+            if self._inner is None:
+                self._inner = self._make()
+            return self._inner
+
+    @property
+    def cost_usd(self) -> float:
+        """What the replies cost when they were made, also when this time they were free."""
+        return sum(r.cost_usd for r in self.used.values())
+
+    def dump(self) -> str:
+        """One line per reply. The prompts hold passages of the corpus, so they are left out."""
+        return "".join(
+            json.dumps({"key": key} | response.model_dump(exclude={"cache_hit"})) + "\n"
+            for key, response in sorted(self.used.items())
+        )
+
+
+def load_replies(files: Iterable[Path]) -> dict[str, LLMResponse]:
+    """By request. If two files hold the same request, the first file wins, so sort them."""
+    found: dict[str, LLMResponse] = {}
+    for file in files:
+        for line in file.read_text().splitlines():
+            row = json.loads(line)
+            found.setdefault(row.pop("key"), LLMResponse.model_validate(row))
+    return found
