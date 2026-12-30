@@ -8,7 +8,8 @@
 | 3. Rewriting + reranking | Done, approved by Sai |
 | 4. Product + search app | Done, approved by Sai. LLIS is left out for now, by Sai's choice |
 | 5. Answers + traces | Code done, merge approved by Sai. Stand-in answers written. Labels and failure types done. Not finished: needs CAT-45's questions |
-| 6 to 8 | Not started |
+| 6. Judge + fix | Started |
+| 7 to 8 | Not started |
 
 ## Phase 0
 - [x] Private repo, `uv` project, pre-commit with secret scan, CI
@@ -93,7 +94,7 @@
 ## Decisions waiting for Sai
 - **Rewriting in the app:** off, and stays off unless Sai says otherwise. The test runs showed no reliable gain over what the app does now, and every search would go to an outside service.
 - **To finish Phase 5:** about 50 questions written by CAT-45 members (D-044).
-- **Before Phase 6:** whether refusing an off-topic question counts as a failure, and whether to label about 20 results again (D-045).
+- **For Phase 6:** about 20 labels again, without looking at the first round (D-046).
 - **LLIS:** reuse terms. No scraping until then.
 - **Two standards:** NASA-STD-8739.1 and 8739.4 have no release statement in the PDF, so only their scope is
   indexed (D-028). Sai can loosen that rule.

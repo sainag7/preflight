@@ -270,3 +270,9 @@ Sai provided `labels/human/answers-2026-12-30.jsonl` and, when asked, said that 
 of the 99 gaps between saved labels are under 3 seconds, which is too short to type the notes on the page. How they were entered isn't
 recorded. The file is kept unchanged, and a test checks that. **Suggested, not decided:** before Phase 6 uses these labels as the
 answer key, Sai labels about 20 results again without seeing the first labels, and we report how often the two agree.
+
+## D-046: How Phase 6 counts refusals and uses the labels
+Sai started Phase 6 on 2026-12-30 with two choices. Refusing an off-topic question isn't a failure, and Sai labels about 20 results a
+second time without seeing the first round. Sai's first labels are not edited: the 27 off-topic refusals are only counted apart. There is
+one judge, not two, because the top failure is a missing answer, which code can count. **Limit:** 44 labeled answers are far below the
+100 to 200 per judge that the spec asks for, so intervals will be wide.
