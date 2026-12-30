@@ -39,6 +39,9 @@ class Trace(Contract):
     corpus_revision: str
     candidates: list[Candidate]
     timings_ms: dict[str, float]
+    # Set if this was a second try, in other words than the question's.
+    searched_for: str | None = None
+    rewrite: LLMResponse | None = None
 
     # The rest is empty for a search without an answer.
     outcome: Outcome | None = None
@@ -62,7 +65,7 @@ class Trace(Contract):
     @property
     def cost_usd(self) -> float:
         """What this trace added to the bill. A reply from the cache was paid for earlier."""
-        replies = [self.written, *(c.response for c in self.checks)]
+        replies = [self.rewrite, self.written, *(c.response for c in self.checks)]
         return sum(r.cost_usd for r in replies if r and not r.cache_hit)
 
 

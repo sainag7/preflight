@@ -9,6 +9,7 @@ small. Resampling whole documents keeps related queries together.
 
 from __future__ import annotations
 
+import math
 from collections.abc import Sequence
 
 import numpy as np
@@ -78,6 +79,20 @@ def paired_permutation_test(
     tolerance = 1e-9 * np.abs(diffs).sum()
     extreme = int((np.abs(permuted) >= abs(observed) - tolerance).sum())
     return (extreme + 1) / (n_permutations + 1)
+
+
+def wilson(right: int, n: int, z: float = 1.96) -> tuple[float, float]:
+    """95% interval for a share of independent yes/no results.
+
+    Not a bootstrap: with 13 results and none wrong, every resample would also have none wrong, and
+    the interval would have no width.
+    """
+    if not 0 <= right <= n or n < 1:
+        raise ValueError(f"can't take a share of {right} out of {n}")
+    p, extra = right / n, z * z / n
+    middle = (p + extra / 2) / (1 + extra)
+    half = z * math.sqrt(p * (1 - p) / n + extra / (4 * n)) / (1 + extra)
+    return max(0.0, middle - half), min(1.0, middle + half)
 
 
 def _cluster_totals(

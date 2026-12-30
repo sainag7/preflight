@@ -1,0 +1,9 @@
+# default.yaml, plus a second search in NASA's words when the first leads to no answer (EVAL.md).
+# Only scripts/write_answers.py can run this. The app uses default.yaml.
+id: second_try_v1
+passages: 8
+min_confidence: 1.9
+unsupported: flag
+writer: {name: claude-sonnet-5-6, max_tokens: 4000, effort: low}
+checker: {name: claude-haiku-5-5, max_tokens: 1500, effort: low}
+second_try: {name: claude-haiku-5-5, max_tokens: 1500, effort: low}

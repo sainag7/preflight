@@ -42,13 +42,16 @@
 <script>
 "use strict";
 const TRACES = /*TRACES*/[];
+const ROUND = /*ROUND*/"label";
 const NO_ANSWER = {
   no_match: "No answer: search found nothing close enough.",
   not_covered: "No answer: the writer found none in these passages.",
   declined: "No answer: the model refused the question.",
 };
 const $ = (id) => document.getElementById(id);
-const key = (t) => "preflight-label-" + t.trace_id;
+// Each round has its own place, so a second round never shows the verdicts of the first.
+const PLACE = `preflight-${ROUND}-`;
+const key = (t) => PLACE + t.trace_id;
 const load = (t) => JSON.parse(localStorage.getItem(key(t)) ?? "null");
 let at = Math.max(0, TRACES.findIndex((t) => !load(t)?.verdict));
 
@@ -86,7 +89,7 @@ function show() {
 }
 // Everything ever labeled in this browser, so work survives a new page with other answers on it.
 function saved() {
-  return Object.keys(localStorage).filter((k) => k.startsWith("preflight-label-"))
+  return Object.keys(localStorage).filter((k) => k.startsWith(PLACE))
     .map((k) => JSON.parse(localStorage.getItem(k))).filter((l) => l.verdict || l.notes.trim());
 }
 function tally() {
@@ -109,7 +112,7 @@ $("save").onclick = () => {
   const rows = saved().map((label) => JSON.stringify(label) + "\n");
   const link = document.createElement("a");
   link.href = URL.createObjectURL(new Blob(rows, { type: "application/jsonl" }));
-  link.download = `answers-${new Date().toISOString().slice(0, 10)}.jsonl`;
+  link.download = `${ROUND === "label" ? "answers" : ROUND}-${new Date().toISOString().slice(0, 10)}.jsonl`;
   link.click();
 };
 show();

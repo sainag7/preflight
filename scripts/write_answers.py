@@ -23,11 +23,13 @@ from preflight.config import AnswerConfig
 from preflight.eval.grounding import summarize
 from preflight.eval.questions import Question, load_questions, sample_stella_dev
 from preflight.generate.answerer import Answerer, Found, version
+from preflight.generate.second_try import SecondTry
 from preflight.llm.budget import Budget
+from preflight.llm.cache import DiskCache
 from preflight.llm.client import AnthropicClient
 from preflight.llm.estimate import estimate
 from preflight.manifest import RunStart
-from preflight.paths import REPO_ROOT, TRACES
+from preflight.paths import DATA_DIR, REPO_ROOT, TRACES
 from preflight.trace.record import Trace
 from preflight.trace.store import TraceStore
 
@@ -59,12 +61,13 @@ def main(argv: Sequence[str] | None = None) -> int:
     config = AnswerConfig.from_yaml(args.config)
     service = SearchService.load(SEARCH_CONFIG)
     asked = [(q, service.prepare(q.text, config.passages).found) for q in questions]
-    reach = [f for _, f in asked if f.passages and f.confidence >= config.min_confidence]
+    far = sum(not f.passages or f.confidence < config.min_confidence for _, f in asked)
 
-    cost, budget = estimate(reach, config), Budget.from_env()
+    cost = estimate([f for _, f in asked], config, DiskCache(DATA_DIR / "llm" / "cache"))
+    budget = Budget.from_env()
     left = budget.cap_usd - budget.spent()
     print(
-        f"{len(asked)} questions, {len(asked) - len(reach)} without a close enough source\n"
+        f"{len(asked)} questions, {far} without a close enough source\n"
         f"about {cost.calls} calls, likely ${cost.likely_usd:.2f}, at most ${cost.most_usd:.2f} "
         "if no call has to be repeated\n"
         f"${left:.2f} left of the ${budget.cap_usd:.2f} cap"
@@ -77,7 +80,17 @@ def main(argv: Sequence[str] | None = None) -> int:
         return 1
 
     before = budget.spent()
-    traces = answer_all(Answerer(AnthropicClient.from_env(), config, TraceStore(TRACES)), asked)
+    client = AnthropicClient.from_env()
+    answerer = Answerer(client, config, TraceStore(TRACES))
+    traces = answer_all(answerer, asked)
+    if config.second_try:
+        again = SecondTry(
+            answerer,
+            client,
+            config.second_try,
+            lambda words: service.prepare(words, config.passages).found,
+        )
+        traces = again.run([(q, t) for (q, _), t in zip(asked, traces, strict=True)])
     out = {
         "provenance": {
             "git_sha": start.git_sha,
@@ -85,7 +98,7 @@ def main(argv: Sequence[str] | None = None) -> int:
             "started_at": start.started_at.isoformat(),
         },
         "questions_from": args.questions.name if args.questions else "stella_dev",
-        "config": config.model_dump(mode="json"),
+        "config": config.model_dump(mode="json", exclude_none=True),
         "answer_version": version(config),
         "corpus_revision": traces[0].corpus_revision,
         "summary": summarize(traces),
@@ -100,6 +113,7 @@ def main(argv: Sequence[str] | None = None) -> int:
                 "confidence": None if t.confidence is None else round(t.confidence, 3),
                 "support": [s.support for s in t.answer.sentences] if t.answer else [],
             }
+            | ({"searched_for": t.searched_for} if t.searched_for else {})
             for t in traces
         ],
     }

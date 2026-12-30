@@ -34,6 +34,9 @@ def load_writer() -> Writer | None:
     if float(os.environ.get(CAP_VARIABLE) or 0) <= 0:
         log.info("answers are off: there is no budget")
         return None
+    config = AnswerConfig.from_yaml(CONFIG)
+    if config.second_try:
+        raise ValueError("the app doesn't search twice, so its config must not ask for it")
     budget = Budget.from_env()
     if budget.spent() >= budget.cap_usd:
         log.info("answers are off: the budget is $%.2f", budget.cap_usd)
@@ -46,7 +49,7 @@ def load_writer() -> Writer | None:
     except NotSignedIn as error:
         log.warning("answers are off: %s", error)
         return None
-    return Answerer(client, AnswerConfig.from_yaml(CONFIG), TraceStore(TRACES))
+    return Answerer(client, config, TraceStore(TRACES))
 
 
 def view(trace: Trace, passages: Mapping[str, PassageView], *, done: bool) -> AnswerResponse:

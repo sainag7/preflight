@@ -112,6 +112,8 @@ class AnswerConfig(Contract):
     unsupported: Literal["flag", "drop"]
     writer: ModelConfig
     checker: ModelConfig
+    # Rewords a question that got no answer, for one more search. None means no second search.
+    second_try: ModelConfig | None = None
 
     @model_validator(mode="after")
     def _checks_with_another_model(self) -> Self:
@@ -121,7 +123,8 @@ class AnswerConfig(Contract):
 
     @property
     def config_hash(self) -> str:
-        return config_digest(self.model_dump(mode="json"))
+        # Without empty fields, so answers written before a field existed keep their version.
+        return config_digest(self.model_dump(mode="json", exclude_none=True))
 
     @classmethod
     def from_yaml(cls, path: str | Path) -> Self:

@@ -167,6 +167,14 @@ source in the collection that search misses, or is there none? Then we change on
 - The same stand-in questions are used before and after, and the fix is built on them, so the gain will look better than it is. CAT-45's
   questions are the fair test, once they exist.
 
+**The fix, fixed before any reply was seen.** When a question gets no answer, Haiku 5.5 rewords it in NASA's terms, with the "terms" prompt
+that Phase 3 already used, and we search once more with those words. The cut-off (1.9) and the writer's own check stay the same, and the
+writer sees the question as it was asked. Questions that already got an answer are left alone. We didn't lower the cut-off instead,
+because off-topic questions score about as high as the refused ones. Settings: `configs/answers/second_try.yaml`.
+- Both runs use all 100 stand-in questions. First tries come from the saved replies, so only second tries can differ.
+- Sai labels the new answers without knowing that they come from a second try. The same labels are the judge's test set, so the judge's
+  prompt has to be fixed first. There may be only a few, and then the intervals will be wide.
+
 **A check in CI** fails if the share of supported sentences in the committed answers falls below a floor that Sai agrees to.
 
 ## What counts as a reportable number
