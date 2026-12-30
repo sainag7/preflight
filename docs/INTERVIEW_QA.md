@@ -102,8 +102,7 @@ I don't know. Size isn't the only difference: the models were trained on differe
 instead of assuming that bigger is better.
 
 **6. What is missing from this phase?**
-Query rewriting and reranking with an LLM. They cost money and the budget was zero. The client and its
-spending cap exist, but it has never made a real call.
+Scores for query rewriting and reranking with an LLM. The code exists, but it has never made a real call.
 
 ## Phase 4
 

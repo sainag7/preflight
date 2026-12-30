@@ -50,7 +50,7 @@
   Among them were the ledger's lock and the reranker's pinned version. Tests now catch all ten.
 - **The first spending guard.** We said its total could never be too low. The review showed that it could:
   server errors and unreadable replies were recorded as free. It had never made a real call. Fixed.
-- **Query rewriting and LLM reranking** were not tried. The LLM budget is $0.
+- **Query rewriting and LLM reranking** have no results yet. The code has not run with a real model.
 
 ## Phase 4
 - **Section labels for reports.** Headings in reports follow no common style. We missed many, so passages from the
@@ -78,7 +78,7 @@
   home page were picked from the ones that worked.
 
 ## Phase 5
-- **No real answers.** The LLM budget is $0, so the code has run only with fake replies. The grounding rate, the labels
+- **No real answers.** The code has run only with fake replies. The grounding rate, the labels
   and the failure taxonomy that this phase should end with don't exist yet.
 - **The first cost estimate was too low.** It assumed at most six sentences, but nothing enforced that. A long answer
   could have cost several times what the script promised, though never more than the cap.

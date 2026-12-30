@@ -97,7 +97,7 @@ caffeinate -is uv run python -m scripts.build_dense --model arctic-embed-l-v2.0 
 ## Phase 3: a slower, closer second look
 
 **What exists.** A cross-encoder reranker that runs on this Mac, a latency script, and an LLM client that
-can't spend more than a cap. The cap is $0 for now, so query rewriting and LLM reranking are not built.
+can't spend more than a cap. Query rewriting and LLM reranking are built but have not run with a real model yet.
 
 **How a reranked search works**
 1. The first stage (BM25 or the hybrid) finds candidates as before.
@@ -124,7 +124,15 @@ can't spend more than a cap. The cap is $0 for now, so query rewriting and LLM r
   nothing reliable on top.
 - **It costs about a second per search on this Mac,** nearly all of it in the cross-encoder. The hybrid takes
   several times as long, because dense search reads every vector from disk.
-- **Still missing:** query rewriting and LLM reranking.
+- **Still missing:** scores for query rewriting and LLM reranking.
+
+**The two LLM steps**
+- **Rewriting** (`retrieve/rewrite.py`) asks for one better search query. BM25 searches with both, and `rewrite_share` in the
+  fusion settings says how much the rewrite counts. If the reply can't be used, the original counts in full.
+- **LLM reranking** (`retrieve/listwise.py`) shows the model 20 passages at a time and gets an order back. It starts at the
+  bottom of the list, and the windows overlap, so a good passage can climb. Missing or invented numbers are repaired.
+- **Saved replies** (`llm/record.py`). Each run saves the replies it used, stored by a fingerprint of the request. A rerun
+  uses those and needs no sign-in. Without `--confirm-spend`, a script only counts the missing calls and prints the price.
 
 ## Phase 4: documents a rocket team can search
 
@@ -157,7 +165,7 @@ CAT-45's own questions, collected before anyone sees the app's answers.
 ## Phase 5: written answers you can check
 
 **What exists.** Code that writes a short answer from the passages search found, checks each sentence, and saves
-everything for study. It has run only with fake replies, because the budget is $0.
+everything for study. It has run only with fake replies so far.
 
 **From a question to an answer**
 1. `api/service.py` searches as usual and keeps the best 8 passages.

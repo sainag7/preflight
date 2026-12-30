@@ -243,7 +243,7 @@ Run `20261227T035619Z-hybrid_normalized_avg-full-33a09a`, commit `83c1648`. **Ca
 
 The question was whether a cross-encoder, which reads the query and a passage together, improves the order.
 Everything here runs locally. The rules and test comparisons were written in `EVAL.md` before any reranker
-score existed. **Not done:** query rewriting and LLM reranking, because the LLM budget is $0 for now.
+score existed. **Not done:** query rewriting and LLM reranking, because no model has been called yet.
 
 **Tuning, on dev only.** nDCG@10 by the cross-encoder's share of the final score. Bold marks the choice for
 each starting point. The last number in a row's name is how many passages the model reads:
@@ -372,7 +372,7 @@ nDCG@10 0.919 [0.904, 0.934], run `20261227T101915Z-rerank_hybrid-full-0583d5`.
 <!-- /generated:rerank-hybrid-full -->
 
 ## Written answers
-**No answer has been written by a model yet,** because the LLM budget is $0. So there is no grounding rate.
+**No answer has been written by a model yet,** so there is no grounding rate.
 
 **When we say "no source found".** The rule was fixed in `EVAL.md` before any score was seen. The STELLA rows count
 only questions whose right passage was among the top 8, so every refusal there is a mistake:

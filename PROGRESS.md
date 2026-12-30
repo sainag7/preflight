@@ -5,9 +5,9 @@
 | 0. Scaffold + recon | Done, approved by Sai |
 | 1. Baseline | Done, approved by Sai |
 | 2. Dense search + fusion | Done, approved by Sai |
-| 3. Rewriting + reranking | Local parts done, approved by Sai. LLM parts not started: the budget is $0 |
+| 3. Rewriting + reranking | Local parts done, approved by Sai. LLM parts built, not run yet: they need an API sign-in |
 | 4. Product + search app | Done, approved by Sai. LLIS is left out for now, by Sai's choice |
-| 5. Answers + traces | Code done, merge approved by Sai. Not finished: no real answers yet, because the budget is $0 |
+| 5. Answers + traces | Code done, merge approved by Sai. Not finished: no real answers yet, because there is no API sign-in |
 | 6 to 8 | Not started |
 
 ## Phase 0
@@ -54,8 +54,9 @@
 - [x] Latency per stage, disk and cost measured
 - [x] LLM client with a spending cap, a ledger and a cache. Never called for real
 - [x] Independent review: results reproduced with separate code; findings closed (`docs/REVIEWS/phase-3.md`)
-- [ ] **Query rewriting (rung 3): not done.** Needs an LLM budget
-- [ ] **LLM reranking (rung 5): not done.** Needs an LLM budget
+- [x] Plan for the LLM steps committed before any reply existed (`EVAL.md`)
+- [ ] **Query rewriting (rung 3): built, not run.** Needs an API sign-in
+- [ ] **LLM reranking (rung 5): built, not run.** Needs an API sign-in, then Sai's yes before the paid test runs
 - [x] Sai approved the local parts
 
 ## Phase 4
@@ -75,7 +76,7 @@
 - [x] `/answer` in the API and the answer panel on the website. Hidden while the budget is $0
 - [x] Batch script that prints the cost first and spends only when told to
 - [x] Independent review; findings closed, with what was left listed (`docs/REVIEWS/phase-5.md`)
-- [ ] **Real answers: none written.** Needs an LLM budget and an API sign-in
+- [ ] **Real answers: none written.** Needs an API sign-in
 - [ ] **Grounding rate: none.** Needs real answers
 - [ ] **CAT-45's questions.** Needs about 50, from Sai
 - [ ] **About 100 labeled traces and the failure taxonomy.** Needs all of the above, then Sai
@@ -83,8 +84,9 @@
 - [ ] Sai approves the finished phase
 
 ## Decisions waiting for Sai
-- **To finish Phase 5:** an LLM budget above $0, an API sign-in, the writer model (D-033), and about 50 CAT-45 questions.
-- **To finish Phase 3:** the same budget and sign-in, or a decision to leave the LLM parts out.
+- **For both phases:** an API sign-in on this Mac. The cap is set to $10 (D-039).
+- **To finish Phase 5:** about 50 CAT-45 questions. Stand-in answers come first, by Sai's choice.
+- **To finish Phase 3:** a yes to the paid test runs, once dev results exist.
 - **LLIS:** reuse terms. No scraping until then.
 - **Two standards:** NASA-STD-8739.1 and 8739.4 have no release statement in the PDF, so only their scope is
   indexed (D-028). Sai can loosen that rule.
@@ -92,5 +94,5 @@
   (D-028).
 
 ## Next
-Finish Phase 5 once there is a budget and questions. Phase 6 checks the judge against Sai's labels, so it can't start
+Once there is a sign-in: one paid question, then the stand-in answers, then rewriting and LLM reranking on dev. Phase 6 checks the judge against Sai's labels, so it can't start
 before those labels exist. It starts only when Sai says so.
