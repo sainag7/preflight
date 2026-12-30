@@ -157,6 +157,15 @@ def test_a_paid_run_needs_consent_and_can_then_be_repeated_for_free(
     assert "Nothing was sent" in capsys.readouterr().out
     assert (llm.calls, list(fake_benchmark.glob("*listwise*"))) == ([], [])
 
+    # If nothing usable comes back, the scores would be BM25's under the LLM's name.
+    declined = ScriptedLLM(**{"claude-haiku-5-5": [reply(None, "refusal")]})
+    monkeypatch.setattr(llm_replies.AnthropicClient, "from_env", lambda: declined)
+    with pytest.raises(SystemExit):
+        run_eval.main([*args, "--confirm-spend"])
+    assert declined.calls
+    assert list(fake_benchmark.glob("*listwise*")) == []
+
+    monkeypatch.setattr(llm_replies.AnthropicClient, "from_env", lambda: llm)
     assert run_eval.main([*args, "--confirm-spend"]) == 0
     (paid,) = fake_benchmark.glob("*listwise*")
     manifest = RunManifest.model_validate_json((paid / "manifest.json").read_text())
