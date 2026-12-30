@@ -1,0 +1,658 @@
+{
+  "provenance": {
+    "git_sha": "5d87b1a4b9396e532d40469dcccc25ed14060e36",
+    "git_dirty": false,
+    "started_at": "2026-12-30T07:55:54.735012+00:00"
+  },
+  "questions_from": "standin_questions_v2.jsonl",
+  "config": {
+    "id": "second_try_v1",
+    "passages": 8,
+    "min_confidence": 1.9,
+    "unsupported": "flag",
+    "writer": {
+      "name": "claude-sonnet-5-6",
+      "max_tokens": 4000,
+      "effort": "low"
+    },
+    "checker": {
+      "name": "claude-haiku-5-5",
+      "max_tokens": 1500,
+      "effort": "low"
+    },
+    "second_try": {
+      "name": "claude-haiku-5-5",
+      "max_tokens": 1500,
+      "effort": "low"
+    }
+  },
+  "answer_version": "a2af8972d8fe9bea",
+  "corpus_revision": "0b2e859f8534cc1b14882ba42127d8623525b765bb690ef025ef7bffa80249d4",
+  "summary": {
+    "questions": 60,
+    "written_by": {
+      "ai": 60
+    },
+    "outcomes": {
+      "not_covered": 12,
+      "answered": 29,
+      "no_match": 19
+    },
+    "answers": 29,
+    "sentences": 117,
+    "support": {
+      "supported": 106,
+      "unsupported": 11
+    },
+    "sentences_supported": 0.906,
+    "answers_fully_supported": 0.69,
+    "cost_usd": 0.1613,
+    "caveat": "Support was judged by a language model that has not been compared with human labels. Treat the shares as a rough signal, not a measurement."
+  },
+  "estimated_usd": 0.5619,
+  "charged_usd": 0.1613,
+  "rows": [
+    {
+      "question_id": "standin2-covered-01",
+      "trace_id": "826c86aa1f1b4b469d094b1c1aca1a62",
+      "outcome": "not_covered",
+      "confidence": 1.951,
+      "support": [],
+      "searched_for": "bolt preload torque specification motor retainer fastener clamp load preload tension rocket engine motor case retention bolted joint"
+    },
+    {
+      "question_id": "standin2-covered-02",
+      "trace_id": "205fa5ea678f49d0a976f661c8c7d2c9",
+      "outcome": "answered",
+      "confidence": 2.633,
+      "support": [
+        "supported",
+        "supported",
+        "supported",
+        "supported",
+        "supported"
+      ]
+    },
+    {
+      "question_id": "standin2-covered-03",
+      "trace_id": "9a010241723e4bc8b4dee40e43e22cd1",
+      "outcome": "no_match",
+      "confidence": 1.548,
+      "support": [],
+      "searched_for": "fin can root crack post-landing failure analysis fin attachment joint stress corrosion fatigue crack rocket vehicle recovery hard landing"
+    },
+    {
+      "question_id": "standin2-covered-04",
+      "trace_id": "9204c77f388445b7a778322c57fbf0bb",
+      "outcome": "no_match",
+      "confidence": 1.725,
+      "support": [],
+      "searched_for": "fin flutter prediction aeroelastic instability boundary flutter speed determination control surface flutter analysis subsonic supersonic flight vehicle fins empennage stiffness divergence"
+    },
+    {
+      "question_id": "standin2-covered-05",
+      "trace_id": "6382f56a63ab4bd0af809b4e3fa680ac",
+      "outcome": "no_match",
+      "confidence": 1.506,
+      "support": [],
+      "searched_for": "carbon fiber reinforced polymer (CFRP) versus glass fiber reinforced polymer (GFRP) composite airframe structure comparison, specific strength, specific stiffness, weight savings, aircraft primary structure"
+    },
+    {
+      "question_id": "standin2-covered-06",
+      "trace_id": "12941c72cb51464d99fc48c2a2f2b81d",
+      "outcome": "answered",
+      "confidence": 2.057,
+      "support": [
+        "unsupported",
+        "supported",
+        "supported",
+        "supported",
+        "supported"
+      ],
+      "searched_for": "adhesive bond joint structural qualification testing epoxy adhesive lap shear strength mechanical test verification margin of safety bonded joint"
+    },
+    {
+      "question_id": "standin2-covered-07",
+      "trace_id": "2437241503954044ae3d70a4fad2fbc2",
+      "outcome": "answered",
+      "confidence": 2.066,
+      "support": [
+        "supported",
+        "supported",
+        "supported"
+      ]
+    },
+    {
+      "question_id": "standin2-covered-08",
+      "trace_id": "ab72cee914e34b01bc3e9ad84e2beba8",
+      "outcome": "answered",
+      "confidence": 2.309,
+      "support": [
+        "supported",
+        "supported",
+        "supported",
+        "supported"
+      ]
+    },
+    {
+      "question_id": "standin2-covered-09",
+      "trace_id": "0319623e95594a9695129db06e453017",
+      "outcome": "answered",
+      "confidence": 3.6,
+      "support": [
+        "supported",
+        "supported",
+        "supported",
+        "supported"
+      ]
+    },
+    {
+      "question_id": "standin2-covered-10",
+      "trace_id": "e735ddcd42704f009732af3312ad03d7",
+      "outcome": "not_covered",
+      "confidence": 2.0,
+      "support": [],
+      "searched_for": "reusability of threaded fasteners bolts after spaceflight, reuse criteria, preload retention, torque-tension relationship, fatigue and inspection after flight, space shuttle or launch vehicle hardware refurbishment and recertification"
+    },
+    {
+      "question_id": "standin2-covered-11",
+      "trace_id": "d34b13666f9e48b4a9f90dc79d7d8c4c",
+      "outcome": "answered",
+      "confidence": 3.152,
+      "support": [
+        "supported",
+        "supported",
+        "supported",
+        "supported",
+        "supported"
+      ]
+    },
+    {
+      "question_id": "standin2-covered-12",
+      "trace_id": "b7a3c8124e0b436d903eb25cb20cfa52",
+      "outcome": "answered",
+      "confidence": 3.365,
+      "support": [
+        "supported",
+        "supported",
+        "supported",
+        "unsupported"
+      ]
+    },
+    {
+      "question_id": "standin2-covered-13",
+      "trace_id": "a289a3eeaba745f6960441c2f5e7ed94",
+      "outcome": "answered",
+      "confidence": 3.219,
+      "support": [
+        "supported",
+        "supported",
+        "supported"
+      ]
+    },
+    {
+      "question_id": "standin2-covered-14",
+      "trace_id": "c274f38824514f4099d851b6b215c9dd",
+      "outcome": "not_covered",
+      "confidence": 1.904,
+      "support": [],
+      "searched_for": "pressure vessel tank hydrostatic proof test passed with minor dent local deformation structural integrity fatigue fracture safety assessment damage tolerance"
+    },
+    {
+      "question_id": "standin2-covered-15",
+      "trace_id": "6900447f9daf4c34bd723405be5f981a",
+      "outcome": "answered",
+      "confidence": 2.869,
+      "support": [
+        "supported",
+        "supported",
+        "supported",
+        "supported"
+      ]
+    },
+    {
+      "question_id": "standin2-covered-16",
+      "trace_id": "c4b466c678b14a0fa971a0bef46cedfd",
+      "outcome": "not_covered",
+      "confidence": 2.312,
+      "support": [],
+      "searched_for": "solid rocket motor ignition transient chuffing pressure spike prior to main ignition cause, SRM ignition delay, igniter, propellant grain combustion instability, ignition overpressure"
+    },
+    {
+      "question_id": "standin2-covered-17",
+      "trace_id": "400e436effff400fab7a86837d56592b",
+      "outcome": "answered",
+      "confidence": 2.311,
+      "support": [
+        "supported",
+        "supported",
+        "supported",
+        "supported"
+      ]
+    },
+    {
+      "question_id": "standin2-covered-18",
+      "trace_id": "a218c25bbdd54c96811e87fbf9a46cf4",
+      "outcome": "answered",
+      "confidence": 2.188,
+      "support": [
+        "unsupported",
+        "unsupported",
+        "supported",
+        "unsupported"
+      ],
+      "searched_for": "rocket engine nozzle expansion ratio selection for multi-altitude operation, ascent trajectory, ambient pressure variation, optimum expansion ratio, altitude compensation, area ratio, exit pressure matching, specific impulse, sea level and vacuum performance, altitude-compensating nozzle design, launch vehicle propulsion"
+    },
+    {
+      "question_id": "standin2-covered-19",
+      "trace_id": "390f04eba64740c8a1fa5364056b0fc7",
+      "outcome": "not_covered",
+      "confidence": 2.264,
+      "support": [],
+      "searched_for": "nozzle throat diameter increase after solid rocket motor firing, throat erosion rate, nozzle throat area change, ablative nozzle erosion, expected normal throat erosion in solid rocket motor nozzle post-fire inspection"
+    },
+    {
+      "question_id": "standin2-covered-20",
+      "trace_id": "ed0e014d52e54b2ca4529316d2dae9b9",
+      "outcome": "answered",
+      "confidence": 2.793,
+      "support": [
+        "supported",
+        "supported",
+        "supported"
+      ]
+    },
+    {
+      "question_id": "standin2-covered-21",
+      "trace_id": "c21b30de84224db29e260dd2259d4b84",
+      "outcome": "answered",
+      "confidence": 2.008,
+      "support": [
+        "supported",
+        "supported",
+        "supported",
+        "supported",
+        "supported"
+      ],
+      "searched_for": "solid rocket motor case burnthrough prevention near nozzle entrance region; insulation liner thermal protection system (TPS) nozzle throat erosion, case-bonded insulation, ablative liner, nozzle inlet thermal barrier, motor casing burn-through avoidance"
+    },
+    {
+      "question_id": "standin2-covered-22",
+      "trace_id": "5f74c174f1a540b1a7888611bcfee29b",
+      "outcome": "answered",
+      "confidence": 2.375,
+      "support": [
+        "supported",
+        "supported",
+        "supported",
+        "unsupported"
+      ],
+      "searched_for": "O-ring erosion burn-through damage static firing test rocket motor joint seal assessment O-ring (O-ring) hot gas leakage static fire"
+    },
+    {
+      "question_id": "standin2-covered-23",
+      "trace_id": "15213a027e3f485ea2fb6ea624d57f25",
+      "outcome": "no_match",
+      "confidence": 1.538,
+      "support": [],
+      "searched_for": "O-ring seal gland compression squeeze percentage O-ring cross-section deformation design guidelines static seal O-ring compression set"
+    },
+    {
+      "question_id": "standin2-covered-24",
+      "trace_id": "a83134b98e904efea1afc0903ff4fe3b",
+      "outcome": "answered",
+      "confidence": 2.33,
+      "support": [
+        "supported",
+        "supported",
+        "supported",
+        "supported"
+      ]
+    },
+    {
+      "question_id": "standin2-covered-25",
+      "trace_id": "bb827d7724c24360aa64d2bdebad29e1",
+      "outcome": "answered",
+      "confidence": 2.377,
+      "support": [
+        "supported",
+        "supported",
+        "supported"
+      ]
+    },
+    {
+      "question_id": "standin2-covered-26",
+      "trace_id": "ca93ff00bee141b4a65e379edf893056",
+      "outcome": "answered",
+      "confidence": 3.826,
+      "support": [
+        "supported",
+        "supported",
+        "supported"
+      ]
+    },
+    {
+      "question_id": "standin2-covered-27",
+      "trace_id": "1ff87377abc2447995db6aa850924685",
+      "outcome": "answered",
+      "confidence": 2.652,
+      "support": [
+        "supported",
+        "supported",
+        "supported",
+        "unsupported",
+        "supported"
+      ]
+    },
+    {
+      "question_id": "standin2-covered-28",
+      "trace_id": "6cb04199794843b6841b8c8cf025c43c",
+      "outcome": "answered",
+      "confidence": 1.92,
+      "support": [
+        "supported",
+        "supported",
+        "unsupported",
+        "supported"
+      ]
+    },
+    {
+      "question_id": "standin2-covered-29",
+      "trace_id": "269391bf45f146cf954a3ab9e0f90f25",
+      "outcome": "answered",
+      "confidence": 2.184,
+      "support": [
+        "supported",
+        "supported",
+        "supported",
+        "supported"
+      ]
+    },
+    {
+      "question_id": "standin2-covered-30",
+      "trace_id": "1e0d6dff0ee042a990d2b27c282f2a94",
+      "outcome": "no_match",
+      "confidence": 1.414,
+      "support": [],
+      "searched_for": "pressure regulator freezing malfunction during cold flow test, cryogenic gas flow regulator ice formation, moisture condensation and icing, flow control valve blockage, root cause analysis (RCA), low temperature operation"
+    },
+    {
+      "question_id": "standin2-covered-31",
+      "trace_id": "80c05f516fca4f7c89439a5e4326f075",
+      "outcome": "answered",
+      "confidence": 2.217,
+      "support": [
+        "supported",
+        "supported",
+        "supported",
+        "supported"
+      ]
+    },
+    {
+      "question_id": "standin2-covered-32",
+      "trace_id": "81dd9ce637e64d0ab27f30eaface3438",
+      "outcome": "answered",
+      "confidence": 2.305,
+      "support": [
+        "supported",
+        "supported",
+        "supported",
+        "supported"
+      ],
+      "searched_for": "static fire test thrust curve noise reduction filtering signal conditioning load cell data smoothing rocket motor hot-fire thrust measurement noise mitigation"
+    },
+    {
+      "question_id": "standin2-covered-33",
+      "trace_id": "d125ff5ca1f24260be65ff37c2058d92",
+      "outcome": "answered",
+      "confidence": 3.043,
+      "support": [
+        "unsupported",
+        "supported",
+        "supported",
+        "supported",
+        "supported"
+      ]
+    },
+    {
+      "question_id": "standin2-covered-34",
+      "trace_id": "665fc163063a4b4681237f6d4914fed1",
+      "outcome": "no_match",
+      "confidence": 1.616,
+      "support": [],
+      "searched_for": "model rocket weathercocking off launch rail; launch rail exit velocity; wind-induced angle of attack; center of pressure and center of gravity static margin; fin alignment, fin cant, and stability correction for launch rail departure"
+    },
+    {
+      "question_id": "standin2-covered-35",
+      "trace_id": "4967ad3c0a36489ba90fbf2ed03ccf72",
+      "outcome": "not_covered",
+      "confidence": 1.956,
+      "support": [],
+      "searched_for": "stability margin excessive static stability dynamic stability over-stabilized aircraft control response handling qualities flight control system stability augmentation SAS limits"
+    },
+    {
+      "question_id": "standin2-covered-36",
+      "trace_id": "e87e2559fa074f6f9633a30c6cc2a4a6",
+      "outcome": "answered",
+      "confidence": 2.463,
+      "support": [
+        "supported",
+        "supported",
+        "unsupported",
+        "supported",
+        "supported"
+      ]
+    },
+    {
+      "question_id": "standin2-covered-37",
+      "trace_id": "9f93717ed2434e5fb244e155a5e2fdbc",
+      "outcome": "answered",
+      "confidence": 2.594,
+      "support": [
+        "supported",
+        "supported",
+        "supported"
+      ]
+    },
+    {
+      "question_id": "standin2-covered-38",
+      "trace_id": "507da45035a040f28f40cebadc9ce82c",
+      "outcome": "not_covered",
+      "confidence": 1.964,
+      "support": [],
+      "searched_for": "nose cone stagnation temperature aerodynamic heating Mach 2 supersonic flight thermal analysis leading edge heat transfer"
+    },
+    {
+      "question_id": "standin2-covered-39",
+      "trace_id": "5139023ed58a4e89b2813ff5f7c87558",
+      "outcome": "no_match",
+      "confidence": 1.594,
+      "support": [],
+      "searched_for": "avionics bay ventilation holes vent hole sizing requirements pressure equalization rocket airframe compartment venting area"
+    },
+    {
+      "question_id": "standin2-covered-40",
+      "trace_id": "d15e048af6ef4a98b076f6557af78a1f",
+      "outcome": "answered",
+      "confidence": 2.637,
+      "support": [
+        "supported",
+        "supported",
+        "supported",
+        "supported"
+      ]
+    },
+    {
+      "question_id": "standin2-covered-41",
+      "trace_id": "8948a958e3e94774aed6ac946598088d",
+      "outcome": "answered",
+      "confidence": 2.467,
+      "support": [
+        "supported",
+        "supported",
+        "supported",
+        "supported",
+        "supported"
+      ]
+    },
+    {
+      "question_id": "standin2-covered-42",
+      "trace_id": "e9435d9433714ae888d87606b8417d52",
+      "outcome": "no_match",
+      "confidence": 1.291,
+      "support": [],
+      "searched_for": "crimp termination electrical connector contact retention pull-out force aerospace wiring harness flight vibration reliability crimp tool pin insertion extraction force spacecraft avionics"
+    },
+    {
+      "question_id": "standin2-covered-43",
+      "trace_id": "874cbe2ba87f4155a4500d6be512be70",
+      "outcome": "answered",
+      "confidence": 1.967,
+      "support": [
+        "supported",
+        "unsupported",
+        "supported",
+        "supported"
+      ]
+    },
+    {
+      "question_id": "standin2-covered-44",
+      "trace_id": "8792b2fee26c4dbeacabf702dbca9757",
+      "outcome": "no_match",
+      "confidence": 1.838,
+      "support": [],
+      "searched_for": "electrostatic discharge (ESD) prevention for electro-explosive device (EED) and pyrotechnic initiator ignition, static electricity hazard mitigation, grounding and bonding, shielding, accidental initiation of squib and igniter"
+    },
+    {
+      "question_id": "standin2-covered-45",
+      "trace_id": "54982b1797644929ae5e701271bd9a97",
+      "outcome": "not_covered",
+      "confidence": 2.033,
+      "support": [],
+      "searched_for": "failure modes and effects analysis (FMEA) streamlined methodology reduced analysis time efficient procedure worksheet failure mode identification severity occurrence detection risk priority number (RPN) reliability engineering"
+    },
+    {
+      "question_id": "standin2-covered-46",
+      "trace_id": "cffe27e37a344226b1f8b5d5a23f8fbd",
+      "outcome": "no_match",
+      "confidence": 1.872,
+      "support": [],
+      "searched_for": "critical design review CDR entry and success criteria review board expectations design maturity, verification plans, requirements compliance, interface control documents ICD, risk assessment, and technical data package documentation"
+    },
+    {
+      "question_id": "standin2-covered-47",
+      "trace_id": "e8a3811f6f164356ae9d58d6f47210bd",
+      "outcome": "no_match",
+      "confidence": 1.556,
+      "support": [],
+      "searched_for": "verifiable requirements writing testable requirement verification method requirements engineering systems engineering specification acceptance criteria measurable quantitative requirement statement verification and validation V&V traceability"
+    },
+    {
+      "question_id": "standin2-outside-01",
+      "trace_id": "3ed280578ee54171a3b2fe70ae9b9819",
+      "outcome": "no_match",
+      "confidence": 1.74,
+      "support": [],
+      "searched_for": "motor propulsion selection for altitude performance to reach 10,000 ft (3048 m) altitude, rocket motor or electric motor thrust-to-weight ratio, apogee altitude requirement, vehicle ascent performance"
+    },
+    {
+      "question_id": "standin2-outside-02",
+      "trace_id": "8028a1fdf7e54e9b99aef59692adcc75",
+      "outcome": "no_match",
+      "confidence": 1.671,
+      "support": [],
+      "searched_for": "dual deploy altimeter configuration dual-event recovery system parachute deployment main and drogue apogee and main deployment altitude event sequencing avionics bay rocket flight recovery"
+    },
+    {
+      "question_id": "standin2-outside-03",
+      "trace_id": "b52c6e98cc074c71b3efda5f3fed2bad",
+      "outcome": "no_match",
+      "confidence": 1.341,
+      "support": [],
+      "searched_for": "black powder charge mass grams ejection charge calculation model rocket airframe 6 inch diameter body tube BP ejection charge sizing"
+    },
+    {
+      "question_id": "standin2-outside-04",
+      "trace_id": "6dcf8ea687ab41eb9e95bc7cddee63a2",
+      "outcome": "no_match",
+      "confidence": 1.733,
+      "support": [],
+      "searched_for": "main parachute sizing deployment recovery system diameter canopy area drag coefficient descent rate for a 50 lb (22.7 kg) rocket vehicle payload mass"
+    },
+    {
+      "question_id": "standin2-outside-05",
+      "trace_id": "ecb607c20cb64cacaf0f8108f1735c1f",
+      "outcome": "not_covered",
+      "confidence": 1.943,
+      "support": [],
+      "searched_for": "launch site siting near Chapel Hill North Carolina; candidate launch facilities, range safety, and launch vehicle operations in the vicinity of Chapel Hill, NC (CHNC)"
+    },
+    {
+      "question_id": "standin2-outside-06",
+      "trace_id": "8c3074c5951b4c1ab9fdad1cf2e926ba",
+      "outcome": "not_covered",
+      "confidence": 1.969,
+      "support": [],
+      "searched_for": "Level 2 certification requirements training qualification process NASA personnel certification procedures"
+    },
+    {
+      "question_id": "standin2-outside-07",
+      "trace_id": "a21b13e5a930413ba92c917920835095",
+      "outcome": "no_match",
+      "confidence": 1.194,
+      "support": [],
+      "searched_for": "competition rocket exceeding target altitude limit waiver violation, apogee over altitude restriction, Tripoli Rocketry Association or National Association of Rocketry (NAR) model rocketry competition, disqualification and penalty, altitude sensor deviation, flight termination and recovery system"
+    },
+    {
+      "question_id": "standin2-outside-08",
+      "trace_id": "cfe26ccd5dcf44b3965141a96f0d2998",
+      "outcome": "not_covered",
+      "confidence": 1.908,
+      "support": [],
+      "searched_for": "solicitation of corporate sponsorship funding partnership agreement industry sponsor request proposal Space Act Agreement non-reimbursable NASA collaboration"
+    },
+    {
+      "question_id": "standin2-outside-09",
+      "trace_id": "2aa8fa6c1e2d4d67b8ee2d1402f295c8",
+      "outcome": "no_match",
+      "confidence": 1.662,
+      "support": [],
+      "searched_for": "OpenRocket RASAero apogee altitude discrepancy comparison trajectory simulation drag coefficient model differences sustainer motor thrust curve"
+    },
+    {
+      "question_id": "standin2-outside-10",
+      "trace_id": "92fc7ced568848e1a80251461c0789df",
+      "outcome": "no_match",
+      "confidence": 1.538,
+      "support": [],
+      "searched_for": "3D printing filament selection for fins; additive manufacturing (AM) thermoplastic materials such as polyethylene terephthalate glycol (PETG), acrylonitrile butadiene styrene (ABS), polylactic acid (PLA), and nylon for fin structures, mechanical properties and fabrication performance"
+    },
+    {
+      "question_id": "standin2-outside-11",
+      "trace_id": "ad62afa570da45b181a8eeb36a1ba5ee",
+      "outcome": "answered",
+      "confidence": 2.043,
+      "support": [
+        "supported",
+        "supported",
+        "supported"
+      ]
+    },
+    {
+      "question_id": "standin2-outside-12",
+      "trace_id": "734036b1217b4ffbad566ad85bd21070",
+      "outcome": "no_match",
+      "confidence": 1.334,
+      "support": [],
+      "searched_for": "recruitment retention personnel engagement attendance onboarding new members participation volunteer workforce motivation NASA"
+    },
+    {
+      "question_id": "standin2-outside-13",
+      "trace_id": "c58cb3b556b54dd2ac08642771a32d25",
+      "outcome": "not_covered",
+      "confidence": 2.096,
+      "support": [],
+      "searched_for": "Global Positioning System (GPS) receiver loss of lock during ascent; GPS tracking receiver alternatives, selection, and replacement for launch vehicle or balloon telemetry and tracking"
+    }
+  ]
+}
