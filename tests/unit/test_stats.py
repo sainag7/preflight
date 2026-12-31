@@ -7,7 +7,7 @@ import itertools
 import numpy as np
 import pytest
 
-from preflight.eval.stats import bootstrap_ci, paired_permutation_test
+from preflight.eval.stats import bootstrap_ci, cohen_kappa, paired_permutation_test
 
 
 def ids(n: int) -> list[str]:
@@ -106,3 +106,23 @@ def test_bad_input_is_refused():
         bootstrap_ci([0.1, 0.9], ["x", "y"], level=95)
     with pytest.raises(ValueError, match="same queries"):
         paired_permutation_test([0.1, 0.9], [0.1], ["x", "y"])
+
+
+def table(both: int, only_first: int, only_second: int, neither: int) -> list[tuple[bool, bool]]:
+    cells = [(True, True)] * both + [(True, False)] * only_first
+    return cells + [(False, True)] * only_second + [(False, False)] * neither
+
+
+def test_kappa_by_hand():
+    # They agree on 35 of 50. Chance gives 0.5 x 0.6 + 0.5 x 0.4 = 0.5, so (0.7 - 0.5) / 0.5.
+    assert cohen_kappa(table(20, 5, 10, 15)) == pytest.approx(0.4)
+    assert cohen_kappa(table(3, 0, 0, 4)) == 1
+    assert cohen_kappa(table(0, 5, 5, 0)) == -1
+    assert cohen_kappa(table(5, 5, 5, 5)) == 0
+
+
+def test_kappa_says_nothing_when_every_label_is_the_same():
+    """Agreeing on 10 passes out of 10 looks perfect, but there was nothing to tell apart."""
+    assert cohen_kappa(table(10, 0, 0, 0)) is None
+    with pytest.raises(ValueError, match="no labels"):
+        cohen_kappa([])

@@ -98,8 +98,8 @@
 - [x] Second search run on all 100 stand-ins: more on-topic answers, no more off-topic ones (`docs/RESULTS.md`)
 - [x] Judge: three prompts scored on Sai's first labels, and the first one chosen by the rule (D-048)
 - [x] The nine new answers mixed into the page with the 20 repeats
-- [ ] Sai labels the 20 results again
-- [ ] Sai labels the nine new answers, for the share of answers that pass before and after
+- [x] Sai labeled the 20 results again (2026-12-31). The two rounds agree well (`docs/RESULTS.md`, D-050)
+- [x] Sai labeled the nine new answers. More on-topic questions now get an answer that passes (`docs/RESULTS.md`)
 - [ ] The judge's test, once there are enough unlabeled answers (CAT-45's questions)
 - [x] A floor for supported sentences, 85%, set by Sai, and the CI check (D-049)
 - [ ] Independent review
@@ -107,7 +107,7 @@
 ## Decisions waiting for Sai
 - **Rewriting in the app:** off, and stays off unless Sai says otherwise. The test runs showed no reliable gain over what the app does now, and every search would go to an outside service.
 - **To finish Phase 5:** about 50 questions written by CAT-45 members (D-044).
-- **For Phase 6:** about 20 labels again, without looking at the first round (D-046), and labels for the nine new answers.
+- **Second search in the app:** off. It helped on the stand-ins (`docs/RESULTS.md`), but adds cost and a wait for refused questions.
 - **LLIS:** reuse terms. No scraping until then.
 - **Two standards:** NASA-STD-8739.1 and 8739.4 have no release statement in the PDF, so only their scope is
   indexed (D-028). Sai can loosen that rule.
@@ -115,5 +115,4 @@
   (D-028).
 
 ## Next
-CAT-45's own questions for Phase 5. Phase 6 checks the judge against Sai's labels. It
-starts only when Sai says so.
+CAT-45's own questions. Phase 5 needs them, and so does the judge's test in Phase 6. Then the independent review of Phase 6.

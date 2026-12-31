@@ -18,6 +18,7 @@ from scripts import rerank_tables as rerank
 from scripts.answer_tables import abstain_block, answers_block, groups_block
 from scripts.diagnose.bm25_gap import INTENTS
 from scripts.failure_tables import failures_block, support_block
+from scripts.label_tables import passes_block, rounds_block
 from scripts.phase6_tables import judge_block, refusals_block, second_try_block
 
 DOC = REPO_ROOT / "docs" / "RESULTS.md"
@@ -144,6 +145,8 @@ BLOCKS = {
     "failures-support": support_block,
     "refusals": refusals_block,
     "second-try": second_try_block,
+    "second-try-passes": passes_block,
+    "label-rounds": rounds_block,
     "judge-dev": judge_block,
     "answers-standins-2-groups": lambda: groups_block("standin_questions_v2.jsonl"),
 }

@@ -106,4 +106,5 @@
 - **Most refused questions still get no answer.** A second search answers about a third of those on our subjects. The automatic rewording
   piles up terms, and some sources are probably missing from the collection.
 - **The new answers have weaker support.** The checking model calls a smaller share of their sentences supported than before.
+- **Three notes in the second round of labels don't match the page.** They miss text that the page shows, and we don't know why (D-050).
 - **STELLA's questions can't test the judge.** Almost none have a source in our collection, so they would only be refused.

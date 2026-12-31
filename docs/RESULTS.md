@@ -587,7 +587,33 @@ In the 9 new answers alone, 29 of 36 (81%) sentences were called supported. The 
 - **No more off-topic answers.** Some of those questions passed the cut-off the second time, and the writer turned them away.
 - **The new answers look weaker.** The checking model calls a smaller share of their sentences supported. There are few of them.
 - **An automatic rewording does less than the one by hand.** It piles many terms into one query, and most questions still get no answer.
-- **We don't know yet whether the new answers help.** Sai hasn't labeled them. Until then this counts answers, not good answers.
+
+**Do the new answers help?** Sai labeled them, mixed with 20 results from the first round. Refusals and failed answers both count as not passing,
+with 95% intervals for the new answers:
+<!-- generated:second-try-passes -->
+| Stand-ins on our subjects | One search | With a second search |
+|---|---|---|
+| Got an answer that Sai passed | 31 of 71 (44%) | 38 of 71 (54%) |
+
+Of the new answers alone, Sai passed 7 of 9, 78% [45%, 94%].
+<!-- /generated:second-try-passes -->
+
+- **More questions get an answer that passes.** The fix was built on these questions, so expect less from new ones (`EVAL.md`).
+- **Some of it can't be blind.** Three questions were on the page twice, once refused and once answered, which hints at which answer was new.
+
+**Is the answer key steady?** Sai labeled 20 results a second time. Kappa is agreement beyond chance, where 1 is perfect:
+<!-- generated:label-rounds -->
+| Labeled twice | Same verdict | Cohen's kappa |
+|---|---|---|
+| All | 19 of 20, 95% [76%, 99%] | 0.90 |
+| Written answers only | 13 of 14, 93% [69%, 99%] | 0.85 |
+
+Verdicts that changed: 1 from pass to fail, and 0 from fail to pass.
+<!-- /generated:label-rounds -->
+
+- **The rounds agree well, on few results.** The refusals are easy, because an empty answer always fails, so the second row says more.
+- **The one changed verdict rests on text that Sai didn't find.** The note says that the sources don't show two numbers. They do, near the
+  end of source 1. Two other notes also miss text that the page shows. D-050 says what that means for these labels.
 
 **The judge, on the labels it was built with.** It reads a question and its answer and says pass or fail. Three prompts were tried on the
 44 written answers that Sai labeled, with 95% intervals:
