@@ -5,20 +5,19 @@ The first round stays the answer key. The second one never changes it (D-046).
 
 from __future__ import annotations
 
-import json
 from collections.abc import Sequence
 from typing import Any
 
 from preflight.eval.stats import cohen_kappa, wilson
 from preflight.paths import REPO_ROOT
-from scripts.failure_tables import load_labels, load_results
+from scripts.failure_tables import load_labels, load_results, read_labels
 from scripts.phase6_tables import AFTER, BEFORE, answers_of, expected_of
 
 SECOND = REPO_ROOT / "labels" / "human" / "again-2026-12-31.jsonl"
 
 
 def load_second() -> list[dict[str, Any]]:
-    return [json.loads(line) for line in SECOND.read_text(encoding="utf-8").splitlines()]
+    return read_labels(SECOND)
 
 
 def repeats() -> list[tuple[str, bool, bool]]:

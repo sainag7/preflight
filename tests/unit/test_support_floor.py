@@ -6,21 +6,32 @@ from typing import Any
 
 import pytest
 
-from preflight.config import AnswerConfig
+from preflight.config import AnswerConfig, PipelineConfig
+from preflight.eval.questions import EVALSETS, load_questions
 from preflight.generate import answer
 from preflight.generate.answerer import version
 from scripts.failure_tables import SETS
-from scripts.support_floor import FLOOR, load_batches, load_configs, problem
+from scripts.support_floor import (
+    FLOOR,
+    SEARCH,
+    SEARCHED_WITH,
+    load_batches,
+    load_configs,
+    problem,
+)
 
 CONFIG = load_configs()[0]
+IDS = {name: [q.question_id for q in load_questions(EVALSETS / name)] for name in SETS}
 
 
-def batch(name: str, *verdicts: str, made_with: str | None = None) -> dict[str, Any]:
-    # One answer and one refusal, which has no sentences and so doesn't count.
-    rows = [{"support": list(verdicts)}, {"support": []}]
+def batch(name: str, *verdicts: str) -> dict[str, Any]:
+    """Every sentence in the first question's answer. The rest are refusals, which have none."""
+    rows = [{"question_id": q, "outcome": "no_match", "support": []} for q in IDS.get(name, ["q"])]
+    rows[0] |= {"outcome": "answered", "support": list(verdicts)}
     return {
         "questions_from": name,
-        "answer_version": made_with or version(CONFIG),
+        "answer_version": version(CONFIG),
+        "provenance": {"git_dirty": False},
         "rows": rows,
     }
 
@@ -65,3 +76,39 @@ def test_answers_from_older_settings_do_not_count(monkeypatch: pytest.MonkeyPatc
 def test_leaving_out_questions_or_answering_none_fails() -> None:
     assert SETS[1] in (problem(CONFIG, batches(100, 0)[:1]) or "")
     assert "0 of 0" in (problem(CONFIG, batches(0, 0)) or "")
+
+
+def test_both_ways_of_answering_are_checked() -> None:
+    assert [c.id for c in load_configs()] == ["answer_v1", "second_try_v1"]
+
+
+def test_the_search_is_the_one_that_the_answers_used() -> None:
+    """If this fails, answer the questions again with the new search, then change the constant."""
+    assert PipelineConfig.from_yaml(SEARCH).config_hash == SEARCHED_WITH
+
+
+@pytest.mark.parametrize("outcome", ["failed", "over_budget"])
+def test_a_run_that_broke_off_does_not_count_as_good(outcome: str) -> None:
+    saved = batches(100, 0)
+    saved[1]["rows"][-1]["outcome"] = outcome
+    assert "1 questions" in (problem(CONFIG, saved) or "")
+
+
+def test_a_question_left_out_of_a_batch_fails() -> None:
+    saved = batches(100, 0)
+    saved[1]["rows"].pop()
+    assert "answered in full" in (problem(CONFIG, saved) or "")
+
+
+def test_uncommitted_code_does_not_count() -> None:
+    saved = batches(100, 0)
+    saved[0]["provenance"]["git_dirty"] = True
+    assert "uncommitted" in (problem(CONFIG, saved) or "")
+
+
+def test_other_questions_neither_hide_a_bad_result_nor_escape() -> None:
+    many = batch("more.jsonl", *["supported"] * 600)
+    assert "60 of 100" in (problem(CONFIG, [*batches(60, 40), many]) or "")
+    assert problem(CONFIG, [*batches(100, 0), many]) is None
+    bad = batch("more.jsonl", "unsupported")
+    assert "0 of 1" in (problem(CONFIG, [*batches(100, 0), bad]) or "")

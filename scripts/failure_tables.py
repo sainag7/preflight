@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import json
 from collections.abc import Mapping
+from pathlib import Path
 from typing import Any
 
 from preflight.eval.questions import EVALSETS, load_questions
@@ -26,8 +27,20 @@ TYPES = {
 }
 
 
+def read_labels(file: Path) -> list[dict[str, Any]]:
+    """One verdict per result. The page also saves a note that has no verdict yet, and counting
+    that as a fail would invent a label.
+    """
+    labels = [json.loads(line) for line in file.read_text(encoding="utf-8").splitlines()]
+    if open_ := [x["trace_id"] for x in labels if x["verdict"] not in ("pass", "fail")]:
+        raise ValueError(f"{file.name}: no verdict for {', '.join(open_)}")
+    if len({x["trace_id"] for x in labels}) != len(labels):
+        raise ValueError(f"{file.name}: a result is labeled twice")
+    return labels
+
+
 def load_labels() -> list[dict[str, Any]]:
-    return [json.loads(line) for line in LABELS.read_text(encoding="utf-8").splitlines()]
+    return read_labels(LABELS)
 
 
 def load_groups() -> dict[str, Any]:

@@ -48,9 +48,11 @@ class SecondTry:
             replies = list(pool.map(self._ask, [out[n].query for n in turns]))
             # Here and not in the pool: the search engine belongs to one thread.
             ready = [
-                (n, asked[n][0], self._found(out[n].query, words[0], reply))
+                (n, asked[n][0], found)
                 for n, reply in zip(turns, replies, strict=True)
-                if reply and (words := read(reply))
+                if reply
+                and (words := read(reply))
+                and (found := self._found(out[n].query, words[0], reply))
             ]
             answers = pool.map(
                 lambda r: self._answerer.check(self._answerer.write(r[2], r[1])), ready
@@ -68,8 +70,12 @@ class SecondTry:
             log.warning("could not reword a question: %s", type(error).__name__)
             return None
 
-    def _found(self, question: str, words: str, reply: LLMResponse) -> Found:
+    def _found(self, question: str, words: str, reply: LLMResponse) -> Found | None:
+        try:
+            found = self._search(words)
+        except Exception as error:
+            # One bad search must not lose the answers that were already paid for.
+            log.warning("could not search again: %s", type(error).__name__)
+            return None
         # The writer gets the reader's own question. The rewording is only for searching.
-        return dataclasses.replace(
-            self._search(words), query=question, searched_for=words, rewrite=reply
-        )
+        return dataclasses.replace(found, query=question, searched_for=words, rewrite=reply)

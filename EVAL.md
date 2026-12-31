@@ -129,8 +129,8 @@ it controls how many of those get through. The writer can also decline, as a sec
 - CAT-45's questions, written before anyone sees results. Only these say how the app serves students.
 
 **Grounding** is the share of answer sentences that the checking model says their cited passages support, and the
-share of answers where every sentence is supported. The checking model has not been compared with human labels until
-Phase 6, and the number is always shown with that warning.
+share of answers where every sentence is supported. The checking model has not been compared with human labels.
+Phase 6 didn't do that either, because its judge looks at usefulness. So the number is always shown with that warning.
 
 ## Failure types
 Sai marked 100 results pass or fail and wrote a note on each. An AI then grouped the 69 failures, and Sai approved the
@@ -180,6 +180,10 @@ Sai set it at 85% on 2026-12-30, after seeing the shares it would apply to (D-04
 
 **What happened, 2026-12-30.** All three judge prompts were scored, and the rule picked the first (D-048). The second search ran once on
 all 100 questions. Results are in `docs/RESULTS.md`. No setting of the second search was changed after its replies were seen.
+
+**What changed from the plan, 2026-12-31.** Sai labeled the nine new answers, but the judge's test hasn't run. Sai failed only two of them,
+and two can't say how many fails a judge catches. So the nine wait, and count together with the answers to CAT-45's questions, in one run.
+The judge hasn't seen them. `scripts/run_judge.py` takes only the chosen prompt and leaves out every answer that the prompts were built on.
 
 ## What counts as a reportable number
 `RunManifest.is_reportable` must be true: full corpus, the test or full split, an index of STELLA's exact

@@ -599,6 +599,7 @@ Of the new answers alone, Sai passed 7 of 9, 78% [45%, 94%].
 <!-- /generated:second-try-passes -->
 
 - **More questions get an answer that passes.** The fix was built on these questions, so expect less from new ones (`EVAL.md`).
+- **Seven of these passes rest on the second round of labels,** and how that was made isn't fully recorded (D-050).
 - **Some of it can't be blind.** Three questions were on the page twice, once refused and once answered, which hints at which answer was new.
 
 **Is the answer key steady?** Sai labeled 20 results a second time. Kappa is agreement beyond chance, where 1 is perfect:
