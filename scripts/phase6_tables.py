@@ -44,10 +44,15 @@ def answers_of(config_id: str) -> dict[str, dict[str, Any]]:
     return {row["question_id"]: row for row in rows}
 
 
+def expected_of() -> dict[str, str | None]:
+    """Whether the author of each stand-in question meant us to cover it."""
+    return {q.question_id: q.expected for s in SETS for q in load_questions(EVALSETS / s)}
+
+
 def second_try_block() -> str:
     """One search against two, on the same questions."""
     before, after = answers_of(BEFORE), answers_of(AFTER)
-    expected = {q.question_id: q.expected for s in SETS for q in load_questions(EVALSETS / s)}
+    expected = expected_of()
     lines = ["| | One search | With a second search |", "|---|---|---|"]
     for name, kind in STANDINS:
         asked = [q for q, e in expected.items() if e == kind]

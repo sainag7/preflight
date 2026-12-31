@@ -5,6 +5,8 @@ from __future__ import annotations
 import hashlib
 
 from scripts import failure_tables as tables
+from scripts import label_tables as rounds
+from scripts.phase6_tables import AFTER, BEFORE, answers_of
 
 
 def test_the_labels_are_the_file_that_sai_saved():
@@ -33,3 +35,33 @@ def test_every_failure_has_one_type():
     wanted = groups["wanted_a_question_back_or_a_pointer"]
     assert len(set(wanted)) == len(wanted)
     assert all(found[q].startswith("refused") for q in wanted)
+
+
+def test_the_second_round_is_the_file_that_sai_saved():
+    digest = hashlib.sha256(rounds.SECOND.read_bytes()).hexdigest()
+    assert digest == "48cfdc54c2042b144a9175038cf48dbaf2f519f3adb7f4c84832aca2c1642bde"
+
+
+def test_the_second_round_is_the_planned_sample():
+    """20 repeats, picked before anyone saw a second verdict, and the answers that were new."""
+    outcomes = [outcome for outcome, _, _ in rounds.repeats()]
+    assert (len(outcomes), outcomes.count("answered")) == (20, 14)
+    before, after = answers_of(BEFORE), answers_of(AFTER)
+    added = {q for q, r in after.items() if r["outcome"] == "answered" != before[q]["outcome"]}
+    new, results = rounds.new_answers(), tables.load_results()
+    assert set(new) == added
+    # Each label is for the answer that the second search wrote, not for the earlier refusal.
+    first = {x["trace_id"] for x in tables.load_labels()}
+    for label in rounds.load_second():
+        assert results[label["trace_id"]]["question_id"] == label["question_id"]
+        if label["trace_id"] not in first:
+            assert label["trace_id"] == after[label["question_id"]]["trace_id"]
+
+
+def test_a_changed_mind_does_not_change_the_answer_key():
+    """Only new answers may move the count, or the second round would edit the first (D-046)."""
+    before, after = rounds.passed(BEFORE), rounds.passed(AFTER)
+    first = {x["question_id"]: x["verdict"] == "pass" for x in tables.load_labels()}
+    new = rounds.new_answers()
+    assert before == first
+    assert {q for q in before if before[q] != after[q]} == {q for q, ok in new.items() if ok}

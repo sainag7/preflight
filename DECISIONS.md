@@ -299,3 +299,11 @@ questions answered with the same settings. A sentence whose check failed counts 
 money and needs Sai's yes. **If it fails,** we look for the cause, and only Sai can lower the floor. **Limits:** CI asks no model, so it can't
 notice a model that changes behind the same name. The verdicts are the checking model's, which hasn't been compared with human labels, and
 supported doesn't mean useful.
+
+## D-050: Where the second round of labels came from
+Sai provided `labels/human/again-2026-12-31.jsonl` and, when asked, said that they made every verdict and note, without looking at the first
+round. We asked because all 29 were saved within four minutes, 5 to 10 seconds apart and not in the page's order, which is too fast to type
+the notes there. **Also unexplained:** three notes say that a source lacks something, or is cut off, where the page shows it in full. All of that
+text is in the second half of its passage, so the sources may have been read in a shortened form. How the labels were made isn't recorded.
+**What we do:** the file is kept unchanged, and a test checks that. The first round stays the answer key. The agreement and the pass rates are
+reported as Sai's, with this note. **Limit:** a verdict that depends on what a source says may be wrong.

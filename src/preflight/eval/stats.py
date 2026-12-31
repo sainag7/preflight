@@ -95,6 +95,21 @@ def wilson(right: int, n: int, z: float = 1.96) -> tuple[float, float]:
     return max(0.0, middle - half), min(1.0, middle + half)
 
 
+def cohen_kappa(pairs: Sequence[tuple[bool, bool]]) -> float | None:
+    """How far two rounds of yes/no labels agree beyond chance: 1 is always, 0 is no better.
+
+    Chance is what two rounds would share if each kept its own number of passes but handed them out
+    at random. None if both rounds gave every result the same label, when chance explains it all.
+    """
+    if not pairs:
+        raise ValueError("no labels to compare")
+    n = len(pairs)
+    agreed = sum(a == b for a, b in pairs)
+    first, second = sum(a for a, _ in pairs), sum(b for _, b in pairs)
+    chance = first * second + (n - first) * (n - second)
+    return None if chance == n * n else (agreed * n - chance) / (n * n - chance)
+
+
 def _cluster_totals(
     values: ArrayLike, clusters: Sequence[str]
 ) -> tuple[NDArray[np.float64], NDArray[np.float64]]:
