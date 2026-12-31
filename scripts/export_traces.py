@@ -67,8 +67,8 @@ def choose_new(traces: Iterable[Trace], wanted: set[str], labeled: set[str]) -> 
     stays the same. A saved reply gives an old answer a new trace, so IDs alone can't tell.
     """
     found = [t for t in traces if t.outcome == "answered"]
-    seen = {_text(t) for t in found if t.trace_id in labeled}
-    new = {_text(t): t for t in found if t.trace_id in wanted and _text(t) not in seen}
+    seen = {said(t) for t in found if t.trace_id in labeled}
+    new = {said(t): t for t in found if t.trace_id in wanted and said(t) not in seen}
     order = sorted(new, key=lambda text: hashlib.sha256("\n".join(text).encode()).digest())
     return [new[text] for text in order]
 
@@ -87,7 +87,8 @@ def labeled_traces() -> set[str]:
     return {json.loads(line)["trace_id"] for line in LABELS.read_text().splitlines()}
 
 
-def _text(trace: Trace) -> tuple[str, ...]:
+def said(trace: Trace) -> tuple[str, ...]:
+    """The question and the answer. The same words are the same result, whatever the trace ID."""
     return (trace.query, *(s.text for s in (trace.answer.sentences if trace.answer else [])))
 
 

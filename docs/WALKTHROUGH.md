@@ -198,7 +198,7 @@ answer (`docs/RESULTS.md`). CAT-45's own questions are still missing.
 
 **The parts worth understanding**
 - **Second search** (`generate/second_try.py`). Only for questions without an answer. A model rewords the question, we search again, and
-  the same cut-off and writer decide. If anything goes wrong, the first result stands.
+  the same cut-off and writer decide. If a rewording, a search or an answer fails, the first result stands.
 - **The judge** (`eval/judge.py`). It reads a question and its answer, and says pass or fail. It isn't told Sai's labels or the citation
   checker's verdicts.
 - **TPR and TNR.** Of the answers Sai failed, how many does the judge fail? Of those Sai passed, how many does it pass? One number would

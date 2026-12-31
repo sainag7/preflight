@@ -102,7 +102,8 @@
 - [x] Sai labeled the nine new answers. More on-topic questions now get an answer that passes (`docs/RESULTS.md`)
 - [ ] The judge's test, once there are enough unlabeled answers (CAT-45's questions)
 - [x] A floor for supported sentences, 85%, set by Sai, and the CI check (D-049)
-- [ ] Independent review
+- [x] Independent review: every number reproduced with separate code. The findings that needed a fix are fixed (`docs/REVIEWS/phase-6.md`)
+- [ ] Sai approves the finished phase
 
 ## Decisions waiting for Sai
 - **Rewriting in the app:** off, and stays off unless Sai says otherwise. The test runs showed no reliable gain over what the app does now, and every search would go to an outside service.
@@ -115,4 +116,4 @@
   (D-028).
 
 ## Next
-CAT-45's own questions. Phase 5 needs them, and so does the judge's test in Phase 6. Then the independent review of Phase 6.
+CAT-45's own questions. Phase 5 needs them, and so does the judge's test in Phase 6. Then Sai's approval of both.

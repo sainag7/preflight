@@ -278,7 +278,7 @@ one judge, not two, because the top failure is a missing answer, which code can 
 100 to 200 per judge that the spec asks for, so intervals will be wide.
 
 ## D-047: A second search, not a lower cut-off
-On-topic questions were refused mostly because students and NASA use different words. So a question without an answer is reworded by
+On-topic questions were often refused because students and NASA use different words. So a question without an answer is reworded by
 Haiku 5.5 and searched once more, with the same cut-off and the same check by the writer. **Why not lower the cut-off:** off-topic
 questions score in the same range as the refused ones, so more of those would get through too. **Why only after a refusal:** answers that
 exist don't change, and those questions cost and wait no more. **Cost:** one more search, one or two more model calls for refused questions,
@@ -293,17 +293,20 @@ which answers to read first.
 
 ## D-049: Tests fail if under 85% of answer sentences are supported
 Sai chose 85% on 2026-12-30, knowing the shares at the time (`docs/RESULTS.md`). It is a little below both, so it catches a real drop and not
-a small change. It covers each file in `configs/answers/`, on the latest saved answers to all stand-in questions together, plus any other
-questions answered with the same settings. A sentence whose check failed counts as not supported.
-**The answers must come from the current settings and prompts.** So changing a prompt means answering the questions again, which costs
+a small change. It covers each file in `configs/answers/`, on the latest saved answers to all stand-in questions together. Any other
+questions answered with the same settings are checked apart, so they can't hide a bad result. A sentence whose check failed counts as not
+supported, and a batch with missing or unfinished questions fails.
+**The answers must come from the current settings and prompts, search included.** So changing one means answering the questions again, which costs
 money and needs Sai's yes. **If it fails,** we look for the cause, and only Sai can lower the floor. **Limits:** CI asks no model, so it can't
-notice a model that changes behind the same name. The verdicts are the checking model's, which hasn't been compared with human labels, and
+notice a model that changes behind the same name, or a new version of the document collection. The verdicts are the checking model's, which hasn't been compared with human labels, and
 supported doesn't mean useful.
 
 ## D-050: Where the second round of labels came from
 Sai provided `labels/human/again-2026-12-31.jsonl` and, when asked, said that they made every verdict and note, without looking at the first
-round. We asked because all 29 were saved within four minutes, 5 to 10 seconds apart and not in the page's order, which is too fast to type
-the notes there. **Also unexplained:** three notes say that a source lacks something, or is cut off, where the page shows it in full. All of that
-text is in the second half of its passage, so the sources may have been read in a shortened form. How the labels were made isn't recorded.
+round. We asked because all 29 were saved within four minutes, 5 to 10 seconds apart, which is too fast to type notes that long there.
+**Correction:** our question, and the first version of this entry, also said that the labels weren't saved in the page's order. That was wrong.
+They were saved in exactly that order. We had compared the times with the order of lines in the file, which means nothing.
+**Still unexplained:** three notes say that a source lacks something, or is cut off, where the page shows it in full. All of that text is in the
+second half of its passage, so the sources may have been read in a shortened form. How the labels were made isn't recorded.
 **What we do:** the file is kept unchanged, and a test checks that. The first round stays the answer key. The agreement and the pass rates are
 reported as Sai's, with this note. **Limit:** a verdict that depends on what a source says may be wrong.

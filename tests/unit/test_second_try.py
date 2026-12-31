@@ -3,7 +3,9 @@
 from __future__ import annotations
 
 import dataclasses
+import re
 import threading
+from collections.abc import Callable
 from pathlib import Path
 from typing import Any
 
@@ -20,6 +22,8 @@ from preflight.llm.budget import BudgetExceeded
 from preflight.llm.cache import DiskCache
 from preflight.llm.client import build_request
 from preflight.llm.estimate import DryRun, estimate
+from preflight.retrieve.rewrite import SECOND_TRY, LLMRewriter
+from preflight.schemas import LLMResponse, Query
 from preflight.trace.record import Trace
 from preflight.trace.store import TraceStore
 from tests.fakes import ScriptedLLM, reply
@@ -126,6 +130,42 @@ def test_many_questions_keep_their_order_and_search_on_one_thread(tmp_path: Path
     assert s.threads == {threading.get_ident()}
 
 
+class ByQuestion(ScriptedLLM):
+    """Rewords question 3 as "words 3", whichever thread asks first."""
+
+    def complete(self, *, model: str, prompt: str, **rest: Any) -> LLMResponse:
+        if model != "reworder":
+            return super().complete(model=model, prompt=prompt, **rest)
+        (number,) = re.findall(r"question (\d)", prompt)
+        return reply({"query": f"words {number}"})
+
+
+def _ask_three(tmp_path: Path, search: Callable[[str], Found]) -> list[Trace]:
+    llm = ByQuestion(checker=[judged(True)], writer=[GOOD])
+    answerer = Answerer(llm, config(min_confidence=1.9), TraceStore(tmp_path / "t.sqlite"))
+    asked = []
+    for n in range(3):
+        q = Question(question_id=f"q{n}", text=f"question {n}", written_by="ai")
+        asked.append((q, answerer.write(dataclasses.replace(found(1.0), query=q.text), q)))
+    return SecondTry(answerer, llm, REWORDER, search).run(asked)
+
+
+def test_each_question_is_searched_with_its_own_rewording(tmp_path: Path) -> None:
+    out = _ask_three(tmp_path, lambda words: dataclasses.replace(found(5.0), query=words))
+    got = [(t.question_id, t.query, t.searched_for, t.outcome) for t in out]
+    assert got == [(f"q{n}", f"question {n}", f"words {n}", "answered") for n in range(3)]
+
+
+def test_one_broken_search_does_not_lose_the_other_answers(tmp_path: Path) -> None:
+    def search(words: str) -> Found:
+        if words == "words 1":
+            raise RuntimeError("the index is gone")
+        return found(5.0)
+
+    out = _ask_three(tmp_path, search)
+    assert [t.outcome for t in out] == ["answered", "no_match", "answered"]
+
+
 def test_answers_written_before_the_second_try_keep_their_version() -> None:
     """The committed answers carry this version. Another one would mean another system."""
     one, two = AnswerConfig.from_yaml(CONFIG), AnswerConfig.from_yaml(SECOND)
@@ -162,6 +202,18 @@ def test_the_price_leaves_out_what_is_paid_for(tmp_path: Path) -> None:
     priced = estimate([near], two, cache)
     assert priced.calls == 6
     assert 0 < priced.likely_usd < priced.most_usd
+
+
+def test_the_price_of_a_second_try_covers_the_rewording_and_the_answer() -> None:
+    one, two = AnswerConfig.from_yaml(CONFIG), AnswerConfig.from_yaml(SECOND)
+    assert two.second_try
+    # Too far off for a first answer, so all of this is the second try.
+    priced, answer_alone = estimate([found(0.0)], two), estimate([found(5.0)], one)
+    ask = Query(query_id="again", text=found().query, qtype="user")
+    LLMRewriter(dry := DryRun(), two.second_try, SECOND_TRY).ask(ask)
+    assert dry.calls == 1
+    assert priced.likely_usd == pytest.approx(answer_alone.likely_usd + dry.likely_usd)
+    assert priced.most_usd == pytest.approx(answer_alone.most_usd + dry.most_usd)
 
 
 def test_a_dry_run_uses_saved_replies_and_does_not_count_them(tmp_path: Path) -> None:

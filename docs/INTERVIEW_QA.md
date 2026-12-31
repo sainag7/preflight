@@ -137,7 +137,8 @@ I drop those passages and fall back to the abstract. Better text recognition wou
 **1. How do you stop the model from making things up?**
 I don't assume that I can. The writer sees only the passages search found, and must name a source for each sentence.
 My code drops sources that don't exist, and a second model checks each sentence against what it cites. Anything that
-fails is shown with a warning. The checker can be wrong too, so Phase 6 compares it with my own labels.
+fails is shown with a warning. The checker can be wrong too, and I haven't compared it with human labels yet. My labels
+say whether an answer helped, which is another question.
 
 **2. When does it refuse to answer?**
 In two places. If the best passage scores too low, no model is asked. If the writer finds no answer in the passages, it

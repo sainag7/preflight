@@ -98,7 +98,11 @@ def judge(client: LLMClient, version: str, question: str, sentences: Sequence[st
         schema=SCHEMA,
         params={"output_config": {"effort": MODEL.effort}},
     )
-    return Verdict.model_validate(reply.parsed) if reply.parsed else Verdict(passes=None)
+    # A failed call still raises. The test runs once, so a timeout must stop it, not count as wrong.
+    found = reply.parsed or {}
+    if not isinstance(found.get("passes"), bool):
+        return Verdict(passes=None)
+    return Verdict(passes=found["passes"], reason=found.get("reason"))
 
 
 def agreement(pairs: Iterable[tuple[bool, bool | None]]) -> dict[str, Any]:
