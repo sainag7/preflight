@@ -42,6 +42,21 @@ def test_the_teams_questions_are_kept_as_people_wrote_them():
     )
 
 
+@pytest.mark.parametrize("config_id", [BEFORE, AFTER])
+def test_every_question_from_the_team_was_answered(config_id: str):
+    questions, batch = load_questions(CAT45), load_answers(CAT45.name, config_id)
+    assert [r["question_id"] for r in batch["rows"]] == [q.question_id for q in questions]
+    assert batch["provenance"]["git_dirty"] is False
+    assert batch["summary"]["written_by"] == {"people": len(questions)}
+
+
+def test_the_teams_second_search_changed_only_questions_without_an_answer():
+    before, after = (load_answers(CAT45.name, c)["rows"] for c in (BEFORE, AFTER))
+    for one, two in zip(before, after, strict=True):
+        if one["outcome"] == "answered":
+            assert (two["support"], "searched_for" in two) == (one["support"], False)
+
+
 def test_both_sets_were_answered_by_the_same_system():
     a, b = (load_answers(f"standin_questions_v{n}.jsonl") for n in (1, 2))
     for field in ("answer_version", "corpus_revision", "config"):

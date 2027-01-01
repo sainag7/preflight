@@ -190,7 +190,7 @@ everything for study. It has answered 100 stand-in questions for real.
   leaves out the checker's verdicts, so they can't sway the person labeling.
 
 **What we don't know.** How the answers serve real students. Sai's labels say that most stand-in results failed, usually because there was no
-answer (`docs/RESULTS.md`). CAT-45's own questions are still missing.
+answer (`docs/RESULTS.md`). CAT-45's own 30 questions have been answered, and wait for Sai's labels.
 
 ## Phase 6: checking the checker, and fixing the biggest failure
 

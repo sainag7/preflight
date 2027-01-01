@@ -16,6 +16,7 @@ from scripts import hybrid_tables as hybrid
 from scripts import llm_tables as llm
 from scripts import rerank_tables as rerank
 from scripts.answer_tables import abstain_block, answers_block, groups_block
+from scripts.cat45_tables import cat45_block
 from scripts.diagnose.bm25_gap import INTENTS
 from scripts.failure_tables import failures_block, support_block
 from scripts.label_tables import passes_block, rounds_block
@@ -148,6 +149,7 @@ BLOCKS = {
     "second-try-passes": passes_block,
     "label-rounds": rounds_block,
     "judge-dev": judge_block,
+    "cat45": cat45_block,
     "answers-standins-2-groups": lambda: groups_block("standin_questions_v2.jsonl"),
 }
 

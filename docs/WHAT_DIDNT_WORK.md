@@ -88,7 +88,6 @@
 ## Phase 5
 - **Casual questions often got no source.** In the second set of stand-ins, many on-topic questions were refused
   (`docs/RESULTS.md`). The threshold came from STELLA's formal wording, which may be why. We haven't tested that.
-- **No answers to real questions yet.** Only the stand-ins have been answered.
 - **Most results failed Sai's labels.** The most common reason was no answer at all. Of the written answers that failed, most
   had every sentence called supported, so the checking model alone can't find these failures (`docs/RESULTS.md`).
 - **The first cost estimate was too low.** It assumed at most six sentences, but nothing enforced that. A long answer
@@ -106,5 +105,7 @@
 - **Most refused questions still get no answer.** A second search answers about a third of those on our subjects. The automatic rewording
   piles up terms, and some sources are probably missing from the collection.
 - **The new answers have weaker support.** The checking model calls a smaller share of their sentences supported than before.
+- **Answers to CAT-45's questions fall below the support floor.** The stand-ins were above it, so they may have
+  made the system look better than it is on real questions (`docs/RESULTS.md`). The floor stays where Sai set it, and the check fails until Sai decides what to do.
 - **Three notes in the second round of labels don't match the page.** They miss text that the page shows, and we don't know why (D-050).
 - **STELLA's questions can't test the judge.** Almost none have a source in our collection, so they would only be refused.
