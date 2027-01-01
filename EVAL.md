@@ -126,7 +126,8 @@ it controls how many of those get through. The writer can also decline, as a sec
 - `data/evalsets/standin_questions_v2.jsonl`: 60 more questions written by an AI in the style of a student, 47 and 13. They
   are stand-ins too, so they don't count as CAT-45's.
 - STELLA dev questions, sampled by a fixed seed.
-- CAT-45's questions, written before anyone sees results. Only these say how the app serves students.
+- `data/evalsets/cat45_questions_v1.txt`: 30 questions written by CAT-45 members before they saw any PreFlight answer, as Sai
+  told us (D-051). Only these say how the app serves students. Nobody marked which ones we should cover.
 
 **Grounding** is the share of answer sentences that the checking model says their cited passages support, and the
 share of answers where every sentence is supported. The checking model has not been compared with human labels.
@@ -184,6 +185,17 @@ all 100 questions. Results are in `docs/RESULTS.md`. No setting of the second se
 **What changed from the plan, 2026-12-31.** Sai labeled the nine new answers, but the judge's test hasn't run. Sai failed only two of them,
 and two can't say how many fails a judge catches. So the nine wait, and count together with the answers to CAT-45's questions, in one run.
 The judge hasn't seen them. `scripts/run_judge.py` takes only the chosen prompt and leaves out every answer that the prompts were built on.
+
+## Plan for CAT-45's questions, written before any of them was answered
+**Known when this was written:** the 30 questions, and that search scores 10 of them below the cut-off. No model had seen them.
+- All 30 are answered twice with settings that already exist: one search (`answer_v1`), then with the second search (`second_try_v1`).
+  Nothing is tuned on them, and no question is dropped or reworded.
+- **We report,** for both: how many get an answer, the share of sentences called supported, and how many results Sai passes, with 95%
+  intervals. Sai labels the final result of all 30, refusals too. We also count passes among the written answers alone.
+- A refusal passes only if Sai passes it. Unlike the stand-ins, nobody said which questions we should cover, so we can't count right refusals ourselves.
+- **Then the judge's test:** the chosen prompt, once, on the written answers among these 30 and the nine from the second round. Sai
+  labels first, without seeing what the judge or the citation checker said.
+- **Known limit:** 30 questions give wide intervals, and if few answers fail, the test says little about how many fails the judge catches.
 
 ## What counts as a reportable number
 `RunManifest.is_reportable` must be true: full corpus, the test or full split, an index of STELLA's exact

@@ -1,0 +1,30 @@
+how do we know if our airframe is gonna buckle under the acceleration
+does the shape of the nose cone actually matter that much below mach 1
+how much does surface roughness affect drag on a rocket
+why does our simulated altitude keep coming out higher than what we actually fly
+how do we figure out how much our fins are bending during flight
+is there a downside to making the fins thicker besides weight
+how do we account for wind changing directions at different altitudes
+does painting the rocket actually make a noticeable difference in performance
+how do you tell if a carbon fiber tube has internal damage after landing
+whats the difference between a qualification test and an acceptance test
+how do we know if our load cell readings are actually accurate
+why does our accelerometer show spikes even when the rocket isnt moving
+would putting the electronics closer to the motor mess with the readings
+how do we keep the battery from disconnecting during launch
+how do you figure out if a sensor is sampling fast enough
+why does our barometer data get weird around mach 1
+how much does temperature affect the readings from a pressure sensor
+how do you tell if a weld is good without cutting it open
+is there a way to check if an epoxy bond cured properly
+why would a pressure reading slowly drop even if theres no visible leak
+how do we account for manufacturing tolerances in our simulations
+what causes a rocket to start rolling even when all the fins look straight
+how much does the weight distribution matter if the cg is still in the right spot
+how do you estimate how far the rocket is gonna drift on the way down
+what kind of damage should we look for after a really hard landing
+how do we decide which parts actually need to be simulated in ansys
+what are we supposed to do when our test results dont match our calculations
+how much detail do we actually need in our design review slides
+is it worth buying a better flight computer or should we spend that money on more testing
+how do other college rocket teams keep track of design changes when people graduate

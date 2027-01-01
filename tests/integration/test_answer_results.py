@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import hashlib
 import json
 
 import pytest
@@ -19,6 +20,8 @@ from scripts.phase6_tables import (
     load_judge,
 )
 
+CAT45 = EVALSETS / "cat45_questions_v1.txt"
+
 
 @pytest.mark.parametrize("name", ["standin_questions_v1.jsonl", "standin_questions_v2.jsonl"])
 def test_every_stand_in_was_answered_once_from_committed_code(name: str):
@@ -28,6 +31,15 @@ def test_every_stand_in_was_answered_once_from_committed_code(name: str):
     # An AI wrote them, so they must never be counted as students' questions (D-044).
     assert {q.written_by for q in questions} == {"ai"}
     assert batch["summary"]["written_by"] == {"ai": len(questions)}
+
+
+def test_the_teams_questions_are_kept_as_people_wrote_them():
+    """Pinned, so nobody rewords one after seeing its answer (D-051)."""
+    questions = load_questions(CAT45)
+    assert (len(questions), {q.written_by for q in questions}) == (30, {"people"})
+    assert hashlib.sha256(CAT45.read_bytes()).hexdigest() == (
+        "9d12be133fa179da4cd06cc438afbe42133e74b64e25e9c18ac985b8983e0c8a"
+    )
 
 
 def test_both_sets_were_answered_by_the_same_system():

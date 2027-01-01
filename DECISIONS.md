@@ -310,3 +310,9 @@ They were saved in exactly that order. We had compared the times with the order 
 second half of its passage, so the sources may have been read in a shortened form. How the labels were made isn't recorded.
 **What we do:** the file is kept unchanged, and a test checks that. The first round stays the answer key. The agreement and the pass rates are
 reported as Sai's, with this note. **Limit:** a verdict that depends on what a source says may be wrong.
+
+## D-051: 30 questions from CAT-45 members
+Sai supplied 30 questions on 2026-12-31 and, when asked, said that CAT-45 members wrote them without seeing PreFlight's answers. We asked
+because the last set turned out to be written by an AI (D-044). They are saved word for word as `cat45_questions_v1.txt`, and a test checks
+that. They count as real questions. Sai agreed to answer them with the second search too, for a likely $0.78, and to publish them with their
+results. **Limit:** the plan asked for about 50, with 10 to 15 that our collection shouldn't cover. These are 30, and nobody marked those.
