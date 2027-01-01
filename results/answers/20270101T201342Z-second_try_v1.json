@@ -1,0 +1,370 @@
+{
+  "provenance": {
+    "git_sha": "bc8a83aa8db02833e0b9101a828ffbd09c49bf26",
+    "git_dirty": false,
+    "started_at": "2027-01-01T20:13:42.781695+00:00"
+  },
+  "questions_from": "cat45_questions_v1.txt",
+  "config": {
+    "id": "second_try_v1",
+    "passages": 8,
+    "min_confidence": 1.9,
+    "unsupported": "flag",
+    "writer": {
+      "name": "claude-sonnet-5-6",
+      "max_tokens": 4000,
+      "effort": "low"
+    },
+    "checker": {
+      "name": "claude-haiku-5-5",
+      "max_tokens": 1500,
+      "effort": "low"
+    },
+    "second_try": {
+      "name": "claude-haiku-5-5",
+      "max_tokens": 1500,
+      "effort": "low"
+    }
+  },
+  "answer_version": "a2af8972d8fe9bea",
+  "corpus_revision": "0b2e859f8534cc1b14882ba42127d8623525b765bb690ef025ef7bffa80249d4",
+  "summary": {
+    "questions": 30,
+    "written_by": {
+      "people": 30
+    },
+    "outcomes": {
+      "answered": 18,
+      "no_match": 11,
+      "not_covered": 1
+    },
+    "answers": 18,
+    "sentences": 68,
+    "support": {
+      "supported": 57,
+      "unsupported": 11
+    },
+    "sentences_supported": 0.838,
+    "answers_fully_supported": 0.444,
+    "cost_usd": 0.0891,
+    "caveat": "Support was judged by a language model that has not been compared with human labels. Treat the shares as a rough signal, not a measurement."
+  },
+  "estimated_usd": 0.2807,
+  "charged_usd": 0.0891,
+  "rows": [
+    {
+      "question_id": "cat45_questions_v1-001",
+      "trace_id": "76ac1623d90244bea28206fa7dafd838",
+      "outcome": "answered",
+      "confidence": 1.972,
+      "support": [
+        "supported",
+        "supported",
+        "supported",
+        "supported",
+        "supported"
+      ],
+      "searched_for": "airframe structural buckling under acceleration loads; launch vehicle structure column buckling criteria, axial compression under inertial load factor, limit load and ultimate load margin of safety, stability analysis of thin-walled shell structures, finite element buckling eigenvalue analysis"
+    },
+    {
+      "question_id": "cat45_questions_v1-002",
+      "trace_id": "b8a150c7789c4b98b13f0b968f106601",
+      "outcome": "answered",
+      "confidence": 2.492,
+      "support": [
+        "supported",
+        "supported",
+        "supported",
+        "supported",
+        "unsupported"
+      ]
+    },
+    {
+      "question_id": "cat45_questions_v1-003",
+      "trace_id": "b46c5009ca9045f4b5d5c2c38880b230",
+      "outcome": "no_match",
+      "confidence": 1.884,
+      "support": [],
+      "searched_for": "effect of surface roughness on skin friction drag and boundary layer transition for launch vehicle rocket body aerodynamics, equivalent sand-grain roughness height, friction coefficient, Reynolds number, aerodynamic drag coefficient CD"
+    },
+    {
+      "question_id": "cat45_questions_v1-004",
+      "trace_id": "d421ac9ee40446caa431f38d18a520b1",
+      "outcome": "not_covered",
+      "confidence": 2.088,
+      "support": [],
+      "searched_for": "simulated altitude discrepancy versus flight altitude; altitude error analysis; barometric altimeter static pressure error; simulation model versus flight test trajectory comparison; altitude overestimation in simulation (ALT) and flight data"
+    },
+    {
+      "question_id": "cat45_questions_v1-005",
+      "trace_id": "4ababb3a5bd94b5ba1442c36892a9200",
+      "outcome": "no_match",
+      "confidence": 1.331,
+      "support": [],
+      "searched_for": "fin deflection measurement during flight; fin flutter and aeroelastic deformation; fin bending deflection, strain gauge instrumentation, flight test, rocket fin aeroelastic response, fin deformation monitoring"
+    },
+    {
+      "question_id": "cat45_questions_v1-006",
+      "trace_id": "b0ddbd7991514346a830cb2f45628952",
+      "outcome": "no_match",
+      "confidence": 1.379,
+      "support": [],
+      "searched_for": "fin thickness increase drawbacks aerodynamic penalty drag, flutter margin, fin flutter, thick fin leading edge, boundary layer, tradeoffs beyond mass, fin planform and thickness-to-chord ratio"
+    },
+    {
+      "question_id": "cat45_questions_v1-007",
+      "trace_id": "a36b5835e4334261bda67af1b2fccd3e",
+      "outcome": "answered",
+      "confidence": 2.453,
+      "support": [
+        "unsupported",
+        "supported",
+        "supported",
+        "supported",
+        "unsupported"
+      ]
+    },
+    {
+      "question_id": "cat45_questions_v1-008",
+      "trace_id": "8db2be8be1b14952825ee83374069742",
+      "outcome": "no_match",
+      "confidence": 1.763,
+      "support": [],
+      "searched_for": "effect of launch vehicle exterior paint coating on aerodynamic drag, surface emissivity, thermal control and vehicle performance (launch vehicle LV, thermal protection system TPS)"
+    },
+    {
+      "question_id": "cat45_questions_v1-009",
+      "trace_id": "edfb828f0ba84124a77dbe40d5174827",
+      "outcome": "answered",
+      "confidence": 1.96,
+      "support": [
+        "supported",
+        "unsupported",
+        "supported",
+        "supported"
+      ],
+      "searched_for": "post-landing nondestructive inspection for internal damage detection in carbon fiber reinforced polymer (CFRP) composite tube structures, including ultrasonic C-scan, thermography, and impact damage assessment"
+    },
+    {
+      "question_id": "cat45_questions_v1-010",
+      "trace_id": "c78191f775fc411dac3e140ae1b96f82",
+      "outcome": "answered",
+      "confidence": 2.771,
+      "support": [
+        "supported",
+        "unsupported",
+        "supported",
+        "supported"
+      ]
+    },
+    {
+      "question_id": "cat45_questions_v1-011",
+      "trace_id": "e8d6fb1b3efa403b944eef6a5f0a57ee",
+      "outcome": "answered",
+      "confidence": 2.148,
+      "support": [
+        "supported",
+        "supported",
+        "supported"
+      ]
+    },
+    {
+      "question_id": "cat45_questions_v1-012",
+      "trace_id": "c1d6a305bcd74d6e921f5369bf3cfef1",
+      "outcome": "no_match",
+      "confidence": 1.739,
+      "support": [],
+      "searched_for": "accelerometer output spikes offset drift zero-g bias at rest stationary vehicle launch vehicle inertial measurement unit IMU accelerometer noise electromagnetic interference vibration false readings"
+    },
+    {
+      "question_id": "cat45_questions_v1-013",
+      "trace_id": "69d9df719ad04d68bef2c5e83009d6bd",
+      "outcome": "no_match",
+      "confidence": 1.592,
+      "support": [],
+      "searched_for": "electromagnetic interference EMI effects of sensor electronics proximity to electric motor on magnetometer or sensor measurement readings, spacecraft instrument placement, electronics packaging separation distance from motor drive"
+    },
+    {
+      "question_id": "cat45_questions_v1-014",
+      "trace_id": "9523f258983045b3bad97b124ae5a5fb",
+      "outcome": "answered",
+      "confidence": 2.0,
+      "support": [
+        "supported",
+        "supported"
+      ]
+    },
+    {
+      "question_id": "cat45_questions_v1-015",
+      "trace_id": "45d83ed2168e4ba9bcd8f83709b75371",
+      "outcome": "no_match",
+      "confidence": 1.853,
+      "support": [],
+      "searched_for": "sensor sampling rate adequacy determination Nyquist criterion sampling frequency bandwidth aliasing analog-to-digital converter ADC signal frequency content anti-aliasing filter"
+    },
+    {
+      "question_id": "cat45_questions_v1-016",
+      "trace_id": "5544a751eb1f4c60acc9a14a2e98df05",
+      "outcome": "no_match",
+      "confidence": 1.851,
+      "support": [],
+      "searched_for": "static pressure measurement error transonic regime near Mach 1 shock wave effects on air data probe pitot-static barometric altitude data anomalies"
+    },
+    {
+      "question_id": "cat45_questions_v1-017",
+      "trace_id": "9d0ee6afdce44b03b6459a391f880eb0",
+      "outcome": "no_match",
+      "confidence": 1.671,
+      "support": [],
+      "searched_for": "temperature dependence thermal sensitivity thermal drift temperature coefficient zero offset span shift pressure transducer pressure sensor measurement error compensation calibration"
+    },
+    {
+      "question_id": "cat45_questions_v1-018",
+      "trace_id": "31d325eb63154556a3cd038cbb390ca9",
+      "outcome": "answered",
+      "confidence": 2.1,
+      "support": [
+        "supported",
+        "supported",
+        "supported",
+        "supported",
+        "supported"
+      ],
+      "searched_for": "nondestructive evaluation NDE of weld integrity; nondestructive testing NDT methods for weld quality inspection including ultrasonic testing UT, radiographic testing RT, eddy current testing ET, and acoustic emission AE for detecting weld defects without destructive sectioning"
+    },
+    {
+      "question_id": "cat45_questions_v1-019",
+      "trace_id": "d9635c240b0044e3a4077d117d81b742",
+      "outcome": "answered",
+      "confidence": 1.939,
+      "support": [
+        "unsupported",
+        "supported",
+        "supported"
+      ]
+    },
+    {
+      "question_id": "cat45_questions_v1-020",
+      "trace_id": "e5df74ca235c41dba144f5df213bc8b5",
+      "outcome": "answered",
+      "confidence": 2.17,
+      "support": [
+        "unsupported",
+        "supported",
+        "supported"
+      ]
+    },
+    {
+      "question_id": "cat45_questions_v1-021",
+      "trace_id": "960d162fdf6f46c3a159a32b00689df1",
+      "outcome": "answered",
+      "confidence": 2.627,
+      "support": [
+        "unsupported",
+        "supported",
+        "supported",
+        "supported",
+        "supported"
+      ]
+    },
+    {
+      "question_id": "cat45_questions_v1-022",
+      "trace_id": "4b28fced805f4eaa91edea41d1b6ecf5",
+      "outcome": "answered",
+      "confidence": 2.025,
+      "support": [
+        "supported",
+        "supported"
+      ]
+    },
+    {
+      "question_id": "cat45_questions_v1-023",
+      "trace_id": "8c3d906ffa064317b5f4bd4ef6e7f2a6",
+      "outcome": "answered",
+      "confidence": 2.143,
+      "support": [
+        "supported",
+        "supported",
+        "supported",
+        "unsupported"
+      ],
+      "searched_for": "effect of mass distribution on vehicle stability and control when center of gravity (CG) location is within allowable limits, mass properties, moments of inertia, weight and balance analysis"
+    },
+    {
+      "question_id": "cat45_questions_v1-024",
+      "trace_id": "f622485acb144387a0e1ff583720c44e",
+      "outcome": "answered",
+      "confidence": 2.043,
+      "support": [
+        "supported",
+        "supported",
+        "supported",
+        "supported"
+      ],
+      "searched_for": "rocket impact dispersion estimation descent trajectory drift prediction wind drift ballistic trajectory landing footprint Monte Carlo simulation six-degree-of-freedom"
+    },
+    {
+      "question_id": "cat45_questions_v1-025",
+      "trace_id": "c1600c0ec5ab435f9b331fa3ab77067f",
+      "outcome": "answered",
+      "confidence": 2.145,
+      "support": [
+        "supported",
+        "unsupported",
+        "supported",
+        "supported"
+      ]
+    },
+    {
+      "question_id": "cat45_questions_v1-026",
+      "trace_id": "23a94cc0c04c46c5b308a0e897c8ce33",
+      "outcome": "answered",
+      "confidence": 2.617,
+      "support": [
+        "supported",
+        "supported",
+        "supported"
+      ]
+    },
+    {
+      "question_id": "cat45_questions_v1-027",
+      "trace_id": "70feb79b18ff46e49675384fbcb60f50",
+      "outcome": "answered",
+      "confidence": 1.922,
+      "support": [
+        "unsupported",
+        "supported",
+        "supported",
+        "supported"
+      ],
+      "searched_for": "test data discrepancy analytical prediction correlation mismatch; experimental results versus analysis (EXP vs ANL) disagreement; model correlation and validation; test-analysis correlation procedure; resolution of test anomaly and uncertainty"
+    },
+    {
+      "question_id": "cat45_questions_v1-028",
+      "trace_id": "cc6659bac5274e7b9593ce1367563ed5",
+      "outcome": "answered",
+      "confidence": 2.172,
+      "support": [
+        "supported",
+        "supported",
+        "supported"
+      ]
+    },
+    {
+      "question_id": "cat45_questions_v1-029",
+      "trace_id": "667433a546b24486ae2f960e839cc91e",
+      "outcome": "no_match",
+      "confidence": 1.717,
+      "support": [],
+      "searched_for": "cost-benefit trade study flight computer upgrade versus additional verification and validation testing, flight software reliability, avionics processor selection, testing budget allocation, risk reduction, mission assurance, spacecraft onboard computer (OBC) hardware versus test campaign"
+    },
+    {
+      "question_id": "cat45_questions_v1-030",
+      "trace_id": "404afac8695f4cfda4eba46d0c5863a5",
+      "outcome": "no_match",
+      "confidence": 1.546,
+      "support": [],
+      "searched_for": "university student rocket team design configuration management documentation continuity knowledge transfer upon member graduation turnover, design change control, engineering change request (ECR), configuration control board, design review records, collegiate rocketry project, student launch vehicle"
+    }
+  ]
+}
