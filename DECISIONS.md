@@ -312,16 +312,16 @@ second half of its passage, so the sources may have been read in a shortened for
 reported as Sai's, with this note. **Limit:** a verdict that depends on what a source says may be wrong.
 
 ## D-051: 30 questions from CAT-45 members
-Sai supplied 30 questions on 2026-12-31 and, when asked, said that CAT-45 members wrote them without seeing PreFlight's answers. We asked
-because the last set turned out to be written by an AI (D-044). They are saved word for word as `cat45_questions_v1.txt`, and a test checks
+Sai supplied 30 questions on 2026-12-31. Asked who wrote them, Sai chose the answer "CAT-45 members", which said that members wrote them in
+their own words, without seeing PreFlight's answers. We asked because the last set turned out to be written by an AI (D-044). They are saved word for word as `cat45_questions_v1.txt`, and a test checks
 that. They count as real questions. Sai agreed to answer them with the second search too, for a likely $0.78, and to publish them with their
 results. **Limit:** the plan asked for about 50, with 10 to 15 that our collection shouldn't cover. These are 30, and nobody marked those.
 
 ## D-052: Where the labels for CAT-45's questions came from
-Sai provided `labels/human/cat45-2027-01-02.jsonl`, one verdict and note for each of the 30 results. When asked how it was made, Sai said
-that they decided every verdict and wrote every note themselves, outside the page, and then pasted them in. We asked because all 30 were saved
+Sai provided `labels/human/cat45-2027-01-02.jsonl`, one verdict and note for each of the 30 results. Asked how it was made, Sai chose
+the answer "I wrote it all elsewhere", which said that they decided every verdict, wrote the notes themselves and pasted them in. We asked because all 30 were saved
 within five minutes, most about 7 seconds apart, which is too fast to type notes that long there. **Still unexplained:** the note on the
-epoxy question says that source [4] is cut off after "DMA", but the page shows it in full. We compared eight other notes with the sources they
+epoxy question says that source [4] is cut off after "DMA", but the page shows it in full. Three notes in the second round had the same kind of mismatch (D-050). We compared eight other notes with the sources they
 mention and found no mismatch. The file is kept unchanged, and a test checks that. The numbers are reported as Sai's judgment, with this
 note. This entry was written before the judge saw any of these answers.
 
@@ -336,9 +336,40 @@ CAT-45's answers came out under the 85% floor, with one search and with two. On 
 stand-in questions only. **Why:** the number was set from the stand-ins' scores, to notice when a change makes the answers worse, and the same
 questions are needed each time for that. **This loosens a check after it failed,** so we say it openly: the scores on CAT-45's questions stay
 in `docs/RESULTS.md`, and `docs/WHAT_DIDNT_WORK.md` says that they are under the floor. The 85% didn't change. Runs on other questions must still
-be finished and come from committed code. **Cost:** tests no longer notice if support on real questions drops.
+be finished and come from committed code. **An exception to our own rule:** the floor's test failed on these results, and we reversed one of
+its assertions, which also undid part of a fix from the Phase 6 review (finding 3). `CLAUDE.md` forbids weakening a test to make it pass. It
+was allowed here only because Sai decided what the floor is for. **Cost:** tests no longer notice if support on real questions drops.
 
 ## D-055: Phases 5 and 6 are approved with 30 real questions
 Sai approved both phases on 2027-01-02. The plan asked for about 50 questions from CAT-45. We stop at 30, because they already show that most
 real questions don't get a useful answer, and new ones are worth more as a fair test of the next fix. **Approved as done, not as good:** the
-judge isn't used, and no independent reviewer has checked the work on CAT-45's questions yet.
+judge isn't used, and when Sai approved, no independent reviewer had checked the work on CAT-45's questions. One has since
+(`docs/REVIEWS/after-phase-6.md`).
+
+## D-056: The search server goes on Modal, the website on Vercel
+Sai chose this on 2027-01-02. On Sai's Mac, reading 100 passages takes the graphics chip about a second and the
+processor 4 to 9. Modal's chip isn't measured yet. Modal rents one by the second and stops when nobody uses the site, so the free monthly credit should cover a pilot. Hosts with a fixed price cost $9 to $66 a month.
+**Cost control:** at most one server runs, it stops after 5 idle minutes, and Modal's own spending limit is set by Sai. **Written answers stay
+off:** the server gets no budget and no access to a language model. **Only our website can reach the server,** with a key that Modal checks.
+**Cost of this choice:** the first search after a break waits while the server starts. The plan asked for a Docker file. Modal builds the same
+kind of image from `deploy/modal_app.py`, so there isn't a second recipe to keep in step. This adds one tool, `modal`, in its own group.
+
+## D-057: The pilot saves questions, with a notice
+Sai chose to save questions, what they found and feedback, without names or network addresses, and to tell people next to the search box. Nothing
+is published unless Sai approves it. The About page says that a question or comment may later be quoted without a name, because people can't be
+asked afterwards. **The question now stands after the # in the address.** Browsers don't send that part, so questions stay out of web logs that
+also hold network addresses. **Each start of the server writes a file of its own,** because two servers could lose each other's rows in a shared
+file on a network disk. `/stats` shows counts only.
+
+## D-058: Limits for each network address
+60 searches a minute and 600 an hour. Each item in a design review counts as one. A whole team in one room can share an address, so the limits are
+for a room. We picked them by judgment and haven't measured them. Every kind of request counts. Addresses are kept in memory for about an hour and never saved.
+**Limits of this:** a restarted server has forgotten them. And someone who sends one request every few minutes can keep the server awake, which
+would use up the free credit in about two days. Modal's spending limit then stops the search, so this can cost the month's searches but not more
+money. To avoid doing it by accident, the site wakes the server only for a click in the search box or a question, not when a page is opened.
+
+## D-059: The hosted search uses another chip, and examples are saved
+`configs/product_cuda.yaml` differs from `product.yaml` only in the device, and a test checks it. Another chip can round scores differently, so we
+compare its rankings with the Mac's before the site goes public. The three example questions show saved results, which
+`scripts/render_examples.py` makes with the real search. They work while the server is asleep and aren't counted as searches. **Left out:** the
+plan asks how much an approximate vector index would lose. The app has no vector index (D-030), so there is nothing to lose.

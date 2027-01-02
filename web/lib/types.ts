@@ -38,6 +38,7 @@ export type SearchResponse = {
   results: SourceResult[];
   timings_ms: Record<string, number>;
   config_id: string;
+  trace_id: string | null;
 };
 
 export type ReviewResponse = {
@@ -65,6 +66,20 @@ export type AnswerResponse = {
   sentences: SentenceView[];
   sources: PassageView[];
   trace_id: string;
+};
+
+export type Saved = {
+  saved: boolean;
+};
+
+export type Stats = {
+  searches: number;
+  p50_ms: number | null;
+  p95_ms: number | null;
+  feedback: number;
+  helpful: number;
+  spent_today_usd: number;
+  unreadable_files: number;
 };
 
 export type Health = {

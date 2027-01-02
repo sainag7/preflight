@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import os
 import subprocess
 from functools import cache
 from typing import Literal
@@ -72,6 +73,9 @@ class Trace(Contract):
 @cache
 def running_code() -> str:
     """Read once per process: code edited later is not the code that is running."""
+    # A hosted server has the files but not their history, so the deploy script passes it on.
+    if deployed := os.environ.get("PREFLIGHT_COMMIT"):
+        return deployed
     try:
         sha, dirty = git_state()
     except (OSError, subprocess.CalledProcessError):

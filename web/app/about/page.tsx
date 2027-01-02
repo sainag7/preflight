@@ -55,11 +55,18 @@ export default function Page() {
         cites. Either can be wrong, so follow the numbers back to the source.
       </p>
 
-      <Heading>What it keeps</Heading>
+      <Heading id="what-it-keeps">What it keeps</Heading>
       <p>
-        PreFlight saves each question, with what it found and wrote, on the computer that runs it,
-        so its mistakes can be studied. It doesn&rsquo;t record who asked. If you ask for a written
-        answer, your question and the passages go to Anthropic, which runs the language models.
+        PreFlight saves each question and review item, with what it found or wrote, and any feedback
+        you give, so its mistakes can be studied. They are stored privately. A question or comment
+        may later be quoted in the project&rsquo;s public write-up, without saying who wrote it.
+      </p>
+      <p className="mt-4">
+        It doesn&rsquo;t ask for your name or save your network address. To stop one visitor from
+        using up the free computing time, the search server remembers addresses for about an hour
+        and then forgets them. Vercel, which serves this site, and Modal, which runs the search, may
+        keep logs of their own. If you ask for a written answer, your question and the passages go
+        to Anthropic, which runs the language models.
       </p>
 
       <Heading>Credits</Heading>
@@ -76,8 +83,8 @@ export default function Page() {
   );
 }
 
-function Heading({ children }: { children: ReactNode }) {
-  return <h2 className="mt-10 mb-2 text-xl font-bold">{children}</h2>;
+function Heading({ id, children }: { id?: string; children: ReactNode }) {
+  return <h2 id={id} className="mt-10 mb-2 text-xl font-bold">{children}</h2>;
 }
 
 function Out({ href, children }: { href: string; children: ReactNode }) {

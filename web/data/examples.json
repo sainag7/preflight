@@ -1,0 +1,1556 @@
+[
+ {
+  "query": "How much stronger than the expected load should a bolted joint be?",
+  "results": [
+   {
+    "source": {
+     "doc_id": "std-NASA-STD-5020",
+     "source": "standard",
+     "title": "Requirements for Threaded Fastening Systems in Spaceflight Hardware",
+     "url": "https://standards.nasa.gov/standard/NASA/NASA-STD-5020",
+     "date": "2021-08-06",
+     "label": "NASA-STD-5020 B",
+     "authors": [],
+     "note": null
+    },
+    "passages": [
+     {
+      "passage_id": "std-NASA-STD-5020-238",
+      "text": "Although a bolted joint can withstand an applied tensile load somewhat higher than the preload before separation occurs, it is difficult to conservatively calculate the true separation load. This is true because most methods of analysis used to calculate load sharing in a preloaded bolted joint using bolt stiffness, clamped-material stiffness, and loading-plane factor have been derived from test data with the intention of conservatively predicting the total bolt load. Any such method that conservatively predicts bolt load over-predicts the separation load. In addition, if a preloaded bolt begins to yield under applied tensile load, separation occurs at a lower applied load than linear theory predicts.",
+      "section": "A.11 Margin of Safety for Bolted Joint Separation (Supplement to Section 4.4.3)",
+      "locator": "clause A.11, PDF p. 75",
+      "url": "https://standards.nasa.gov/system/files/tmp/NASA-STD-5020B%20Revalidated%201-5-2026.pdf#page=75",
+      "scores": {
+       "keyword": 10.923199653625488,
+       "keyword_rank": 4,
+       "reader": 2.466796875,
+       "reader_rank": 1,
+       "combined": 0.9347485078778031
+      }
+     },
+     {
+      "passage_id": "std-NASA-STD-5020-189",
+      "text": "Finite element analysis (FEA) may be used to predict the product nϕ, and for the joint in Figure 3 (or Figure 10), this product is closer to the value calculated using the stiffness-based LIF n, than is calculated using the geometric LIF nG. If it is assumed that FEA provides a reasonable approximation of the bolted joint behavior, it follows that the geometric LIF, nG, allocates too much load to the bolt for this particular joint. With the continued development of FEA software, obtaining preloaded bolted joint characteristics, including prying effects due to off-axis bolt loading, by explicitly modelling a single bolted joint, has become computationally inexpensive.",
+      "section": "A.4.3 An Alternative to the Explicit Load-Introduction Factor",
+      "locator": "clause A.4.3, PDF pp. 58 to 59",
+      "url": "https://standards.nasa.gov/system/files/tmp/NASA-STD-5020B%20Revalidated%201-5-2026.pdf#page=58",
+      "scores": {
+       "keyword": 12.338921546936035,
+       "keyword_rank": 1,
+       "reader": 2.216796875,
+       "reader_rank": 8,
+       "combined": 0.9336572724327826
+      }
+     },
+     {
+      "passage_id": "std-NASA-STD-5020-237",
+      "text": "Note that, with this approach, a non-negative margin of safety for slip must be shown for each fastener, given that the limit shear and tensile loads may not peak on the same fastener. A.11 Margin of Safety for Bolted Joint Separation (Supplement to Section 4.4.3) The numerator in Eq. 19 is Pp-min. Although a bolted joint can withstand an applied tensile load somewhat higher than the preload before separation occurs, it is difficult to conservatively calculate the true separation load.",
+      "section": "A.10 Margin of Safety for Joint Slip (Supplement to Sections 4.4.1 and 4.4.6)",
+      "locator": "clauses A.10 to A.11, PDF p. 75",
+      "url": "https://standards.nasa.gov/system/files/tmp/NASA-STD-5020B%20Revalidated%201-5-2026.pdf#page=75",
+      "scores": {
+       "keyword": 9.657754898071289,
+       "keyword_rank": 19,
+       "reader": 2.38671875,
+       "reader_rank": 2,
+       "combined": 0.8551729764666691
+      }
+     }
+    ]
+   },
+   {
+    "source": {
+     "doc_id": "ntrs-20110014814",
+     "source": "ntrs",
+     "title": "Seal Joint Analysis and Design for the Ares-I Upper Stage LOX Tank",
+     "url": "https://ntrs.nasa.gov/citations/20110014814",
+     "date": "2011-04-04",
+     "label": "Conference Paper",
+     "authors": [
+      "Phillips, Dawn R.",
+      "Wingate, Robert J."
+     ],
+     "note": null
+    },
+    "passages": [
+     {
+      "passage_id": "ntrs-20110014814-32",
+      "text": "For the current analyses, the minimum preload is 6394 lb. The bolt preload is applied using the ABAQUS bolt load capability: a pretension section is defined on the bolt, the preload is applied as a force to the pretension section, and then the bolt length is fixed. The external loads are applied using a mixed factor of safety (FoS) approach. Per NASA CxP 70135 (Anon., 2008), the joint separation FoS for joints where separation causes a catastrophic hazard is FoS = 1.4. In addition, for main propulsion system (MPS) interfaces whose loads are not expected to be simulated in the ultimate loads test of the Upper Stage, the factor of safety is FoS = 2.0.",
+      "section": null,
+      "locator": "PDF p. 8",
+      "url": "https://ntrs.nasa.gov/api/citations/20110014814/downloads/20110014814.pdf#page=8",
+      "scores": {
+       "keyword": 10.748944282531738,
+       "keyword_rank": 6,
+       "reader": 2.25,
+       "reader_rank": 7,
+       "combined": 0.8691853866698573
+      }
+     },
+     {
+      "passage_id": "ntrs-20110014814-62",
+      "text": "Joint opening vs. percent ultimate load for the three bolt sizes with increased preload — minimum clearance. Percent Ultimate Load Figure 23. Joint opening vs. percent ultimate load for the three bolt sizes with increased preload — maximum clearance. For the lip with maximum clearance; • Sump lip makes contact with end cap after joint opening specification is reached • Joint opening steadily increases as external load is applied until sump lip makes contact with end cap- Joint behavior after contact depends on bolt diameter • Larger diameter bolts result in larger joint openings at ultimate load than the 5/16-in. bolt",
+      "section": null,
+      "locator": "PDF p. 18",
+      "url": "https://ntrs.nasa.gov/api/citations/20110014814/downloads/20110014814.pdf#page=18",
+      "scores": {
+       "keyword": 11.002029418945312,
+       "keyword_rank": 3,
+       "reader": 1.765625,
+       "reader_rank": 47,
+       "combined": 0.7523112014840841
+      }
+     },
+     {
+      "passage_id": "ntrs-20110014814-55",
+      "text": "Figure 19. Joint opening vs. percent ultimate load for the baseline model, Experiment #1, and Experiment #3 — 5/16-in. bolt with minimum preload. 0.25 0 + 0 0.2 0.4 0.6 0.8 1 Percent Ultimate Load Figure 20. Joint opening vs. percent ultimate load for the three bolt sizes with minimum preload — minimum clearance. 1.75 1.5 0.25 0 —= oc c c 1.25 CL v 0 ^ 1 0 v 0.75 N M 0.5 0 Z ?ater load for ict with end cap —A-5/16-in. bolt —}3/8-in. bolt —X7/16-in. bolt 0.2 0.4 0.6 0.8 Percent Ultimate Load Figure 21. Joint opening vs. percent ultimate load for the three bolt sizes with minimum preload — maximum clearance.",
+      "section": null,
+      "locator": "PDF pp. 16 to 17",
+      "url": "https://ntrs.nasa.gov/api/citations/20110014814/downloads/20110014814.pdf#page=16",
+      "scores": {
+       "keyword": 9.487555503845215,
+       "keyword_rank": 28,
+       "reader": 1.962890625,
+       "reader_rank": 29,
+       "combined": 0.7348567264586324
+      }
+     }
+    ]
+   },
+   {
+    "source": {
+     "doc_id": "ntrs-20100020944",
+     "source": "ntrs",
+     "title": "Seal Analysis for the Ares-I Upper Stage Fuel Tank Manhole Cover",
+     "url": "https://ntrs.nasa.gov/citations/20100020944",
+     "date": "2010-04-12",
+     "label": "Conference Paper",
+     "authors": [
+      "Phillips, Dawn R.",
+      "Wingate, Robert J."
+     ],
+     "note": null
+    },
+    "passages": [
+     {
+      "passage_id": "ntrs-20100020944-65",
+      "text": "The bolts are assumed to be 180 ksi A286 fasteners, and the preload is taken to be 65% of the allowable yield stress of the bolt. The pressure load is applied along the entire inside surface of the assembly and around the pressure side of the seal legs as indicated in the Figure 21 insets. The pressure load is 1.4 times the expected flight pressure to account for the joint-separation factor of safety requirement for US. Because there is a hole in the center of the MHC (see Figure 16) where a pressure system component is mounted, there is a thrust load associated with the pressure load.",
+      "section": null,
+      "locator": "PDF p. 15",
+      "url": "https://ntrs.nasa.gov/api/citations/20100020944/downloads/20100020944.pdf#page=15",
+      "scores": {
+       "keyword": 9.65056037902832,
+       "keyword_rank": 20,
+       "reader": 2.2734375,
+       "reader_rank": 5,
+       "combined": 0.8247798282335512
+      }
+     },
+     {
+      "passage_id": "ntrs-20100020944-29",
+      "text": "The representation of the bolted joint in the FE model s is shown in Figures 9(b-c). The bolt preload is appl ied using the A BAQUS bolt load capability: a pretension section is defined on the bolt, the preload is applied as a force to the pretension section, and then the bolt length is fixed. On the MHC side, the spider constraint couples the displacements of the chosen nodes on the outer surface, representing the size of the washer bearing surface (see Figure 9(b)), to the motion of a single node corresponding to the bolt head.",
+      "section": null,
+      "locator": "PDF p. 7",
+      "url": "https://ntrs.nasa.gov/api/citations/20100020944/downloads/20100020944.pdf#page=7",
+      "scores": {
+       "keyword": 8.056668281555176,
+       "keyword_rank": 95,
+       "reader": 1.9052734375,
+       "reader_rank": 30,
+       "combined": 0.6536163295096147
+      }
+     }
+    ]
+   },
+   {
+    "source": {
+     "doc_id": "ntrs-20010071164",
+     "source": "ntrs",
+     "title": "35th Aerospace Mechanisms Symposium",
+     "url": "https://ntrs.nasa.gov/citations/20010071164",
+     "date": "2001-05-01",
+     "label": "Conference Proceedings",
+     "authors": [
+      "Edward A Boesiger",
+      " Laura W Doty"
+     ],
+     "note": null
+    },
+    "passages": [
+     {
+      "passage_id": "ntrs-20010071164-693",
+      "text": "The contingency bolt sizing did not include this misalignment load because the contingency spacer sleeve bridges, but does not close, the axial gap. On-orbit mechanical loads are also part of the joint design loads. After the preload range was computed, the torque range was determined and a wrench with adequate torque accuracy was selected _. In the case of the subject truss attachment system, the final tightening of the bolts was accomplished using a manual torque wrench that had an accuracy of +/-10% in the expected operating and torque ranges.",
+      "section": null,
+      "locator": "PDF p. 213",
+      "url": "https://ntrs.nasa.gov/api/citations/20010071164/downloads/20010071164.pdf#page=213",
+      "scores": {
+       "keyword": 9.606325149536133,
+       "keyword_rank": 22,
+       "reader": 2.017578125,
+       "reader_rank": 25,
+       "combined": 0.7548433640760589
+      }
+     },
+     {
+      "passage_id": "ntrs-20010071164-480",
+      "text": "More pyrobolts in the joint requires more firing current. Less pyrobolts in the joint needs a bigger diameter of each pyrobolt, and so a pyrobolt requires more mounting space and wider interface flange. The designer has to select number of pyrobolts to join two stages based on the firing current supply source limitations and space available to mount pyrobolts. Interface Bolted Joint Loads at the separation interface are mainly axial force, bending moment, and shear force. The bolted joint is designed for these loads. Tensile force on a pyrobolt is estimated for these loads. The joint may open in two possible ways as shown in Figure 3.",
+      "section": null,
+      "locator": "PDF p. 155",
+      "url": "https://ntrs.nasa.gov/api/citations/20010071164/downloads/20010071164.pdf#page=155",
+      "scores": {
+       "keyword": 8.78762435913086,
+       "keyword_rank": 54,
+       "reader": 2.119140625,
+       "reader_rank": 18,
+       "combined": 0.7440606745719162
+      }
+     },
+     {
+      "passage_id": "ntrs-20010071164-481",
+      "text": "Assuming n (even number) number of bolts are necessary to withstand loads, all the bolts of the joint will be in tension and the joint will try to open about the N-A axis as shown in Figure 2(b). Maximum tensile force will be in the bolt that is farthest from axis of opening and given by F. = 8 °BM/3 °n \"PCD Separation Dynamics The pyro cartridge generates high-pressure gases (order of 80 MPa) in the free volume between the piston and pyro cartridge. Gas pressure acts on the pyro cartridge and piston. Since the pyro cartridge is mounted on the arrestor, the arrestor moves and makes the collets free.",
+      "section": null,
+      "locator": "PDF p. 156",
+      "url": "https://ntrs.nasa.gov/api/citations/20010071164/downloads/20010071164.pdf#page=156",
+      "scores": {
+       "keyword": 8.005660057067871,
+       "keyword_rank": 98,
+       "reader": 2.185546875,
+       "reader_rank": 13,
+       "combined": 0.7256417463284551
+      }
+     }
+    ]
+   },
+   {
+    "source": {
+     "doc_id": "ntrs-20160010605",
+     "source": "ntrs",
+     "title": "Free-Piston Stirling Power Conversion Unit for Fission Power System, Phase II Final Report",
+     "url": "https://ntrs.nasa.gov/citations/20160010605",
+     "date": "2016-08-01",
+     "label": "Contractor Report",
+     "authors": [
+      "Wood, J. Gary",
+      "Stanley, John"
+     ],
+     "note": null
+    },
+    "passages": [
+     {
+      "passage_id": "ntrs-20160010605-44",
+      "text": "Displacer Spring Mounting: July 2012 The original displacer spring mount used the design shown in Figure 12. Four mounting bolts attached the displacer springs to a single-piece machined spring mount. Figure 11.—Magnet can bolted joint. Figure 12.—Original displacer spring mounting. Early problems were found with the displacer spring mounting bolts, and these were replaced with stronger bolts. After this correction was made, it was found that the loads were large enough to break the heavy original mounting ring. The solution here was to change the mounting arrangement to allow for compliance in this area. The number of mounting bolts was increased to eight, with four additional short bolts clamping the two springs together.",
+      "section": null,
+      "locator": "PDF pp. 19 to 20",
+      "url": "https://ntrs.nasa.gov/api/citations/20160010605/downloads/20160010605.pdf#page=19",
+      "scores": {
+       "keyword": 11.095100402832031,
+       "keyword_rank": 2,
+       "reader": 1.6689453125,
+       "reader_rank": 56,
+       "combined": 0.7309449236536274
+      }
+     },
+     {
+      "passage_id": "ntrs-20160010605-37",
+      "text": "The risk associated with this braze was judged to be low because Sunpower had much experience and success with this type of braze joint in the past. In addition, the internal acceptor to Inconel tube braze joint is only required for heat transfer, not strength. The single-piece NaK head fabricated by Glenn allows for Inconel 718, Inconel 625, and stainless steel 316L to be in contact with the NaK. Allowing this makes the heater head stronger and easier to fabricate; however, the original requirement specified only that the stainless steel 316L be in contact with the NaK.",
+      "section": null,
+      "locator": "PDF p. 17",
+      "url": "https://ntrs.nasa.gov/api/citations/20160010605/downloads/20160010605.pdf#page=17",
+      "scores": {
+       "keyword": 7.999643325805664,
+       "keyword_rank": 100,
+       "reader": 0.9287109375,
+       "reader_rank": 90,
+       "combined": 0.3918367346938776
+      }
+     }
+    ]
+   },
+   {
+    "source": {
+     "doc_id": "ntrs-20200002411",
+     "source": "ntrs",
+     "title": "Development of Composite Sandwich Bonded Longitudinal Joints for Space Launch Vehicle Structures",
+     "url": "https://ntrs.nasa.gov/citations/20200002411",
+     "date": "2019-01-07",
+     "label": "Conference Paper",
+     "authors": [
+      "Segal, Kenneth N.",
+      "Guin, William E.",
+      "McDougal, Matthew R.",
+      "Wolfe, Casey C.",
+      "Johnston, Mallory M.",
+      "Miller, Sandi"
+     ],
+     "note": null
+    },
+    "passages": [
+     {
+      "passage_id": "ntrs-20200002411-17",
+      "text": "Reduce weight associated with joints in primary load path for 8.4m diameter scale composite structures. (example: reduction from 3 lb/ft joint length to much lower weight per linear foot bondline length) Metal/bolted joint 15% reduction from metal or bolted joint 25% reduction from metal or bolted joint Figure 2 CTE Technology Plan for Joint Development. II. Materials Composite materials for the CTE project were chosen based on a number of considerations including processability, performance, and the availability of material properties databases. The material selected for the composite sandwich acreage panels for the face-sheets was IM7/8552-1 with a fiber areal weight (FAW) of 190 g/m2 and a resin content of 35 ±2 wt%.",
+      "section": null,
+      "locator": "PDF pp. 3 to 4",
+      "url": "https://ntrs.nasa.gov/api/citations/20200002411/downloads/20200002411.pdf#page=3",
+      "scores": {
+       "keyword": 10.178282737731934,
+       "keyword_rank": 12,
+       "reader": 1.80078125,
+       "reader_rank": 39,
+       "combined": 0.7236736567615032
+      }
+     },
+     {
+      "passage_id": "ntrs-20200002411-59",
+      "text": "Instead, the coupons were expected to fail at the load introduction ends of the coupons. The design limit load based on an axial compression line load of 1994 lb/in was 24.73 Kips with a 2.0 FS. Mode 1 Buckling load factor = 9.65 Required buckling load factor = 2.0/0.5 = 4.0 (Joint FS = 2.0, SBKF = 0.5) Joint (Max axial load is centered on joint) This plot shows the first buckling mode shape. It is centered on the joint with the max displacement in the acreage to the side of the joint. This is because the joint is more stiff axially than the acreage. Figure 19 AEWC Coupon Size and Geometry (with Potted Ends). 2.",
+      "section": null,
+      "locator": "PDF pp. 15 to 16",
+      "url": "https://ntrs.nasa.gov/api/citations/20200002411/downloads/20200002411.pdf#page=15",
+      "scores": {
+       "keyword": 8.419492721557617,
+       "keyword_rank": 75,
+       "reader": 1.798828125,
+       "reader_rank": 40,
+       "combined": 0.6420916414581871
+      }
+     }
+    ]
+   },
+   {
+    "source": {
+     "doc_id": "ntrs-20060012148",
+     "source": "ntrs",
+     "title": "Stirling Convertor Fasteners Reliability Quantification",
+     "url": "https://ntrs.nasa.gov/citations/20060012148",
+     "date": "2006-04-01",
+     "label": "Technical Memorandum",
+     "authors": [
+      "Shah, Ashwin R.",
+      "Korovaichuk, Igor",
+      "Kovacevich, Tiodor",
+      "Schreiber, Jeffrey G."
+     ],
+     "note": null
+    },
+    "passages": [
+     {
+      "passage_id": "ntrs-20060012148-21",
+      "text": "According to Ref. 4, the typical preload uncertainties for torque-measurement of lubricated bolts might be in the range of ±25 percent. Also, during different stages of the mission, additional variability in the fastener loads (other than preloads) is expected. This could lead to bolts relaxation or tightening that may cause variability in the SCA structural and functional performance. Thus, there is a need to model these uncertainties and its effect on fastener/joint failure/performance and its reliability. Uncertainties in the design variables can be modeled by treating them as random with appropriate statistics and probability distributions.",
+      "section": null,
+      "locator": "PDF p. 7",
+      "url": "https://ntrs.nasa.gov/api/citations/20060012148/downloads/20060012148.pdf#page=7",
+      "scores": {
+       "keyword": 10.08240032196045,
+       "keyword_rank": 15,
+       "reader": 1.720703125,
+       "reader_rank": 51,
+       "combined": 0.6980039723683117
+      }
+     },
+     {
+      "passage_id": "ntrs-20060012148-47",
+      "text": "0 0.2 0.4 0.6 0.8 1 0.45 0.55 0.65 0.75 Joint opening , mil Cumulative probability Figure 5. Cumulative distribution function of PV-PH joint opening -1 -0.8 -0.6 -0.4 -0.2 0 0.2 0.4 0.6 0.8 1 Bolt modulus Vessel modulus Vessel pressure Bolt preload Lateral Load Sensitivity prob = 0.0001 prob = 0.001 prob = 0.999 prob = 0.9999 Figure 6. Sensitivity of the of PV-PH joint opening to design variables Appendix Due to the limitations of the current global FEM that was used in this analysis, excessive stiffening of pressure vessels and over prediction of flange rotation along with bending of the bolts may occur.",
+      "section": null,
+      "locator": "PDF pp. 11 to 13",
+      "url": "https://ntrs.nasa.gov/api/citations/20060012148/downloads/20060012148.pdf#page=11",
+      "scores": {
+       "keyword": 8.103523254394531,
+       "keyword_rank": 92,
+       "reader": 1.578125,
+       "reader_rank": 67,
+       "combined": 0.568960225351005
+      }
+     },
+     {
+      "passage_id": "ntrs-20060012148-51",
+      "text": "Moreover, the analysis for the extended flanges showed that additional bolt tightening does not provide more clamping. Therefore, the joint was found less reliable against opening. Axial stress distribution in both cases was practically the same, indicating that the bolt is exposed to little bending, and therefore, one may neglect artificial bending imposed on the bolts in the global SCA model. Reliability of the joint opening which uses the extended flanges or tabs will be lower than the joints with the standard flanges. Figure 8. Local stresses in standard flange (no joint opening indication ) Figure 9. Local stresses in extended flange (joint opening is likely) Figure 7. Schematic model of flange joint assembly.",
+      "section": null,
+      "locator": "PDF p. 13",
+      "url": "https://ntrs.nasa.gov/api/citations/20060012148/downloads/20060012148.pdf#page=13",
+      "scores": {
+       "keyword": 8.271929740905762,
+       "keyword_rank": 81,
+       "reader": 1.4873046875,
+       "reader_rank": 76,
+       "combined": 0.5526211148127718
+      }
+     }
+    ]
+   },
+   {
+    "source": {
+     "doc_id": "ntrs-20180005157",
+     "source": "ntrs",
+     "title": "Development of the Multi-Purpose Transportation System for the Space Launch System (SLS) Core Stage (CS) Flight Article",
+     "url": "https://ntrs.nasa.gov/citations/20180005157",
+     "date": "2018-05-16",
+     "label": "Conference Paper",
+     "authors": [
+      "Sandridge, Sarah",
+      "Lien, Hue",
+      "Hunt, Ronald",
+      "Reese, Ayana",
+      "Doktor, Christopher"
+     ],
+     "note": null
+    },
+    "passages": [
+     {
+      "passage_id": "ntrs-20180005157-12",
+      "text": "Designing a transportation unit for that rocket comes with its own challenges. With the increased size, the need for larger and stronger hardware also increased. This shifts the selections of hardware, such as bearings for released degrees of freedom or bolts in fastened joints, from commonly produced parts, to specially-sized items that are difficult to procure. Figure 7 shows an example of some catalog-available vendor hardware. The catalog lists a range of sizes for a particular part. The larger load-rated items are in less demand, and therefore require longer lead time. The increased size makes handling difficult, and special consideration is needed for even simple touch tasks.",
+      "section": null,
+      "locator": "PDF p. 5",
+      "url": "https://ntrs.nasa.gov/api/citations/20180005157/downloads/20180005157.pdf#page=5",
+      "scores": {
+       "keyword": 9.501880645751953,
+       "keyword_rank": 26,
+       "reader": 1.642578125,
+       "reader_rank": 60,
+       "combined": 0.6505153613574122
+      }
+     },
+     {
+      "passage_id": "ntrs-20180005157-29",
+      "text": "This led to the development of a means to test friction levels for critical functions (mechanism joints) which are essential to how the system operates. This testing should also be included for periodic maintenance during the design life of the system. Another lesson associated with the friction test was the need to fully understand a vendor product, even something considered intuitively simple like a friction liner. A specific liner was selected in the design, based on the specification provided by the vendor. This liner was expected to have a coefficient of friction range that was crucial in one of our released degrees of freedom, and be capable of supporting the maximum calculated load during our transport operation.",
+      "section": null,
+      "locator": "PDF p. 9",
+      "url": "https://ntrs.nasa.gov/api/citations/20180005157/downloads/20180005157.pdf#page=9",
+      "scores": {
+       "keyword": 8.72809886932373,
+       "keyword_rank": 58,
+       "reader": 1.560546875,
+       "reader_rank": 69,
+       "combined": 0.593082576256153
+      }
+     }
+    ]
+   },
+   {
+    "source": {
+     "doc_id": "ntrs-20205003520",
+     "source": "ntrs",
+     "title": "Marshall Space Flight Center Faculty Fellowship Program",
+     "url": "https://ntrs.nasa.gov/citations/20205003520",
+     "date": "2020-08-01",
+     "label": "Technical Memorandum",
+     "authors": [
+      "N.F. Six",
+      "G Karr"
+     ],
+     "note": null
+    },
+    "passages": [
+     {
+      "passage_id": "ntrs-20205003520-636",
+      "text": "Figure 2 shows the schematic of a metal clevis fitting at the forward end. The purpose of this study is twofold: (1) investigate the load carrying capacity of pinned joints of composite sandwich panels, as shown in Fig. 3 and (2) design the PAF panel and the joints by determining the section force and moment distributions on the PAF under various load cases. II. Pinned Joint Failure Load of Composite Sandwich Panels While there has not been much research work conducted on pin-bearing or bolt-bearing damage of composite honeycomb sandwich panels, pin- and bolt-bearing damage on solid composite laminates have been studied in depth [1-14].",
+      "section": null,
+      "locator": "PDF p. 160",
+      "url": "https://ntrs.nasa.gov/api/citations/20205003520/downloads/NASA_TM_20205003520.pdf#page=160",
+      "scores": {
+       "keyword": 10.230217933654785,
+       "keyword_rank": 10,
+       "reader": 1.44921875,
+       "reader_rank": 78,
+       "combined": 0.632772921217976
+      }
+     }
+    ]
+   },
+   {
+    "source": {
+     "doc_id": "ntrs-20170001809",
+     "source": "ntrs",
+     "title": "Chapter 7: Materials for Launch Vehicle Structures",
+     "url": "https://ntrs.nasa.gov/citations/20170001809",
+     "date": "2018-08-01",
+     "label": "Book Chapter",
+     "authors": [
+      "Henson, Grant",
+      "Jone, Clyde S. III"
+     ],
+     "note": null
+    },
+    "passages": [
+     {
+      "passage_id": "ntrs-20170001809-250",
+      "text": "The need to use separate core sections and then bond them together with foaming adhesive adds another design detail with challenging analysis requirements. For most aerospace applications, the foaming adhesive has stronger shear strength than the core, so if the dimensions of the splices are controlled to ensure proper adhesion, the core splice is stronger than the base materials. Splices should be designed to be away from any load introduction points and as far away from highly loaded regions of the panel as practically possible. With sandwich structures that ascend to outer space or have rapid depressurization requirements, vented core is required to prevent the facesheets from blowing off. An approach to compute this failure mode is presented in [100].",
+      "section": null,
+      "locator": "PDF p. 66",
+      "url": "https://ntrs.nasa.gov/api/citations/20170001809/downloads/20170001809.pdf#page=66",
+      "scores": {
+       "keyword": 9.376965522766113,
+       "keyword_rank": 33,
+       "reader": 1.59375,
+       "reader_rank": 64,
+       "combined": 0.6318003825919964
+      }
+     }
+    ]
+   }
+  ],
+  "timings_ms": {
+   "bm25": 185.22541702259332,
+   "rerank": 2677.9252080013976,
+   "total": 2863.6257919715717
+  },
+  "config_id": "product",
+  "trace_id": null
+ },
+ {
+  "query": "What causes O-ring seals to fail in cold weather?",
+  "results": [
+   {
+    "source": {
+     "doc_id": "ntrs-20120002895",
+     "source": "ntrs",
+     "title": "Reusable Solid Rocket Motor - Accomplishment, Lessons, and a Culture of Success",
+     "url": "https://ntrs.nasa.gov/citations/20120002895",
+     "date": "2011-12-05",
+     "label": "Conference Paper",
+     "authors": [
+      "Moore, D. R.",
+      "Phelps, W. J."
+     ],
+     "note": null
+    },
+    "passages": [
+     {
+      "passage_id": "ntrs-20120002895-66",
+      "text": "Occasional voids in the putty would channel hot gas jets that would vaporize the surface of the rubber o-ring material. During case pressurization at ignition, the joints would move such that the o-ring would lose contact with the metal parts, and hot gas would leak or ―blow by‖ the seal. The ability of the o-ring to track this dynamic motion is significantly degraded at low temperatures. Engineers understood that the primary seal could fail, but were convinced that the secondary seal would hold. Both the primary and secondary seals failed when Challenger was launched on a cold day in January 1986.",
+      "section": null,
+      "locator": "PDF p. 17",
+      "url": "https://ntrs.nasa.gov/api/citations/20120002895/downloads/20120002895.pdf#page=17",
+      "scores": {
+       "keyword": 14.918578147888184,
+       "keyword_rank": 1,
+       "reader": 3.1796875,
+       "reader_rank": 1,
+       "combined": 1.0
+      }
+     },
+     {
+      "passage_id": "ntrs-20120002895-67",
+      "text": "Both the primary and secondary seals failed when Challenger was launched on a cold day in January 1986. PRIMARY SEAL AND THERMAL BARRIER ENHANCEMENT (1986) Pressure-sensitive adhesive bonded rubber insulation ―J-leg‖ and a ―capture feature o-ring‖ were developed to provide field joint thermal protection. A polysulfide bonded flap and ―wiper o-ring‖ were developed as the thermal protection system for the nozzle-to-case joint. A ―capture feature,‖ radial bolts, and joint heaters were added to the respective joints to ensure the ability of the o-ring to track any dynamic motion with a 2 margin. See Fig. 11 for a comparison of the HPM and RSRM designs and a description of the items listed above.",
+      "section": null,
+      "locator": "PDF pp. 17 to 18",
+      "url": "https://ntrs.nasa.gov/api/citations/20120002895/downloads/20120002895.pdf#page=17",
+      "scores": {
+       "keyword": 13.368852615356445,
+       "keyword_rank": 3,
+       "reader": 2.2578125,
+       "reader_rank": 6,
+       "combined": 0.6713030364905295
+      }
+     },
+     {
+      "passage_id": "ntrs-20120002895-35",
+      "text": "Pressure-Assisted Insulation J-leg. IMPROVED RESILIENCY O-RINGS AND GASKETS Brought to the forefront of major HPM design deficiencies by the findings from the Challenger accident investigation, an important aspect of proper field joint fluorocarbon o-ring performance is the ability to track the joint movement, or gap opening, experienced at motor ignition while still preventing leakage past the o-ring. This ability of a compressed o-ring to track joint motion is known as o-ring resiliency. Warm o-rings have better resiliency performance than cold o-rings. Thus, cold o-rings do not track joint motion as well as warm o-rings. Because of this fact, field joint heaters were added to the RSRM.",
+      "section": null,
+      "locator": "PDF p. 9",
+      "url": "https://ntrs.nasa.gov/api/citations/20120002895/downloads/20120002895.pdf#page=9",
+      "scores": {
+       "keyword": 9.833876609802246,
+       "keyword_rank": 21,
+       "reader": 2.0625,
+       "reader_rank": 13,
+       "combined": 0.5095442185436785
+      }
+     }
+    ]
+   },
+   {
+    "source": {
+     "doc_id": "ntrs-20110012689",
+     "source": "ntrs",
+     "title": "Lessons Learned in Engineering",
+     "url": "https://ntrs.nasa.gov/citations/20110012689",
+     "date": "2011-06-01",
+     "label": "Contractor Report",
+     "authors": [
+      "Blair, J. C.",
+      "Ryan, R. S.",
+      "Schutzenhofer, L. A."
+     ],
+     "note": null
+    },
+    "passages": [
+     {
+      "passage_id": "ntrs-20110012689-446",
+      "text": "SRM Field Joint Flight Data – Thermal Distress Incidents vs. Temperature Most major failures have more than a single cause, and this was the situation for 51-L. The gap at the clevis-tang joint opened when the SRM ignited and pressurized the case, exceeding the ability of the primary and secondary O-rings to resiliently respond at cold temperatures and maintain the joint seal. In addition, there were factors that contributed to the failure of that specific SRM joint. Although it is not considered good design practice to rely on pressure to actuate O-ring seals, pressure going around and under the O-rings had most likely aided the material resiliency to seal most SRM joints.",
+      "section": null,
+      "locator": "PDF p. 185",
+      "url": "https://ntrs.nasa.gov/api/citations/20110012689/downloads/20110012689.pdf#page=185",
+      "scores": {
+       "keyword": 13.277114868164062,
+       "keyword_rank": 4,
+       "reader": 2.78515625,
+       "reader_rank": 2,
+       "combined": 0.8312264145930389
+      }
+     },
+     {
+      "passage_id": "ntrs-20110012689-439",
+      "text": "The 51-L failure and its causes have been extensively documented, and will not be repeated here except to highlight some perspectives relating to the lesson at hand. [Rogers, 1986] The original design of the SRM field joint had some inherent flaws that were not initially apparent. When the SRM was ignited, the pressure increase caused rapidly-opening deflections at the joint sealing surfaces (Figure 18-1). The sealing surfaces at both the primary and secondary O-ring seals exhibited this characteristic, and although the secondary deflection was smaller than the primary, the two seals did not provide independent redundancy. Putty was applied as a thermal barrier between the facing surfaces of the mated segment insulation.",
+      "section": null,
+      "locator": "PDF p. 183",
+      "url": "https://ntrs.nasa.gov/api/citations/20110012689/downloads/20110012689.pdf#page=183",
+      "scores": {
+       "keyword": 10.028141021728516,
+       "keyword_rank": 18,
+       "reader": 2.458984375,
+       "reader_rank": 5,
+       "combined": 0.6373451269349292
+      }
+     },
+     {
+      "passage_id": "ntrs-20110012689-448",
+      "text": "(Figure 18-3). The question should have been ―What is the real hardware doing?‖ instead of a reliance on idealized concepts or models. Original Field Joint O-Ring Tolerance Stack-up b) Nominal O-Ring (Dia. 28 In.) Maximum Groove a) Maximum O-Ring (Dia. .2985) Minimum Groove Size Redesigned joint eliminated these conditions 1. Inside diameter of case tang increases with reuse; could result in surface to surface contact with clevis. 2. O-ring tolerance stack-up shown in figures a) and b). 3. With tolerance stack-up in figure a), and surface-to-surface contact between tang and clevis interface; O-ring unable to pressure activate. 4. O-ring was inelastic due to low temperature, precluding sealing. 5.",
+      "section": null,
+      "locator": "PDF pp. 185 to 186",
+      "url": "https://ntrs.nasa.gov/api/citations/20110012689/downloads/20110012689.pdf#page=185",
+      "scores": {
+       "keyword": 11.13170051574707,
+       "keyword_rank": 10,
+       "reader": 1.8916015625,
+       "reader_rank": 25,
+       "combined": 0.4941466694929807
+      }
+     }
+    ]
+   },
+   {
+    "source": {
+     "doc_id": "ntrs-20120001536",
+     "source": "ntrs",
+     "title": "Reusable Solid Rocket Motor - Accomplishments, Lessons, and a Culture of Success",
+     "url": "https://ntrs.nasa.gov/citations/20120001536",
+     "date": "2011-09-27",
+     "label": "Conference Paper",
+     "authors": [
+      "Moore, Dennis R.",
+      "Phelps, Willie J."
+     ],
+     "note": null
+    },
+    "passages": [
+     {
+      "passage_id": "ntrs-20120001536-69",
+      "text": "Engineers understood that the primary seal could fail, but were convinced that the secondary seal would hold. Both the primary and secondary seals failed when Challenger was launched on a cold day in January 1986. C. Primary Seal and Thermal Barrier Enhancement (1986) Pressure-sensitive adhesive bonded rubber insulation “J-leg” and a “capture feature o-ring” were developed to provide field joint thermal protection. A polysulfide bonded flap and “wiper o-ring” were developed as the thermal protection system for the nozzle-to-case joint. A “capture feature,” radial bolts, and joint heaters were added to the respective joints to ensure the ability of the o-ring to track any dynamic motion with a 2× margin.",
+      "section": null,
+      "locator": "PDF p. 17",
+      "url": "https://ntrs.nasa.gov/api/citations/20120001536/downloads/20120001536.pdf#page=17",
+      "scores": {
+       "keyword": 14.57185173034668,
+       "keyword_rank": 2,
+       "reader": 2.626953125,
+       "reader_rank": 3,
+       "combined": 0.8196536342578828
+      }
+     },
+     {
+      "passage_id": "ntrs-20120001536-68",
+      "text": "The design used putty between the motor segments as a thermal barrier to protect the o-rings. Occasional voids in the putty would channel hot gas jets that would vaporize the surface of the rubber o-ring material. During case pressurization at ignition, the joints would Figure 22. Nozzle pocketing. move such that the o-ring would lose contact with the metal parts, and hot gas would leak or “blow by” the seal. The ability of the o-ring to track this dynamic motion is significantly degraded at low temperatures. Engineers understood that the primary seal could fail, but were convinced that the secondary seal would hold.",
+      "section": null,
+      "locator": "PDF pp. 16 to 17",
+      "url": "https://ntrs.nasa.gov/api/citations/20120001536/downloads/20120001536.pdf#page=16",
+      "scores": {
+       "keyword": 12.199356079101562,
+       "keyword_rank": 6,
+       "reader": 2.482421875,
+       "reader_rank": 4,
+       "combined": 0.7069440546984672
+      }
+     },
+     {
+      "passage_id": "ntrs-20120001536-37",
+      "text": "Warm o-rings have better resiliency performance than cold o-rings. Thus, cold o-rings do not track joint motion as well as warm o-rings. Because of this fact, field joint heaters were added to the RSRM. Also added to the joint redesign were structural features intended to minimize the gap opening or maximum expected deflection (MED). Although the reduction in MED and incorporation of joint heaters did mitigate the known deficiency in tracking capability of the o-rings, the search for a better seal material continued throughout the RSRM program.",
+      "section": null,
+      "locator": "PDF p. 9",
+      "url": "https://ntrs.nasa.gov/api/citations/20120001536/downloads/20120001536.pdf#page=9",
+      "scores": {
+       "keyword": 11.86799430847168,
+       "keyword_rank": 7,
+       "reader": 2.185546875,
+       "reader_rank": 8,
+       "combined": 0.6059101999456769
+      }
+     }
+    ]
+   },
+   {
+    "source": {
+     "doc_id": "ntrs-20100031128",
+     "source": "ntrs",
+     "title": "Stirling Convertor Extended Operation Testing and Data Analysis at Glenn Research Center",
+     "url": "https://ntrs.nasa.gov/citations/20100031128",
+     "date": "2010-07-01",
+     "label": "Technical Memorandum",
+     "authors": [
+      "Cornell, Peggy A.",
+      "Lewandowski, Edward J.",
+      "Oriti, Salvatore M.",
+      "Wilson, Scott D."
+     ],
+     "note": null
+    },
+    "passages": [
+     {
+      "passage_id": "ntrs-20100031128-28",
+      "text": "ASC–1 #3 and #4 Extended operation of the ASC–1 #3 and #4 was ceased after nearly 1,800 hr at GRC in December 2007. ASC–1 #3 and #4 were not operated during 2008, but were sent back to Sunpower, Inc. after the displacer epoxy joint failed due to an over-temperature condition encountered during an insulation loss test (as described in Ref. 3). Originally designed only for developmental activities rather than long-life testing, these convertors included multiple o-ring seals at the flange joints and pressure vessel ports. During Sunpower’s, Inc. inspection of the convertors following extended operation at GRC, it was found that oxygen had permeated through the o-ring seals causing damage to some internal components.",
+      "section": null,
+      "locator": "PDF p. 9",
+      "url": "https://ntrs.nasa.gov/api/citations/20100031128/downloads/20100031128.pdf#page=9",
+      "scores": {
+       "keyword": 12.213401794433594,
+       "keyword_rank": 5,
+       "reader": 2.03515625,
+       "reader_rank": 16,
+       "combined": 0.569473614622228
+      }
+     },
+     {
+      "passage_id": "ntrs-20100031128-29",
+      "text": "During Sunpower’s, Inc. inspection of the convertors following extended operation at GRC, it was found that oxygen had permeated through the o-ring seals causing damage to some internal components. Based on this finding, a new pressure vessel was designed to eliminate the o-rings exposed to atmosphere at the aft end to potentially decrease oxygen permeation. This new design required three changes to the pressure vessel; the alternator power feedthrough was changed to a welded, hermetic feedthrough, the fast linear displacement transducer (FLDT) was changed from a mount with an o-ring to a welded style, and the helium fill port was changed from an o-ring seal port to a brazed tube with a welded metal gland-face seal fitting.",
+      "section": null,
+      "locator": "PDF pp. 9 to 10",
+      "url": "https://ntrs.nasa.gov/api/citations/20100031128/downloads/20100031128.pdf#page=9",
+      "scores": {
+       "keyword": 11.531364440917969,
+       "keyword_rank": 8,
+       "reader": 1.9677734375,
+       "reader_rank": 21,
+       "combined": 0.5291088240757484
+      }
+     },
+     {
+      "passage_id": "ntrs-20100031128-46",
+      "text": "A more detailed description of the operation through 38,400 hr can be found in References 1, 8, and 9. Figure 5 shows output power and net efficiency to date for TDC #13 and #14. The slight degradation in power and efficiency prior to 19,000 hr is attributed to regenerator oxidation caused by oxygen permeation through the o-ring seals. Hermetically sealing the flanges at 19,100 hr prevented further oxidation. After hermetic sealing, the convertors were operated at a lower power level until 20,000 hr, at which time they underwent vacuum bakeout to prepare for full power operation.",
+      "section": null,
+      "locator": "PDF p. 12",
+      "url": "https://ntrs.nasa.gov/api/citations/20100031128/downloads/20100031128.pdf#page=12",
+      "scores": {
+       "keyword": 9.430837631225586,
+       "keyword_rank": 29,
+       "reader": 1.4453125,
+       "reader_rank": 76,
+       "combined": 0.30771182315771317
+      }
+     }
+    ]
+   },
+   {
+    "source": {
+     "doc_id": "ntrs-20170009844",
+     "source": "ntrs",
+     "title": "Mission Success of U.S. Launch Vehicle Flights from a Propulsion Stage-Based Perspective: 1980-2015",
+     "url": "https://ntrs.nasa.gov/citations/20170009844",
+     "date": "2017-04-01",
+     "label": "Technical Memorandum",
+     "authors": [
+      "Go, Susie",
+      "Lawrence, Scott L.",
+      "Mathias, Donovan L.",
+      "Powell, Ryann"
+     ],
+     "note": null
+    },
+    "passages": [
+     {
+      "passage_id": "ntrs-20170009844-201",
+      "text": "STS-51-F launches from Kennedy Space Center, Florida. Credit: NASA Vehicle/Flight: Space Shuttle (51-L Challenger) Date Vehicle Type Failed Stage # Failed Stage Type Initial Manifestation Type Launch Vehicle Demise 1/28/1986 Combined 0 Solid Case Breach Environment STS Challenger was launched at an ambient temperature of 38°F (3.3°C) instead of the minimum 53°F (11.7°C) derived from the previous temperature experience of the STS program. The cold temperatures led to loss of resiliency in the motor case joint rubber O-rings. The combustion flame leaked through the O-rings and case joint, and impinged on the motor’s aft attach-struts and the external tank.",
+      "section": null,
+      "locator": "PDF p. 57",
+      "url": "https://ntrs.nasa.gov/api/citations/20170009844/downloads/20170009844.pdf#page=57",
+      "scores": {
+       "keyword": 10.286375999450684,
+       "keyword_rank": 16,
+       "reader": 2.201171875,
+       "reader_rank": 7,
+       "combined": 0.565290444044963
+      }
+     },
+     {
+      "passage_id": "ntrs-20170009844-149",
+      "text": "By T+7.4s the MA-3 booster had lost all thrust and the vehicle began to lose control. It pitched over sharply and began to roll. At T+19.8s, the vehicle exploded before hitting the ground only 500 feet from the launch pad. After examining the debris, the cause of the failure was clear. During inspection of the B-2 engine before installation on the booster, a metal O-ring seal was found to have slipped out of place. This issue had been seen many times before and the standard repair procedure was followed.",
+      "section": null,
+      "locator": "PDF p. 42",
+      "url": "https://ntrs.nasa.gov/api/citations/20170009844/downloads/20170009844.pdf#page=42",
+      "scores": {
+       "keyword": 8.45755672454834,
+       "keyword_rank": 78,
+       "reader": 1.7998046875,
+       "reader_rank": 33,
+       "combined": 0.38902730147011705
+      }
+     },
+     {
+      "passage_id": "ntrs-20170009844-218",
+      "text": "Here, the frangible joint did not fracture completely when detonated. As a result of the T8 accident, an extra pressure sensor was added to the cold gas pressurization system in place of the hot gas generator system. This sensor ultimately provided valuable data to the T9 MIB. The sensor data verified that the cold gas pressurization system performance was satisfactory and that the T9 payload fairing’s base ring indeed had separated. As a result, the T9 MIB could eliminate the cold gas pressurization system and the base ring as root causes and focus on the scenario in which the forward end of the payload fairing side rail failed to fracture.",
+      "section": null,
+      "locator": "PDF p. 62",
+      "url": "https://ntrs.nasa.gov/api/citations/20170009844/downloads/20170009844.pdf#page=62",
+      "scores": {
+       "keyword": 9.992073059082031,
+       "keyword_rank": 19,
+       "reader": 1.4248046875,
+       "reader_rank": 80,
+       "combined": 0.3175131152641213
+      }
+     }
+    ]
+   },
+   {
+    "source": {
+     "doc_id": "ntrs-20090025463",
+     "source": "ntrs",
+     "title": "Extended Operation Testing of Stirling Convertors in Support of Stirling Radioisotope Power System Development",
+     "url": "https://ntrs.nasa.gov/citations/20090025463",
+     "date": "2009-06-01",
+     "label": "Technical Memorandum",
+     "authors": [
+      "Lewandowski, Edward J.",
+      "Schreiber, Jeffrey G.",
+      "Wilson, Scott D.",
+      "Oriti, Salvatore M.",
+      "Cornell, Peggy",
+      "Schifer, Nicholas"
+     ],
+     "note": null
+    },
+    "passages": [
+     {
+      "passage_id": "ntrs-20090025463-53",
+      "text": "The cold end of the displacer specifically becomes much hotter. The ASC-1 #3 and #4 displacers were epoxied together, unlike newer convertors. The epoxy joint failed due to the high temperature from the thermal loss test, causing a rub. When the convertors were opened to investigate the rub, significant oxidation was observed on the displacer dome. The convertor remained fully functional even with this oxidation. Since these convertors can operate at heater head temperatures up to 850 °C, oxidation is more of an issue, and further oxidation needs to be prevented. Oxygen is entering through the o-rings, so a second enclosure is being designed to surround the remaining o-rings in argon or other inert gas, to prevent oxygen from entering.",
+      "section": null,
+      "locator": "PDF p. 15",
+      "url": "https://ntrs.nasa.gov/api/citations/20090025463/downloads/20090025463.pdf#page=15",
+      "scores": {
+       "keyword": 11.34481430053711,
+       "keyword_rank": 9,
+       "reader": 2.01953125,
+       "reader_rank": 17,
+       "combined": 0.5397045057204977
+      }
+     }
+    ]
+   },
+   {
+    "source": {
+     "doc_id": "ntrs-20020077950",
+     "source": "ntrs",
+     "title": "Rocket Motor Joint Construction Including Thermal Barrier",
+     "url": "https://ntrs.nasa.gov/citations/20020077950",
+     "date": "2002-09-10",
+     "label": "Patent",
+     "authors": [
+      "Steinetz, Bruce M.",
+      "Dunlap, Patrick H., Jr."
+     ],
+     "note": null
+    },
+    "passages": [
+     {
+      "passage_id": "ntrs-20020077950-18",
+      "text": "65 These and other objects of the invention will become apparent in the following Best Modes for Carrying Out Invention and the appended claims. US 6,446,979 BI Rocket motor propulsion gas temperatures reach a level on the order of 5500 ° F. The burn time in typical applications is of the order of only a few minutes. As flows of hot gases occur it is important to prevent such gases from impinging on the O-rings which seal adjacent rocket motor casing sections. Exposure to such hot gases can cause O-ring char and erosion limiting O-ring sealing ability and possibly leading to joint failure, as experienced in the loss of the Space Shuttle Challenger.",
+      "section": null,
+      "locator": "PDF p. 8",
+      "url": "https://ntrs.nasa.gov/api/citations/20020077950/downloads/20020077950.pdf#page=8",
+      "scores": {
+       "keyword": 10.860224723815918,
+       "keyword_rank": 11,
+       "reader": 2.064453125,
+       "reader_rank": 12,
+       "combined": 0.5396309455494225
+      }
+     },
+     {
+      "passage_id": "ntrs-20020077950-33",
+      "text": "This expansion causes an additional drop in the temperature of the gas and further reduces the amount of hea_ that reaches the downstream O-rings. This phenomenon helps to explain how such a large temperature drop occurs across the thermal barrier. As noted, the improved thermal barrier of the invention 25 has relatively high porosity, which allows leak tests of the primary and secondary O-ring seals to be accomplished without the necessity of a separate seal vent port or other constraints upon the leak test measurement. Further the relatively high porosity feature allows rapid pressurization 30 of the primary and secondary seals under actual motor firing conditions.",
+      "section": null,
+      "locator": "PDF p. 9",
+      "url": "https://ntrs.nasa.gov/api/citations/20020077950/downloads/20020077950.pdf#page=9",
+      "scores": {
+       "keyword": 10.648514747619629,
+       "keyword_rank": 12,
+       "reader": 2.0546875,
+       "reader_rank": 14,
+       "combined": 0.530538649229308
+      }
+     },
+     {
+      "passage_id": "ntrs-20020077950-9",
+      "text": "Normally, these two stages of protection are enough to prevent a direct flowpath of the 900-psi hot gases from reaching the seals. Occasionally, seals have experienced charring due to parasitic leakage paths that open up in the joint-fill compounds during rocket operation. Inspection during disassembly of Space Shuttle solid rocket motor nozzle joints from RSRM-44 and R_,RM-45 revealed O-ring erosion of Joint 3 primary O-ring seals. Subsequent improvements in joint-fill compound application techniques have apparently overcome the Joint 3 charring problem. However, a number of nozzle joints including the nozzle-to-case joint and Joint 2 continue to show hot gas penetration through the joint-fill compound. The current nozzle-to-case joint design incorporates primar), secondary, and wiper (innermost) O-rings and polysulfide joint-fill compound.",
+      "section": null,
+      "locator": "PDF p. 7",
+      "url": "https://ntrs.nasa.gov/api/citations/20020077950/downloads/20020077950.pdf#page=7",
+      "scores": {
+       "keyword": 9.151172637939453,
+       "keyword_rank": 36,
+       "reader": 2.125,
+       "reader_rank": 9,
+       "combined": 0.5091979069123791
+      }
+     }
+    ]
+   },
+   {
+    "source": {
+     "doc_id": "ntrs-20050195834",
+     "source": "ntrs",
+     "title": "Thermal Barriers Developed for Solid Rocket Motor Nozzle Joints",
+     "url": "https://ntrs.nasa.gov/citations/20050195834",
+     "date": "2000-03-01",
+     "label": "Report",
+     "authors": [
+      "Steinetz, Bruce M.",
+      "Dunlap, Patrick H., Jr."
+     ],
+     "note": null
+    },
+    "passages": [
+     {
+      "passage_id": "ntrs-20050195834-3",
+      "text": "In the current nozzle-to-case joint, NASA has observed penetration of hot combustion gases through the joint-fill compound to the inboard wiper O-ring in one out of seven motors. Although this condition does not threaten motor safety, evidence of hot gas penetration to the wiper Oring results in extensive reviews before resuming flight. The solid rocket motor manufacturer (Thiokol) approached the NASA Glenn Research Center at Lewis Field about the possibility of applying Glenn’s braided fiber preform seal as a thermal barrier to protect the O-ring seals.",
+      "section": null,
+      "locator": "PDF p. 1",
+      "url": "https://ntrs.nasa.gov/api/citations/20050195834/downloads/20050195834.pdf#page=1",
+      "scores": {
+       "keyword": 8.658658981323242,
+       "keyword_rank": 66,
+       "reader": 2.08203125,
+       "reader_rank": 11,
+       "combined": 0.4818035732246754
+      }
+     },
+     {
+      "passage_id": "ntrs-20050195834-6",
+      "text": "A test fixture was developed that allows the temperature drop to be measured across and along a thermal barrier when the barrier is in a compressed state and subjected to rocket- simulating narrow jets of hot gas at upstream temperatures of 3000 °F (see the photograph). Tests performed on the 0.20- and 0.26-in.-diameter thermal barriers showed that they are excellent insulators, causing temperature drops of 2500 to 2800 °F through their diameters. Gas temperatures measured only one seal diameter downstream from the thermal barrier were within the Viton1 O-ring temperature limit of 600 °F. The test fixture also measured the jet-spreading feature of the rope seal.",
+      "section": null,
+      "locator": "PDF pp. 2 to 3",
+      "url": "https://ntrs.nasa.gov/api/citations/20050195834/downloads/20050195834.pdf#page=2",
+      "scores": {
+       "keyword": 9.000871658325195,
+       "keyword_rank": 43,
+       "reader": 1.9794921875,
+       "reader_rank": 20,
+       "combined": 0.46002591382403024
+      }
+     },
+     {
+      "passage_id": "ntrs-20050195834-2",
+      "text": "Thermal Barriers Developed for Solid Rocket Motor Nozzle Joints Space shuttle solid rocket motor case assembly joints are sealed with conventional O-ring seals that are shielded from 5500 °F combustion gases by thick layers of insulation and by special joint-fill compounds that fill assembly splitlines in the insulation. On a number of occasions, NASA has observed hot gas penetration through defects in the joint-fill compound of several of the rocket nozzle assembly joints. In the current nozzle-to-case joint, NASA has observed penetration of hot combustion gases through the joint-fill compound to the inboard wiper O-ring in one out of seven motors.",
+      "section": null,
+      "locator": "PDF p. 1",
+      "url": "https://ntrs.nasa.gov/api/citations/20050195834/downloads/20050195834.pdf#page=1",
+      "scores": {
+       "keyword": 8.482829093933105,
+       "keyword_rank": 75,
+       "reader": 1.7744140625,
+       "reader_rank": 36,
+       "combined": 0.3819264144333095
+      }
+     }
+    ]
+   },
+   {
+    "source": {
+     "doc_id": "ntrs-20020050391",
+     "source": "ntrs",
+     "title": "Reusable Solid Rocket Motor Nozzle Joint-4 Thermal Analysis",
+     "url": "https://ntrs.nasa.gov/citations/20020050391",
+     "date": "2001-07-01",
+     "label": "Conference Paper",
+     "authors": [
+      "Clayton, J. Louie"
+     ],
+     "note": null
+    },
+    "passages": [
+     {
+      "passage_id": "ntrs-20020050391-3",
+      "text": "Combustion gasses flow along the leak path from nozzle environment to joint O-ring gland resulting in local heating to the metal housing and erosion of seal materials. Analysis of this condition was based on usage of the NASA Joint Pressurization Routine (JPR) for environment determination and the Systems Improved Numerical Differencing Analyzer (S1NDA) for structural temperature prediction. Model generated temperatures, pressures and seal erosions are compared to hot fire test data for several different leak path situations. Investigated in the hot fire test program were nozzle joint-4 O-ring erosion sensitivities to leak path width in both open and confined joint geometries. Model predictions were in generally good agreement with the test data for the confined leak path cases.",
+      "section": null,
+      "locator": "PDF p. 1",
+      "url": "https://ntrs.nasa.gov/api/citations/20020050391/downloads/20020050391.pdf#page=1",
+      "scores": {
+       "keyword": 8.313998222351074,
+       "keyword_rank": 89,
+       "reader": 2.04296875,
+       "reader_rank": 15,
+       "combined": 0.45986085773673396
+      }
+     },
+     {
+      "passage_id": "ntrs-20020050391-30",
+      "text": "Configuration-4, Primary O-Ring Erosion Comparison For the unconfined cases predicted bottle pressures compare well, implying that computed mass flow rates are accurate. Centerline pressures in leg-3 did not compare well. Temperature predictions were generally lower than measured by 20-40%. The lower 2-c_ erosion prediction is the best match with the measured data. Secondary Gland Filling Cases Four tests were conducted with a flawed primary seal, allowing pressurization of the chamfer and secondary gland. Results for configuration-8 are presented. Geometry is similar to a flight-configured joint-4 and measurable secondary O-ring erosion was produced. Configuration-8 had a confined 150 mil machined path to the primary. The primary seal had a _dog-bone\" defect aligned with the inlet path.",
+      "section": null,
+      "locator": "PDF p. 7",
+      "url": "https://ntrs.nasa.gov/api/citations/20020050391/downloads/20020050391.pdf#page=7",
+      "scores": {
+       "keyword": 8.313998222351074,
+       "keyword_rank": 90,
+       "reader": 1.8642578125,
+       "reader_rank": 27,
+       "combined": 0.4047714880283614
+      }
+     },
+     {
+      "passage_id": "ntrs-20020050391-6",
+      "text": "Introduction Nozzle Joint-4 Information RSRM Nozzle Joint-4, Fig. 1, is located aft of the throat in the supersonic region of the nozzle. Liner materials at this location are a carbon phenolic ablator backed by glass phenolic insulator, which is secondarily bonded to a steel housing. Operational environments are estimated to be -150 psia static pressure at a local recovery temperature of-5100°R. The primary O-ring is a face seal housed in a glass phenolic gland and the opposing sealing surface is the aft end of the steel throat assembly. The joint-4 secondary O-ring is a bore seal and contained entirely in the aft end of the throat housing structure.",
+      "section": null,
+      "locator": "PDF p. 2",
+      "url": "https://ntrs.nasa.gov/api/citations/20020050391/downloads/20020050391.pdf#page=2",
+      "scores": {
+       "keyword": 8.890668869018555,
+       "keyword_rank": 49,
+       "reader": 1.4716796875,
+       "reader_rank": 75,
+       "combined": 0.30032193749779534
+      }
+     }
+    ]
+   },
+   {
+    "source": {
+     "doc_id": "ntrs-20010000017",
+     "source": "ntrs",
+     "title": "Development of Thermal Barriers For Solid Rocket Motor Nozzle Joints",
+     "url": "https://ntrs.nasa.gov/citations/20010000017",
+     "date": "2000-10-01",
+     "label": "Conference Paper",
+     "authors": [
+      "Steinetz, Bruce M.",
+      "Dunlap, Patrick H., Jr."
+     ],
+     "note": null
+    },
+    "passages": [
+     {
+      "passage_id": "ntrs-20010000017-26",
+      "text": "6 Cold R1 0.25 J tV \\_._ _ 7 Cold R2 0.50 J I ='_ \"\" J:_'J \" k f-- Tcold bu k /\", / i _,, ........ / .... i \" / 5 10 15 20 25 30 35 40 45 50 55 \"nine (See) 3OO0 E 2500¸ _2ooo _15CO \" i 5 10 15 20 25 30 T_me (see) 4O 45 \"/'coldbulk= Temperature 1/4-in. downstream, aligned with centedine of jet Thermal barrier---C-6 (0.26\" dia.; less dense braid): - Sustains 2900-3000 °F for 20 sec (2x joint cavity fill time) - Causes a large temperature drop of 2500-2900 °F (Thot - \"/'cold bulk) Temperature 1/4-in. downstream stays within Viton O-ring temperature limit 5O CD-_-79226 This chart shows the results",
+      "section": null,
+      "locator": "PDF p. 9",
+      "url": "https://ntrs.nasa.gov/api/citations/20010000017/downloads/20010000017.pdf#page=9",
+      "scores": {
+       "keyword": 8.421405792236328,
+       "keyword_rank": 83,
+       "reader": 1.9892578125,
+       "reader_rank": 19,
+       "combined": 0.44638951962710355
+      }
+     },
+     {
+      "passage_id": "ntrs-20010000017-0",
+      "text": "Joints in the Space Shuttle solid rocket motors are sealed by O-rings to contain combustion gases inside the rocket that reach pressures of up to 900 psi and temperatures of up to 5500 F. To provide protection for the O-rings, the motors are insulated with either phenolic or rubber insulation. Gaps in the joints leading up to the O-rings are filled with polysulfide joint-fill compounds as an additional level of protection. The current RSRM nozzle-to-case joint design incorporating primary, secondary, and wiper O-rings experiences gas paths through the joint-fill compound to the innermost wiper O-ring in about one out of every seven motors. Although this does not pose a safety hazard to the motor, it is an undesirable condition that",
+      "section": "Abstract",
+      "locator": null,
+      "url": "https://ntrs.nasa.gov/citations/20010000017",
+      "scores": {
+       "keyword": 8.890533447265625,
+       "keyword_rank": 52,
+       "reader": 1.6083984375,
+       "reader_rank": 56,
+       "combined": 0.3424629201384051
+      }
+     },
+     {
+      "passage_id": "ntrs-20010000017-2",
+      "text": "DEVELOPMENTOFTHERMALBARRIERSFORSOLIDROCKETMOTORNOZZLEJOINTS BruceM.SteinetzandPatrickH.Dunlap,Jr. NationalAeronauticsandSpaceAdministration GlennResearchCenter Cleveland, Ohio Background ___-\" - - _ _____I313DD Shuttle RSRM Joints are sealed with O-rings to contain rocket pressure (to 900 psi) and prevent outflow of high temperature (5500 =F) combustion gases. Motors are insulated with either phenolic or rubber insulation. Joint gaps are generally filled with joint-fill compounds. • Current RSRM nozzle-to-case joint design incorporating primary, secondary, and wiper O-rings, expected to experience gas paths through the joint-fill compound (polysulfide) to the inner-most wiper O-ring in about I out of 7 motors. Hot gas flow to the wiper O-ring is an undesirable condition that Thiokol/NASA wants to eliminate.",
+      "section": null,
+      "locator": "PDF pp. 1 to 2",
+      "url": "https://ntrs.nasa.gov/api/citations/20010000017/downloads/20010000017.pdf#page=1",
+      "scores": {
+       "keyword": 8.677838325500488,
+       "keyword_rank": 64,
+       "reader": 1.5986328125,
+       "reader_rank": 58,
+       "combined": 0.3333423228167284
+      }
+     }
+    ]
+   }
+  ],
+  "timings_ms": {
+   "bm25": 21.73187502194196,
+   "rerank": 1946.4109579566866,
+   "total": 1968.6546250013635
+  },
+  "config_id": "product",
+  "trace_id": null
+ },
+ {
+  "query": "Why did the motor pressure swing up and down during the burn?",
+  "results": [
+   {
+    "source": {
+     "doc_id": "ntrs-20110008441",
+     "source": "ntrs",
+     "title": "Measuring Fluctuating Pressure Levels and Vibration Response in a Jet Plume",
+     "url": "https://ntrs.nasa.gov/citations/20110008441",
+     "date": "2011-03-29",
+     "label": "Report",
+     "authors": [
+      "Osterholt, Douglas J.",
+      "Knox, Douglas M."
+     ],
+     "note": null
+    },
+    "passages": [
+     {
+      "passage_id": "ntrs-20110008441-39",
+      "text": "The first mode shifts from 66 Hz down to 48 Hz at the end of the burn. Plume gas mass loading of the panel is a possible reason why there is an initial shift in the frequency. The increase in panel temperature could explain the gradual shift in natural frequency over the duration of the firing. Other modes also show shifts in frequency as the panel heats up from the burn. The pressure transducer panels show no shift in vibration frequency as the motor fire continues. Figure 25. Accelerometer 101X+, center – waterfall contour plot.",
+      "section": null,
+      "locator": "PDF p. 18",
+      "url": "https://ntrs.nasa.gov/api/citations/20110008441/downloads/20110008441.pdf#page=18",
+      "scores": {
+       "keyword": 12.439268112182617,
+       "keyword_rank": 1,
+       "reader": 2.69921875,
+       "reader_rank": 4,
+       "combined": 0.9097301445728153
+      }
+     },
+     {
+      "passage_id": "ntrs-20110008441-40",
+      "text": "Accelerometer 101X+, center – waterfall contour plot. Modes shift down in frequency as the panel heats up Initial mode shift down in frequency as the pressure is applied to panel Pressure Transducer Results One of the main goals for this test was to successfully measure the pressure levels without damaging the transducers or cables. ATA was also trying to characterize how the pressure fluctuates in the plume over time and space (relative to each other). The fixed distances between the pressure transducers were important for the phase characterization. All of the pressure sensors provided quality data for the test. There was one minor anomaly recorded on two of the twelve pressure sensors: Several electrical spikes occurred during the motor fire.",
+      "section": null,
+      "locator": "PDF pp. 18 to 19",
+      "url": "https://ntrs.nasa.gov/api/citations/20110008441/downloads/20110008441.pdf#page=18",
+      "scores": {
+       "keyword": 8.614989280700684,
+       "keyword_rank": 10,
+       "reader": 2.30078125,
+       "reader_rank": 20,
+       "combined": 0.6601427300758068
+      }
+     },
+     {
+      "passage_id": "ntrs-20110008441-41",
+      "text": "There was one minor anomaly recorded on two of the twelve pressure sensors: Several electrical spikes occurred during the motor fire. The hard line on the back of one of these transducers was bent slightly during installation. The electrical noise and spikes were likely due to a bad cable connection or grounded transducer. The PSD of these responses did not change when comparing them with and without the electrical spikes included in the calculation. The other nine pressure sensors provided excellent data. The pressure time data were processed into PSDs over the entire time of the motor firing.",
+      "section": null,
+      "locator": "PDF p. 19",
+      "url": "https://ntrs.nasa.gov/api/citations/20110008441/downloads/20110008441.pdf#page=19",
+      "scores": {
+       "keyword": 7.638622760772705,
+       "keyword_rank": 47,
+       "reader": 2.37890625,
+       "reader_rank": 14,
+       "combined": 0.6453170628058265
+      }
+     }
+    ]
+   },
+   {
+    "source": {
+     "doc_id": "ntrs-20060047689",
+     "source": "ntrs",
+     "title": "Large-Scale Hybrid Motor Testing",
+     "url": "https://ntrs.nasa.gov/citations/20060047689",
+     "date": "2006-01-01",
+     "label": "Preprint",
+     "authors": [
+      "Story, George"
+     ],
+     "note": null
+    },
+    "passages": [
+     {
+      "passage_id": "ntrs-20060047689-65",
+      "text": "Motor 2 Test 2 ignited smoothly, however large pressure oscillations were encountered during the burn (see Figure 19). It is believed the small gaseous hybrid heater motors, as they burned (the ports got bigger and the flux dropped which shifted the Om), produced less heat to provide the amount necessary for LOX vaporization and for holding the flame at a fixed location for establishing for combustion stability. Figure 19 HFDP 250K-lbf Motor 2 Firing z3 Motor 2 Rework Since the small gaseous hybrids for heater motors had burned till they were no longer able to provide a sufficient heat source and/or flame holding device, they were drilled out and recast in a slightly different configuration.",
+      "section": null,
+      "locator": "PDF pp. 24 to 25",
+      "url": "https://ntrs.nasa.gov/api/citations/20060047689/downloads/20060047689.pdf#page=24",
+      "scores": {
+       "keyword": 7.965126991271973,
+       "keyword_rank": 36,
+       "reader": 3.03125,
+       "reader_rank": 1,
+       "combined": 0.8347313949272347
+      }
+     },
+     {
+      "passage_id": "ntrs-20060047689-64",
+      "text": "Pretest checks indicated that the ignition system of one of the banks of gaseous hybrid motor was shorted out. Figure 18 HPDP 250K-lbf Motor 2 Firing l3 Motor 2 Test 2 Motor 2 Test 2 was a refiring of the Motor 2 Test 1 hardware, except the nozzle from Motor 1 Test 1 was used. The test was conducted on September 9, 1999. The nozzles, by design, were refurbished between each test and the nozzle from Motor 1 test 1 was available and had eroded less than the nozzle from Motor 2 test 1. Motor 2 Test 2 ignited smoothly, however large pressure oscillations were encountered during the burn (see Figure 19).",
+      "section": null,
+      "locator": "PDF pp. 23 to 24",
+      "url": "https://ntrs.nasa.gov/api/citations/20060047689/downloads/20060047689.pdf#page=23",
+      "scores": {
+       "keyword": 7.187944412231445,
+       "keyword_rank": 83,
+       "reader": 2.880859375,
+       "reader_rank": 3,
+       "combined": 0.7651364073439908
+      }
+     },
+     {
+      "passage_id": "ntrs-20060047689-63",
+      "text": "Once the TEA/TEB, a phyrophoric liquid, came in contact with air, it burned. HPOP Motor 1 Firing 1 Figure 17 WDP 250K-lbf Motor 1 Firing I’ Motor 2 Test 1 Motor 2 Test 1 was the first test of the active combustion stability system, with embedded heater motors in the head-end. The ignition system consisted of two banks of small gaseous hybrid motors embedded in the forward dome of the motor. The test was conducted on August 13, 1999. Ignition was smooth and combustion was stable (Figure 18). A small pressure blip that occurred during the first few seconds of the test was believed to be from the backlighting of one bank of the gaseous hybrid motors in the head-end.",
+      "section": null,
+      "locator": "PDF p. 23",
+      "url": "https://ntrs.nasa.gov/api/citations/20060047689/downloads/20060047689.pdf#page=23",
+      "scores": {
+       "keyword": 7.197362422943115,
+       "keyword_rank": 82,
+       "reader": 2.462890625,
+       "reader_rank": 11,
+       "combined": 0.6518504776679189
+      }
+     }
+    ]
+   },
+   {
+    "source": {
+     "doc_id": "ntrs-20150016546",
+     "source": "ntrs",
+     "title": "Genetic Algorithm Optimization of a Cost Competitive Hybrid Rocket Booster",
+     "url": "https://ntrs.nasa.gov/citations/20150016546",
+     "date": "2015-07-27",
+     "label": "Conference Paper",
+     "authors": [
+      "Story, George"
+     ],
+     "note": null
+    },
+    "passages": [
+     {
+      "passage_id": "ntrs-20150016546-25",
+      "text": "The test was conducted on September 9, 1999. The nozzles, by design, were refurbished between each test and the nozzle from Motor 1 test 1 was available and had eroded less than the nozzle from Motor 2 test 1. Motor 2 Test 2 ignited smoothly, however large pressure oscillations were encountered during the burn (see Figure 5). It is believed the small gaseous hybrid heater motors, as they burned (the ports got bigger and the flux dropped which shifted the O/F), produced less heat to provide the amount necessary for LOX vaporization and for holding the flame at a fixed location for establishing for combustion stability.",
+      "section": null,
+      "locator": "PDF pp. 7 to 8",
+      "url": "https://ntrs.nasa.gov/api/citations/20150016546/downloads/20150016546.pdf#page=7",
+      "scores": {
+       "keyword": 7.636841773986816,
+       "keyword_rank": 48,
+       "reader": 3.01171875,
+       "reader_rank": 2,
+       "combined": 0.8172950000703999
+      }
+     },
+     {
+      "passage_id": "ntrs-20150016546-63",
+      "text": "Figure 18 Tensile Strength and Strain of LMF-900 Fuel vs. Previous Fuels29 That allows the webs to burn down to a thin web section and when it does fail the parts are small enough that it doesn’t affect the chamber pressure. That fuel formulation was demonstrated in the hardware shown in Figure 17, with the slivers burned or ejected from the motor with no effect on the chamber pressure. Previously, that had been demonstrated in the NASA/Industry Joint Internal Research and Development (JIRAD) program on an 11 inch motor. Figure 19 JIRAD Ports Showing Thin Web is an example of a grain burned back to a thin section.",
+      "section": null,
+      "locator": "PDF pp. 20 to 21",
+      "url": "https://ntrs.nasa.gov/api/citations/20150016546/downloads/20150016546.pdf#page=20",
+      "scores": {
+       "keyword": 8.795652389526367,
+       "keyword_rank": 7,
+       "reader": 2.361328125,
+       "reader_rank": 16,
+       "combined": 0.6832771498951232
+      }
+     },
+     {
+      "passage_id": "ntrs-20150016546-112",
+      "text": "One of the concerns about hybrids is the residual fuel weights45. Lockheed Martin’s solution for the fuel residual problem is hybrids29 was to direct the oxidizer to ‘burn the motor preferentially from the center row out.’ For this exercise, a different tack was taken, where allowed the natural tendency for more fuel regression at the aft end of the motor to work its way up the motor case. At the end of burn, the forward end of the motor is approximately 0..35 inches thick, tapering to burnt out at the midway point in the motor case, with the rest of the fuel (except for the slivers) consumed during the burn.",
+      "section": null,
+      "locator": "PDF p. 35",
+      "url": "https://ntrs.nasa.gov/api/citations/20150016546/downloads/20150016546.pdf#page=35",
+      "scores": {
+       "keyword": 8.62884521484375,
+       "keyword_rank": 9,
+       "reader": 2.353515625,
+       "reader_rank": 18,
+       "combined": 0.6749915262200594
+      }
+     }
+    ]
+   },
+   {
+    "source": {
+     "doc_id": "ntrs-20170001809",
+     "source": "ntrs",
+     "title": "Chapter 7: Materials for Launch Vehicle Structures",
+     "url": "https://ntrs.nasa.gov/citations/20170001809",
+     "date": "2018-08-01",
+     "label": "Book Chapter",
+     "authors": [
+      "Henson, Grant",
+      "Jone, Clyde S. III"
+     ],
+     "note": null
+    },
+    "passages": [
+     {
+      "passage_id": "ntrs-20170001809-205",
+      "text": "These are integral with the motor case. Except for the very largest first-stage boosters, solid rocket motor cases are designed based on the pressure stress plus flight loads amounting to some fraction of the pressure stress. As with main liquid propellant tanks, cyclic loading during proof testing may cause flawsto propagate. But solid rocket motor cases are also subject to pressure oscillations at frequencies up to 1000 Hz during the motor burn [77]. Therefore, nondestructive inspection methods of similar type and significance as those previously discussed for liquid propellant tanks also apply to solid rocket motor cases. Motor cases are generally constructed of high-strength steels, titanium, or filament-wound graphite-epoxy.",
+      "section": null,
+      "locator": "PDF p. 55",
+      "url": "https://ntrs.nasa.gov/api/citations/20170001809/downloads/20170001809.pdf#page=55",
+      "scores": {
+       "keyword": 9.368019104003906,
+       "keyword_rank": 5,
+       "reader": 2.6015625,
+       "reader_rank": 7,
+       "combined": 0.7697324826754897
+      }
+     }
+    ]
+   },
+   {
+    "source": {
+     "doc_id": "ntrs-20120015678",
+     "source": "ntrs",
+     "title": "One-Dimensional, Two-Phase Flow Modeling Toward Interpreting Motor Slag Expulsion Phenomena",
+     "url": "https://ntrs.nasa.gov/citations/20120015678",
+     "date": "2012-07-30",
+     "label": "Conference Paper",
+     "authors": [
+      "Kibbey, Timothy P."
+     ],
+     "note": null
+    },
+    "passages": [
+     {
+      "passage_id": "ntrs-20120015678-36",
+      "text": "I. Introduction luminum oxide slag accumulation and expulsion was previously1,2,3 shown to be a player in various solid rocket motor phenomena, including the Space Shuttle’s Reusable Solid Rocket Motor (RSRM) pressure perturbation, or “blip,” and phantom moment. In the latter case, such un-commanded side accelerations near the end of burn have also been identified in several other motor systems. However, efforts to estimate the mass expelled during a given event have come up short. Either bulk calculations are performed without enough physics present, or multiphase, multidimensional Computational Fluid Dynamic analyses are performed that give a snapshot but are difficult to expand to enough generality. One-dimensional (1D), two-phase compressible flow calculations yield an analytical result for nozzle flow under certain assumptions.",
+      "section": null,
+      "locator": "PDF p. 13",
+      "url": "https://ntrs.nasa.gov/api/citations/20120015678/downloads/20120015678.pdf#page=13",
+      "scores": {
+       "keyword": 8.095945358276367,
+       "keyword_rank": 24,
+       "reader": 2.65625,
+       "reader_rank": 5,
+       "combined": 0.7376118083438438
+      }
+     },
+     {
+      "passage_id": "ntrs-20120015678-32",
+      "text": "2‐2. viii Cox, D. M., STS‐54 Pressure ‘Blip’ Assessment Report Prepared in Support of UUEC Investigation Effort, Thiokol Report, 15 March 1993. One-dimensional, Two-phase Flow Modeling Toward Interpreting Motor Slag Expulsion Phenomena Timothy P. Kibbey1 Jacobs Technology, Jacobs ESTS Group, Huntsville, AL 35806 Aluminum oxide slag accumulation and expulsion can be an important player in various solid rocket motor phenomena. Analysis of un-commanded side accelerations near the end of burn, pressure deviations during steady burn and tailoff, and flight performance knockdown observations all would benefit from improved understanding of slag behavior and its interaction with the gas flow in the motor.",
+      "section": null,
+      "locator": "PDF p. 12",
+      "url": "https://ntrs.nasa.gov/api/citations/20120015678/downloads/20120015678.pdf#page=12",
+      "scores": {
+       "keyword": 7.648331642150879,
+       "keyword_rank": 46,
+       "reader": 2.646484375,
+       "reader_rank": 6,
+       "combined": 0.7184225789908462
+      }
+     },
+     {
+      "passage_id": "ntrs-20120015678-0",
+      "text": "Aluminum oxide slag accumulation and expulsion was previously shown to be a player in various solid rocket motor phenomena, including the Space Shuttle's Reusable Solid Rocket Motor (RSRM) pressure perturbation, or \"blip,\" and phantom moment. In the latter case, such un ]commanded side accelerations near the end of burn have also been identified in several other motor systems. However, efforts to estimate the mass expelled during a given event have come up short. Either bulk calculations are performed without enough physics present, or multiphase, multidimensional Computational Fluid Dynamic analyses are performed that give a snapshot in time and space but do not always aid in grasping the general principle. One ]dimensional, two ]phase compressible flow calculations yield an analytical result",
+      "section": "Abstract",
+      "locator": null,
+      "url": "https://ntrs.nasa.gov/citations/20120015678",
+      "scores": {
+       "keyword": 8.139543533325195,
+       "keyword_rank": 22,
+       "reader": 2.419921875,
+       "reader_rank": 13,
+       "combined": 0.6749713677286735
+      }
+     }
+    ]
+   },
+   {
+    "source": {
+     "doc_id": "ntrs-20150021463",
+     "source": "ntrs",
+     "title": "Solid Rocket Motor Combustion Instability Modeling in COMSOL Multiphysics",
+     "url": "https://ntrs.nasa.gov/citations/20150021463",
+     "date": "2015-10-07",
+     "label": "Conference Paper",
+     "authors": [
+      "Fischbach, Sean R."
+     ],
+     "note": null
+    },
+    "passages": [
+     {
+      "passage_id": "ntrs-20150021463-30",
+      "text": "These differences will have little effect on the stability analysis and comparison with SSP. It is expected that the differences arise due to how the initial guess used in the COMSOL analysis interacts with the inlet B.C. For instance, if the initial pressure was 814 psi for the entire chamber, then the burn rate, injection Mach number, and mass flow rate would be higher than if the initial guess had a linear pressure drop down the bore of the motor. But, the results indicate that, with some future work, the burning propellant of a SRM can be successfully modeled using the HMNF module in COMSOL.",
+      "section": null,
+      "locator": "PDF p. 4",
+      "url": "https://ntrs.nasa.gov/api/citations/20150021463/downloads/20150021463.pdf#page=4",
+      "scores": {
+       "keyword": 8.062217712402344,
+       "keyword_rank": 26,
+       "reader": 2.587890625,
+       "reader_rank": 8,
+       "combined": 0.7177809853662973
+      }
+     }
+    ]
+   },
+   {
+    "source": {
+     "doc_id": "ntrs-20110012689",
+     "source": "ntrs",
+     "title": "Lessons Learned in Engineering",
+     "url": "https://ntrs.nasa.gov/citations/20110012689",
+     "date": "2011-06-01",
+     "label": "Contractor Report",
+     "authors": [
+      "Blair, J. C.",
+      "Ryan, R. S.",
+      "Schutzenhofer, L. A."
+     ],
+     "note": null
+    },
+    "passages": [
+     {
+      "passage_id": "ntrs-20110012689-537",
+      "text": "In addition to the planned early shut down of the center engine, a ―g‖ cutoff system was added to the gimbal area of the center engine as insurance to prevent vehicle failure. It was obvious that the engineering community did not fully understand the sensitivities and characteristics of this system, for on Apollo 13 around 120 seconds into S-II stage burn a large pogo oscillation occurred, shutting down the center engine due to excessive engine pump pressures. In reality the oscillation of the thrust frame/engine gimbal point reached 34 g‘s and probably yielded the thrust frame. This oscillation is seen on Figure 24-5.",
+      "section": null,
+      "locator": "PDF p. 223",
+      "url": "https://ntrs.nasa.gov/api/citations/20110012689/downloads/20110012689.pdf#page=223",
+      "scores": {
+       "keyword": 7.84449577331543,
+       "keyword_rank": 37,
+       "reader": 2.55859375,
+       "reader_rank": 9,
+       "combined": 0.7017736498386099
+      }
+     },
+     {
+      "passage_id": "ntrs-20110012689-316",
+      "text": "[Ryan, 1996] At SRB bolt release all this stored energy is released creating a large complex dynamic response. The interaction of the four vehicle bodies plus the payload body requires approximatly 300 bending modes to simulate the response and calculated all the system loads. At release two additional forces add to these dynamic responses, thus loads. These are the expansion of the Solid Rocket Motor due to the 960 psi of internal pressure created by the burning propellant. This pressure goes from zero to the 960 psi in 500 milliseconds after motor ignition. The ignition of the motors and the large thrust created moves through the launch pad thrust tunnel creating a overpressure wave that travels up the vehicle.",
+      "section": null,
+      "locator": "PDF pp. 131 to 132",
+      "url": "https://ntrs.nasa.gov/api/citations/20110012689/downloads/20110012689.pdf#page=131",
+      "scores": {
+       "keyword": 7.499994277954102,
+       "keyword_rank": 59,
+       "reader": 2.466796875,
+       "reader_rank": 10,
+       "combined": 0.6640912794908252
+      }
+     }
+    ]
+   },
+   {
+    "source": {
+     "doc_id": "ntrs-20140012534",
+     "source": "ntrs",
+     "title": "A One-Dimensional Global-Scaling Erosive Burning Model Informed by Blowing Wall Turbulence",
+     "url": "https://ntrs.nasa.gov/citations/20140012534",
+     "date": "2014-07-28",
+     "label": "Conference Paper",
+     "authors": [
+      "Kibbey, Timothy P."
+     ],
+     "note": null
+    },
+    "passages": [
+     {
+      "passage_id": "ntrs-20140012534-40",
+      "text": "4) Compute pressure increase as proportional to mass flow rate increase. In reality, the additional mass due to δre would drive up the pressure more than linearly, because the pressure-dependent burn rate would also rise, and the geometry would also change. These effects are left for future work, knowing that the result would be a higher, but shorter duration, erosive burning effect. Figure 11 and Figure 12 show the predicted erosive burning for the two models here, and two competing models. Distinctives of each series are: 1) Likely Range from Motor Data: This was done by subtracting two motor predictions for the first 25 sec from motor data.",
+      "section": null,
+      "locator": "PDF p. 9",
+      "url": "https://ntrs.nasa.gov/api/citations/20140012534/downloads/20140012534.pdf#page=9",
+      "scores": {
+       "keyword": 8.613704681396484,
+       "keyword_rank": 11,
+       "reader": 2.43359375,
+       "reader_rank": 12,
+       "combined": 0.6962032209192986
+      }
+     },
+     {
+      "passage_id": "ntrs-20140012534-10",
+      "text": "sec Burn Rate, in/sec Segment 1 Segment 2 Segment 3 Segment 5 Segment 6 Segment 7 Figure 2. High-Mach Motor Pressure Measured and Modeled. 300 400 500 600 700 0 20 40 60 80 Pressure, psia Axial Location , in High-Mach Motor, Data High-Mach Motor, CFD Figure 1 shows an example of the data pertaining to the high Mach motor, where the port area is initially less than the throat area. Note that a clear erosive burning effect is apparent as late as 2 sec. The availability of so many measurements during quasi-steady operation obviates the need to account for ignition pressurization in the data analysis, as in Rettenmaier and Heister.",
+      "section": null,
+      "locator": "PDF pp. 2 to 3",
+      "url": "https://ntrs.nasa.gov/api/citations/20140012534/downloads/20140012534.pdf#page=2",
+      "scores": {
+       "keyword": 7.987232685089111,
+       "keyword_rank": 32,
+       "reader": 2.228515625,
+       "reader_rank": 24,
+       "combined": 0.6173072983085515
+      }
+     },
+     {
+      "passage_id": "ntrs-20140012534-33",
+      "text": "From the top row, it is clear that velocity and mass flux are ineffective across the various burn rates and pressure ranges represented by this data. The Lenoir-Robillard erosive burning difference, here computed with Rettenmaier’s coefficients, is also not general enough to predict all the data. All these differences are not even primarily about motor scale, but mainly about the effect of base burning rate, pressure, or other propellant and flow parameters not being captured by the independent variable. The JPL dataset includes two motors with a 6-inch diameter initial port, but the rest of the motors had a 2-inch diameter initial port.",
+      "section": null,
+      "locator": "PDF p. 8",
+      "url": "https://ntrs.nasa.gov/api/citations/20140012534/downloads/20140012534.pdf#page=8",
+      "scores": {
+       "keyword": 7.111010551452637,
+       "keyword_rank": 91,
+       "reader": 2.326171875,
+       "reader_rank": 19,
+       "combined": 0.6114908181074699
+      }
+     }
+    ]
+   },
+   {
+    "source": {
+     "doc_id": "ntrs-20160001826",
+     "source": "ntrs",
+     "title": "Space Launch System Base Heating Test: Tunable Diode Laser Absorption Spectroscopy",
+     "url": "https://ntrs.nasa.gov/citations/20160001826",
+     "date": "2016-01-04",
+     "label": "Conference Paper",
+     "authors": [
+      "Parker, Ron",
+      "Carr, Zak",
+      "MacLean, Matthew",
+      "Dufrene, Aaron",
+      "Mehta, Manish"
+     ],
+     "note": null
+    },
+    "passages": [
+     {
+      "passage_id": "ntrs-20160001826-15",
+      "text": "The central combustor reaches steady state engine pressure in less than 20ms from sending the valve triggering signal. Specific details of engine performance and development are reported in Ref. (6). The solid rocket motors use an ammonium perchlorate/highaluminum-loaded solid propellant grain that is analogous to the RSRM propellant. Thin cylindrical propellant castings are used to ensure even burning and achieve steady chamber pressures. The ignition source is a hydrogen/oxygen torch that adds less than 2% water to the combustion products, which is already dominated by water. Other ignition sources did not prove fast enough to get the solid rocket motors up to full, steady pressure within 30ms. Specific details of motor performance and development are reported in Ref. (7).",
+      "section": null,
+      "locator": "PDF p. 3",
+      "url": "https://ntrs.nasa.gov/api/citations/20160001826/downloads/20160001826.pdf#page=3",
+      "scores": {
+       "keyword": 9.593579292297363,
+       "keyword_rank": 4,
+       "reader": 2.259765625,
+       "reader_rank": 21,
+       "combined": 0.6851395139046437
+      }
+     }
+    ]
+   },
+   {
+    "source": {
+     "doc_id": "ntrs-20140012532",
+     "source": "ntrs",
+     "title": "A Monte Carlo Analysis of the Thrust Imbalance for the Space Launch System Booster During Both the Ignition Transient and Steady State Operation",
+     "url": "https://ntrs.nasa.gov/citations/20140012532",
+     "date": "2014-07-28",
+     "label": "Conference Paper",
+     "authors": [
+      "Foster, Winfred A., Jr.",
+      "Crowder, Winston",
+      "Steadman, Todd E."
+     ],
+     "note": null
+    },
+    "passages": [
+     {
+      "passage_id": "ntrs-20140012532-33",
+      "text": "The reference burn rate temperature is again 60o F. The thrust imbalance envelopes are similar during the steady state portion of the burn but differ significantly with respect to the tail-off. The time at which the effects of tail-off begin occur are earlier and last for a longer period of time than the previous case when the PMBT was 60o F. This is an obvious result, but it indicates that the prediction captures accurately the effects of PMBT on the motor burn time. The hotter motors burn out earlier and the colder motors burn out later, hence the wider tail-off region and the spreading out in time of the larger thrust imbalances.",
+      "section": null,
+      "locator": "PDF p. 13",
+      "url": "https://ntrs.nasa.gov/api/citations/20140012532/downloads/20140012532.pdf#page=13",
+      "scores": {
+       "keyword": 7.068452835083008,
+       "keyword_rank": 95,
+       "reader": 2.3671875,
+       "reader_rank": 15,
+       "combined": 0.6210697768747333
+      }
+     }
+    ]
+   }
+  ],
+  "timings_ms": {
+   "bm25": 20.62324993312359,
+   "rerank": 1913.7971670133993,
+   "total": 1934.6986250020564
+  },
+  "config_id": "product",
+  "trace_id": null
+ }
+]

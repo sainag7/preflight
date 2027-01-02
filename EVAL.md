@@ -199,8 +199,9 @@ The judge hasn't seen them. `scripts/run_judge.py` takes only the chosen prompt 
 
 **The floor, 2027-01-02.** It covers the stand-ins only. CAT-45's answers are under it, and are reported instead (D-054).
 
-**What happened, 2027-01-02.** Both runs, Sai's labels and the judge's one test are done, as planned. Results are in `docs/RESULTS.md`. The judge
-failed its test (D-053). These 30 questions and the judge's 27 test answers have now been seen, so they can't test a later change.
+**What happened, 2027-01-02.** Both runs, Sai's labels and the judge's one test are done. Results are in `docs/RESULTS.md`. The judge
+failed its test (D-053). **One part didn't go as planned:** Sai labeled outside the page, which is what hides the checking model's verdicts. The
+traces file next to the page does contain them, and we don't know whether Sai saw them. These 30 questions and the judge's 27 test answers have now been seen, so they can't test a later change.
 
 ## What counts as a reportable number
 `RunManifest.is_reportable` must be true: full corpus, the test or full split, an index of STELLA's exact

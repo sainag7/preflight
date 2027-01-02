@@ -117,8 +117,8 @@ field is clear, and a missing field counts as a no. A paper that prints a copyri
 text even if the record says it's fine. Otherwise I index the title and abstract, and link to NASA.
 
 **2. How good is search on this collection?**
-I don't know yet, and the site says so. The benchmark tells me the method works on similar text. It doesn't tell me how it
-does on rocket team questions. That needs questions written by the team before they see any results.
+I only know part of it. The benchmark tells me the method works on similar text. CAT-45 members wrote 30 questions before they
+saw any results, and most got no useful written answer. I haven't measured whether the right document was among the search results.
 
 **3. Why passages of 120 words?**
 I measured the ranking on STELLA's short passages, so I kept close to that length. Cutting at sentence ends keeps

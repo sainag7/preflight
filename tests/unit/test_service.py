@@ -82,14 +82,15 @@ class Fixed:
         )
 
 
-def make_service(root: Path, ids: Sequence[str]) -> SearchService:
+def make_service(root: Path, ids: Sequence[str], traces: TraceStore | None = None) -> SearchService:
     dataset = DatasetRef(
         name="product", revision="a" * 64, n_passages=len(PASSAGES), is_full_corpus=True
     )
     if not root.joinpath("catalog").exists():
         build_catalog([REPORT, STANDARD], PASSAGES, root / "catalog", dataset)
         build_store(PASSAGES, root / "store", dataset)
-    return SearchService(Fixed(ids), Catalog(root / "catalog"), PassageStore(root / "store"))
+    catalog, store = Catalog(root / "catalog"), PassageStore(root / "store")
+    return SearchService(Fixed(ids), catalog, store, traces)
 
 
 def test_one_result_per_document_in_the_order_of_its_best_passage(tmp_path: Path) -> None:

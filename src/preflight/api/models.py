@@ -11,6 +11,7 @@ from preflight.schemas import Contract, Support
 from preflight.trace.record import Outcome
 
 MAX_QUERY = 500
+MAX_COMMENT = 1000
 # Each item is a full search, so a long list would hold everyone else up.
 MAX_ITEMS = 10
 
@@ -83,6 +84,8 @@ class SearchResponse(Contract):
     results: list[SourceResult]
     timings_ms: dict[str, float]
     config_id: str
+    # For feedback. None if this server saves no searches.
+    trace_id: str | None
 
 
 class ReviewResponse(Contract):
@@ -119,6 +122,37 @@ class AnswerResponse(Contract):
     # Only the cited passages, in the order they are first cited.
     sources: list[PassageView]
     trace_id: str
+
+
+class FeedbackRequest(Contract):
+    trace_id: str = Field(pattern=r"^[0-9a-f]{32}$")
+    helpful: bool
+    comment: (
+        Annotated[
+            str,
+            StringConstraints(strip_whitespace=True, max_length=MAX_COMMENT),
+            BeforeValidator(_storable),
+        ]
+        | None
+    ) = None
+
+
+class Saved(Contract):
+    saved: bool
+
+
+class Stats(Contract):
+    """Counts only. Nobody can read a question or a comment here."""
+
+    searches: int
+    # None before the first search.
+    p50_ms: float | None
+    p95_ms: float | None
+    feedback: int
+    helpful: int
+    spent_today_usd: float
+    # Files of earlier servers that the counts leave out.
+    unreadable_files: int
 
 
 class Health(Contract):

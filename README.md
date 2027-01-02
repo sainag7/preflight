@@ -25,14 +25,17 @@ uv run python -m scripts.fetch_standards
 uv run python -m scripts.fetch_ntrs --pdfs
 uv run python -m scripts.build_product
 ```
-Start the search server. The first start downloads the reader model.
+Download the reader model once, then start the search server.
 ```bash
+uv run hf download Alibaba-NLP/gte-reranker-modernbert-base --revision f7481e6055501a30fb19d090657df9ec1f79ab2c
 uv run uvicorn preflight.api.main:app --port 8000
 ```
 Start the website in a second terminal, then open http://localhost:3000.
 ```bash
 cd web && npm ci && npm run dev
 ```
+
+To put it online, see [docs/DEPLOY.md](docs/DEPLOY.md).
 
 ## Written answers (optional, costs money)
 Answers use Anthropic's API and are off by default. To turn them on, install the client with

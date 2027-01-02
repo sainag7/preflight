@@ -533,9 +533,11 @@ The floor for the stand-ins is 85% (D-049). Both runs cost $0.31 together, commi
 <!-- /generated:cat45 -->
 
 - **Too few sentences are called supported.** Both shares are under 85%. The stand-ins must stay above that, and
-  Sai chose not to hold these questions to it, only to report them (D-054). An AI
-  read every flagged sentence next to the text it cites and found none that the text contradicts. Most add a short explanation of a term,
-  or say what the passages leave out, and the checking model doesn't count those as supported. Sai hasn't checked that reading.
+  Sai chose not to hold these questions to it, only to report them (D-054).
+- **Why 11 sentences were flagged.** In about half, the checker missed a detail in the cited passage, such as a product's name or whose
+  project it was. In one of those the name is in a source that the sentence doesn't cite, which is a real gap. Others explain a term in
+  brackets, though most sentences that do so passed. Two say what the passages leave out. The checker disputes both, and says that the one
+  on question 023 is partly contradicted. Two AI readings found no clear contradiction. Sai hasn't checked any of this.
 - The intervals treat sentences as independent. Sentences in one answer aren't, so the real ones are wider.
 
 **Do the answers help?** Sai labeled all 30 results (D-052). 95% intervals:

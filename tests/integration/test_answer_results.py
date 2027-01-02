@@ -4,12 +4,14 @@ from __future__ import annotations
 
 import hashlib
 import json
+from collections import Counter
+from pathlib import Path
 
 import pytest
 
 from preflight.eval.judge import agreement
 from preflight.eval.questions import EVALSETS, load_questions
-from scripts.answer_tables import load_answers
+from scripts.answer_tables import ANSWERS, load_answers
 from scripts.cat45_tables import CAT45_LABELS
 from scripts.failure_tables import failure_types, load_labels, load_results, read_labels
 from scripts.label_tables import SECOND
@@ -50,6 +52,21 @@ def test_every_question_from_the_team_was_answered(config_id: str):
     assert [r["question_id"] for r in batch["rows"]] == [q.question_id for q in questions]
     assert batch["provenance"]["git_dirty"] is False
     assert batch["summary"]["written_by"] == {"people": len(questions)}
+
+
+def test_the_teams_two_runs_searched_the_same_collection():
+    one, two = (load_answers(CAT45.name, c) for c in (BEFORE, AFTER))
+    assert one["corpus_revision"] == two["corpus_revision"]
+
+
+@pytest.mark.parametrize("file", sorted(ANSWERS.glob("*.json")), ids=lambda f: f.stem)
+def test_every_summary_follows_from_its_rows(file: Path):
+    batch = json.loads(file.read_text())
+    rows, s = batch["rows"], batch["summary"]
+    verdicts = Counter(v for r in rows for v in r["support"])
+    assert s["outcomes"] == Counter(r["outcome"] for r in rows)
+    assert (s["sentences"], s["support"]) == (verdicts.total(), verdicts)
+    assert s["sentences_supported"] == round(verdicts["supported"] / verdicts.total(), 3)
 
 
 def test_the_teams_second_search_changed_only_questions_without_an_answer():
@@ -120,3 +137,5 @@ def test_the_judge_was_tested_once_on_every_new_answer():
     assert found["provenance"]["git_dirty"] is False
     pairs = [(r["sai"] == "pass", r["passes"]) for r in found["rows"]]
     assert agreement(pairs) == found["agreement"]
+    assert found["labels"] == f"{SECOND.name}, {CAT45_LABELS.name}"
+    assert found["model"] == chosen_judge()["model"]
