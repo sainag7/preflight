@@ -149,7 +149,8 @@ The benchmark has no unanswerable questions, so it only tells me how often I ref
 many bad questions get through. For that I need real questions that NASA's documents don't cover.
 
 **4. What is your grounding rate?**
-I don't have one for real questions yet. The share in the results is for test questions that an AI wrote, judged by a model.
+It's in `docs/RESULTS.md`. On the rocket team's own questions it came out under the floor I had set, and lower than on practice questions that an AI
+wrote. A model judges it, and nobody has compared that model with human labels, so I call it a rough signal.
 
 **5. Why not stream the answer word by word?**
 Each sentence is tied to its sources, and I only have those once the reply is complete. I show the answer when it is

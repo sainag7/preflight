@@ -6,6 +6,9 @@ Open data/traces/label.html in a browser. It works offline and saves a labels fi
 labels/human/. The page leaves out what the checking model said: seeing its verdict first would
 pull your labels towards it, and those labels are what we will judge it by.
 
+`--round cat45` makes label_cat45.html and traces_cat45.jsonl instead. The browser keeps each round
+apart, so the new labels file doesn't repeat labels that were already handed in.
+
 `--new-from results/answers/A.json B.json` makes data/traces/label_again.html for the second round
 (EVAL.md): 20 results from the first round, mixed with the written answers in those files that
 nobody has labeled. The page doesn't say which are which, or show any earlier label.
@@ -16,6 +19,7 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import re
 import sys
 from collections.abc import Iterable, Sequence
 from pathlib import Path
@@ -123,8 +127,12 @@ def main(argv: Sequence[str] | None = None) -> int:
     parser.add_argument("--traces", type=Path, default=TRACES)
     parser.add_argument("--written-by", choices=["ai", "stella", "people"])
     parser.add_argument("-n", type=int, default=100)
+    parser.add_argument("--round", default="label", help="a name for another set of questions")
     parser.add_argument("--new-from", type=Path, nargs="+", metavar="RESULTS")
     args = parser.parse_args(argv)
+    # "again" is the second round's. Letters and digits only, because it names files.
+    if args.round == "again" or not re.fullmatch("[a-z0-9]+", args.round):
+        parser.error("--round takes lowercase letters and digits, and not 'again'")
     traces: Iterable[Trace] = TraceStore(args.traces)
     out = args.traces.parent
     if args.new_from:
@@ -138,9 +146,11 @@ def main(argv: Sequence[str] | None = None) -> int:
         print("There are no answers to label yet.", file=sys.stderr)
         return 1
     lines = [t.model_dump_json() + "\n" for t in chosen]
-    (out / "traces.jsonl").write_text("".join(lines), encoding="utf-8")
-    (out / "label.html").write_text(page([to_label(t) for t in chosen]), encoding="utf-8")
-    print(f"{len(chosen)} traces: {out / 'label.html'}")
+    end = "" if args.round == "label" else f"_{args.round}"
+    (out / f"traces{end}.jsonl").write_text("".join(lines), encoding="utf-8")
+    file = out / f"label{end}.html"
+    file.write_text(page([to_label(t) for t in chosen], args.round), encoding="utf-8")
+    print(f"{len(chosen)} traces: {file}")
     return 0
 
 

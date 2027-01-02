@@ -97,9 +97,9 @@ def judge_block() -> str:
     for run in load_judge("dev"):
         a, v = run["agreement"], run["version"]
         name = f"**{v}, chosen**" if v == chosen else v
-        lines.append(f"| {name} | {_rate(a['tpr'])} | {_rate(a['tnr'])} | {a['balanced']:.3f} |")
+        lines.append(f"| {name} | {rate(a['tpr'])} | {rate(a['tnr'])} | {a['balanced']:.3f} |")
     return "\n".join(lines)
 
 
-def _rate(s: dict[str, Any]) -> str:
+def rate(s: dict[str, Any]) -> str:
     return f"{s['right']} of {s['n']}, {s['value']:.0%} [{s['low']:.0%}, {s['high']:.0%}]"

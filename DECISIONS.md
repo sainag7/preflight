@@ -294,7 +294,7 @@ which answers to read first.
 ## D-049: Tests fail if under 85% of answer sentences are supported
 Sai chose 85% on 2026-12-30, knowing the shares at the time (`docs/RESULTS.md`). It is a little below both, so it catches a real drop and not
 a small change. It covers each file in `configs/answers/`, on the latest saved answers to all stand-in questions together. Any other
-questions answered with the same settings are checked apart, so they can't hide a bad result. A sentence whose check failed counts as not
+questions answered with the same settings were checked apart until D-054. A sentence whose check failed counts as not
 supported, and a batch with missing or unfinished questions fails.
 **The answers must come from the current settings and prompts, search included.** So changing one means answering the questions again, which costs
 money and needs Sai's yes. **If it fails,** we look for the cause, and only Sai can lower the floor. **Limits:** CI asks no model, so it can't
@@ -310,3 +310,30 @@ They were saved in exactly that order. We had compared the times with the order 
 second half of its passage, so the sources may have been read in a shortened form. How the labels were made isn't recorded.
 **What we do:** the file is kept unchanged, and a test checks that. The first round stays the answer key. The agreement and the pass rates are
 reported as Sai's, with this note. **Limit:** a verdict that depends on what a source says may be wrong.
+
+## D-051: 30 questions from CAT-45 members
+Sai supplied 30 questions on 2026-12-31 and, when asked, said that CAT-45 members wrote them without seeing PreFlight's answers. We asked
+because the last set turned out to be written by an AI (D-044). They are saved word for word as `cat45_questions_v1.txt`, and a test checks
+that. They count as real questions. Sai agreed to answer them with the second search too, for a likely $0.78, and to publish them with their
+results. **Limit:** the plan asked for about 50, with 10 to 15 that our collection shouldn't cover. These are 30, and nobody marked those.
+
+## D-052: Where the labels for CAT-45's questions came from
+Sai provided `labels/human/cat45-2027-01-02.jsonl`, one verdict and note for each of the 30 results. When asked how it was made, Sai said
+that they decided every verdict and wrote every note themselves, outside the page, and then pasted them in. We asked because all 30 were saved
+within five minutes, most about 7 seconds apart, which is too fast to type notes that long there. **Still unexplained:** the note on the
+epoxy question says that source [4] is cut off after "DMA", but the page shows it in full. We compared eight other notes with the sources they
+mention and found no mismatch. The file is kept unchanged, and a test checks that. The numbers are reported as Sai's judgment, with this
+note. This entry was written before the judge saw any of these answers.
+
+## D-053: The judge failed its test, so it isn't used
+On answers that no prompt was built on, the chosen judge failed nearly everything, also most answers that Sai passed (`docs/RESULTS.md`). So it
+isn't used in the app, for a claim, or to sort which answers to read first. **Why not fix the prompt now:** the test answers have been seen, so
+they can't test another prompt. A new one would be built on all the labels so far and need new questions for its test. **Until then** Sai's
+own labels are the only measure of whether an answer helps.
+
+## D-054: The support floor covers the stand-ins only
+CAT-45's answers came out under the 85% floor, with one search and with two. On 2027-01-02 Sai chose that the floor blocks on the
+stand-in questions only. **Why:** the number was set from the stand-ins' scores, to notice when a change makes the answers worse, and the same
+questions are needed each time for that. **This loosens a check after it failed,** so we say it openly: the scores on CAT-45's questions stay
+in `docs/RESULTS.md`, and `docs/WHAT_DIDNT_WORK.md` says that they are under the floor. The 85% didn't change. Runs on other questions must still
+be finished and come from committed code. **Cost:** tests no longer notice if support on real questions drops.

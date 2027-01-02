@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import hashlib
 import json
 
 import pytest
@@ -9,7 +10,9 @@ import pytest
 from preflight.eval.judge import agreement
 from preflight.eval.questions import EVALSETS, load_questions
 from scripts.answer_tables import load_answers
-from scripts.failure_tables import failure_types, load_labels, load_results
+from scripts.cat45_tables import CAT45_LABELS
+from scripts.failure_tables import failure_types, load_labels, load_results, read_labels
+from scripts.label_tables import SECOND
 from scripts.phase6_tables import (
     AFTER,
     BEFORE,
@@ -18,6 +21,8 @@ from scripts.phase6_tables import (
     chosen_judge,
     load_judge,
 )
+
+CAT45 = EVALSETS / "cat45_questions_v1.txt"
 
 
 @pytest.mark.parametrize("name", ["standin_questions_v1.jsonl", "standin_questions_v2.jsonl"])
@@ -28,6 +33,30 @@ def test_every_stand_in_was_answered_once_from_committed_code(name: str):
     # An AI wrote them, so they must never be counted as students' questions (D-044).
     assert {q.written_by for q in questions} == {"ai"}
     assert batch["summary"]["written_by"] == {"ai": len(questions)}
+
+
+def test_the_teams_questions_are_kept_as_people_wrote_them():
+    """Pinned, so nobody rewords one after seeing its answer (D-051)."""
+    questions = load_questions(CAT45)
+    assert (len(questions), {q.written_by for q in questions}) == (30, {"people"})
+    assert hashlib.sha256(CAT45.read_bytes()).hexdigest() == (
+        "9d12be133fa179da4cd06cc438afbe42133e74b64e25e9c18ac985b8983e0c8a"
+    )
+
+
+@pytest.mark.parametrize("config_id", [BEFORE, AFTER])
+def test_every_question_from_the_team_was_answered(config_id: str):
+    questions, batch = load_questions(CAT45), load_answers(CAT45.name, config_id)
+    assert [r["question_id"] for r in batch["rows"]] == [q.question_id for q in questions]
+    assert batch["provenance"]["git_dirty"] is False
+    assert batch["summary"]["written_by"] == {"people": len(questions)}
+
+
+def test_the_teams_second_search_changed_only_questions_without_an_answer():
+    before, after = (load_answers(CAT45.name, c)["rows"] for c in (BEFORE, AFTER))
+    for one, two in zip(before, after, strict=True):
+        if one["outcome"] == "answered":
+            assert (two["support"], "searched_for" in two) == (one["support"], False)
 
 
 def test_both_sets_were_answered_by_the_same_system():
@@ -71,3 +100,23 @@ def test_the_judge_was_scored_on_every_labeled_answer():
         pairs = [(r["sai"] == "pass", r["passes"]) for r in found["rows"]]
         assert agreement(pairs) == found["agreement"]
     assert chosen_judge()["version"] == "v1"
+
+
+def test_the_judge_was_tested_once_on_every_new_answer():
+    """New means labeled by Sai, and not among the answers that the prompts were built on."""
+    (found,) = load_judge("test")
+    results = load_results()
+    dev = {
+        x["question_id"] for x in load_labels() if results[x["trace_id"]]["outcome"] == "answered"
+    }
+    labels = [x for file in (SECOND, CAT45_LABELS) for x in read_labels(file)]
+    new = {
+        x["trace_id"]: x["verdict"]
+        for x in labels
+        if results[x["trace_id"]]["outcome"] == "answered" and x["question_id"] not in dev
+    }
+    assert {r["trace_id"]: r["sai"] for r in found["rows"]} == new
+    assert found["version"] == chosen_judge()["version"]
+    assert found["provenance"]["git_dirty"] is False
+    pairs = [(r["sai"] == "pass", r["passes"]) for r in found["rows"]]
+    assert agreement(pairs) == found["agreement"]

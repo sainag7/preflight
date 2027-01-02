@@ -89,6 +89,20 @@ def test_export_writes_the_page_and_the_traces(tmp_path: Path, traces: list[Trac
     assert export_traces.main(["--traces", str(tmp_path / "none.sqlite")]) == 1
 
 
+def test_another_set_of_questions_gets_its_own_page(tmp_path: Path, traces: list[Trace]) -> None:
+    """Or the new labels file would repeat every label this browser ever saved."""
+    args = ["--traces", str(tmp_path / "t.sqlite")]
+    assert export_traces.main(args) == 0
+    first = (tmp_path / "label.html").read_text()
+    assert export_traces.main([*args, "--round", "cat45"]) == 0
+    assert 'const ROUND = "cat45"' in (tmp_path / "label_cat45.html").read_text()
+    assert (tmp_path / "traces_cat45.jsonl").exists()
+    assert (tmp_path / "label.html").read_text() == first
+    for name in ("again", "label-x", "../x", ""):
+        with pytest.raises(SystemExit):
+            export_traces.main([*args, "--round", name])
+
+
 def test_a_second_round_shows_a_fixed_sample_and_nothing_of_the_first(
     tmp_path: Path, traces: list[Trace], monkeypatch: pytest.MonkeyPatch
 ) -> None:

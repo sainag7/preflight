@@ -1,0 +1,315 @@
+{
+  "provenance": {
+    "git_sha": "57ec58f2497f4acd53c883947d3347b4ee0fd870",
+    "git_dirty": false,
+    "started_at": "2027-01-01T20:11:56.963956+00:00"
+  },
+  "questions_from": "cat45_questions_v1.txt",
+  "config": {
+    "id": "answer_v1",
+    "passages": 8,
+    "min_confidence": 1.9,
+    "unsupported": "flag",
+    "writer": {
+      "name": "claude-sonnet-5-6",
+      "max_tokens": 4000,
+      "effort": "low"
+    },
+    "checker": {
+      "name": "claude-haiku-5-5",
+      "max_tokens": 1500,
+      "effort": "low"
+    }
+  },
+  "answer_version": "8ef71d30f46e6445",
+  "corpus_revision": "0b2e859f8534cc1b14882ba42127d8623525b765bb690ef025ef7bffa80249d4",
+  "summary": {
+    "questions": 30,
+    "written_by": {
+      "people": 30
+    },
+    "outcomes": {
+      "no_match": 10,
+      "answered": 12,
+      "not_covered": 8
+    },
+    "answers": 12,
+    "sentences": 42,
+    "support": {
+      "supported": 34,
+      "unsupported": 8
+    },
+    "sentences_supported": 0.81,
+    "answers_fully_supported": 0.417,
+    "cost_usd": 0.2166,
+    "caveat": "Support was judged by a language model that has not been compared with human labels. Treat the shares as a rough signal, not a measurement."
+  },
+  "estimated_usd": 0.3123,
+  "charged_usd": 0.2166,
+  "rows": [
+    {
+      "question_id": "cat45_questions_v1-001",
+      "trace_id": "3e0671c92b68491e951ec93aad6fd764",
+      "outcome": "no_match",
+      "confidence": 1.546,
+      "support": []
+    },
+    {
+      "question_id": "cat45_questions_v1-002",
+      "trace_id": "e68a262253bc4e34bc364efdc6fdf54e",
+      "outcome": "answered",
+      "confidence": 2.492,
+      "support": [
+        "supported",
+        "supported",
+        "supported",
+        "supported",
+        "unsupported"
+      ]
+    },
+    {
+      "question_id": "cat45_questions_v1-003",
+      "trace_id": "c2322458f79f4c96889723a17b164f5e",
+      "outcome": "no_match",
+      "confidence": 1.864,
+      "support": []
+    },
+    {
+      "question_id": "cat45_questions_v1-004",
+      "trace_id": "22748355a77c407b8438ecaaa6b683e2",
+      "outcome": "not_covered",
+      "confidence": 3.012,
+      "support": []
+    },
+    {
+      "question_id": "cat45_questions_v1-005",
+      "trace_id": "5957d3c2d8e248368576f32f21fabb8f",
+      "outcome": "no_match",
+      "confidence": 1.155,
+      "support": []
+    },
+    {
+      "question_id": "cat45_questions_v1-006",
+      "trace_id": "fb60c9b02cc041ecbe07ff80effda560",
+      "outcome": "not_covered",
+      "confidence": 2.537,
+      "support": []
+    },
+    {
+      "question_id": "cat45_questions_v1-007",
+      "trace_id": "9369304c86224830a70caf933daea574",
+      "outcome": "answered",
+      "confidence": 2.453,
+      "support": [
+        "unsupported",
+        "supported",
+        "supported",
+        "supported",
+        "unsupported"
+      ]
+    },
+    {
+      "question_id": "cat45_questions_v1-008",
+      "trace_id": "ab98fc9141354661829830d73f02eda0",
+      "outcome": "not_covered",
+      "confidence": 2.055,
+      "support": []
+    },
+    {
+      "question_id": "cat45_questions_v1-009",
+      "trace_id": "f879ea8adb4e4202b771851aadd836ed",
+      "outcome": "no_match",
+      "confidence": 1.339,
+      "support": []
+    },
+    {
+      "question_id": "cat45_questions_v1-010",
+      "trace_id": "8e2e3023784748fc92385adb71c7729c",
+      "outcome": "answered",
+      "confidence": 2.771,
+      "support": [
+        "supported",
+        "unsupported",
+        "supported",
+        "supported"
+      ]
+    },
+    {
+      "question_id": "cat45_questions_v1-011",
+      "trace_id": "4b855923d4394db99df077f0f04729a9",
+      "outcome": "answered",
+      "confidence": 2.148,
+      "support": [
+        "supported",
+        "supported",
+        "supported"
+      ]
+    },
+    {
+      "question_id": "cat45_questions_v1-012",
+      "trace_id": "0de382d7f62846398fb4a740c58754dd",
+      "outcome": "not_covered",
+      "confidence": 2.078,
+      "support": []
+    },
+    {
+      "question_id": "cat45_questions_v1-013",
+      "trace_id": "9abf94b85ae449f8ad22998d57f6b150",
+      "outcome": "no_match",
+      "confidence": 1.749,
+      "support": []
+    },
+    {
+      "question_id": "cat45_questions_v1-014",
+      "trace_id": "e5fa2ed123a544919d3c02bd32e2d735",
+      "outcome": "answered",
+      "confidence": 2.0,
+      "support": [
+        "supported",
+        "supported"
+      ]
+    },
+    {
+      "question_id": "cat45_questions_v1-015",
+      "trace_id": "77081ff1f9cb45929dbbb27481bf131f",
+      "outcome": "not_covered",
+      "confidence": 2.084,
+      "support": []
+    },
+    {
+      "question_id": "cat45_questions_v1-016",
+      "trace_id": "23a4d45a840345b58caebca0251537ce",
+      "outcome": "no_match",
+      "confidence": 1.799,
+      "support": []
+    },
+    {
+      "question_id": "cat45_questions_v1-017",
+      "trace_id": "a2cc89dd976c43e7a18fea3e5b8366d4",
+      "outcome": "not_covered",
+      "confidence": 2.465,
+      "support": []
+    },
+    {
+      "question_id": "cat45_questions_v1-018",
+      "trace_id": "a728376feacc4698a0b154482171fec0",
+      "outcome": "not_covered",
+      "confidence": 2.17,
+      "support": []
+    },
+    {
+      "question_id": "cat45_questions_v1-019",
+      "trace_id": "897b624a07324d89bab2d52204f68274",
+      "outcome": "answered",
+      "confidence": 1.939,
+      "support": [
+        "unsupported",
+        "supported",
+        "supported"
+      ]
+    },
+    {
+      "question_id": "cat45_questions_v1-020",
+      "trace_id": "cb2076bb906d4661a0c892c2e6487bf2",
+      "outcome": "answered",
+      "confidence": 2.17,
+      "support": [
+        "unsupported",
+        "supported",
+        "supported"
+      ]
+    },
+    {
+      "question_id": "cat45_questions_v1-021",
+      "trace_id": "f97ee0dc2d224b77b36f70254ecd8d18",
+      "outcome": "answered",
+      "confidence": 2.627,
+      "support": [
+        "unsupported",
+        "supported",
+        "supported",
+        "supported",
+        "supported"
+      ]
+    },
+    {
+      "question_id": "cat45_questions_v1-022",
+      "trace_id": "49d96efb53a8408d87c6794be459c5d4",
+      "outcome": "answered",
+      "confidence": 2.025,
+      "support": [
+        "supported",
+        "supported"
+      ]
+    },
+    {
+      "question_id": "cat45_questions_v1-023",
+      "trace_id": "b6c9cb5ee22a4834a24b29ee8d85321f",
+      "outcome": "no_match",
+      "confidence": 1.597,
+      "support": []
+    },
+    {
+      "question_id": "cat45_questions_v1-024",
+      "trace_id": "6f932edc858d46b488620d60dbb90c0a",
+      "outcome": "no_match",
+      "confidence": 1.395,
+      "support": []
+    },
+    {
+      "question_id": "cat45_questions_v1-025",
+      "trace_id": "3adf874037d54eb583db0d85be008251",
+      "outcome": "answered",
+      "confidence": 2.145,
+      "support": [
+        "supported",
+        "unsupported",
+        "supported",
+        "supported"
+      ]
+    },
+    {
+      "question_id": "cat45_questions_v1-026",
+      "trace_id": "b640e3256ea1410ca69c5523d9f825ac",
+      "outcome": "answered",
+      "confidence": 2.617,
+      "support": [
+        "supported",
+        "supported",
+        "supported"
+      ]
+    },
+    {
+      "question_id": "cat45_questions_v1-027",
+      "trace_id": "8b2c27f1a477472f8ac0c62782c0069f",
+      "outcome": "not_covered",
+      "confidence": 2.328,
+      "support": []
+    },
+    {
+      "question_id": "cat45_questions_v1-028",
+      "trace_id": "8b9d22d0499e4158b7f7491ee76f2710",
+      "outcome": "answered",
+      "confidence": 2.172,
+      "support": [
+        "supported",
+        "supported",
+        "supported"
+      ]
+    },
+    {
+      "question_id": "cat45_questions_v1-029",
+      "trace_id": "e18f19c800974098a33661eeb2e0480b",
+      "outcome": "no_match",
+      "confidence": 1.688,
+      "support": []
+    },
+    {
+      "question_id": "cat45_questions_v1-030",
+      "trace_id": "e62738648daa4c7293643dde16a49d25",
+      "outcome": "no_match",
+      "confidence": 1.627,
+      "support": []
+    }
+  ]
+}

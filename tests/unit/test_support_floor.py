@@ -1,4 +1,4 @@
-"""The check that Sai agreed to: saved answers stay at or above the floor (D-049)."""
+"""The check that Sai agreed to: stand-in answers stay at or above the floor (D-049, D-054)."""
 
 from __future__ import annotations
 
@@ -106,9 +106,18 @@ def test_uncommitted_code_does_not_count() -> None:
     assert "uncommitted" in (problem(CONFIG, saved) or "")
 
 
-def test_other_questions_neither_hide_a_bad_result_nor_escape() -> None:
+def test_other_questions_neither_hide_a_bad_result_nor_block() -> None:
+    """Sai's choice: real questions are reported, and only the stand-ins are held to the floor."""
     many = batch("more.jsonl", *["supported"] * 600)
     assert "60 of 100" in (problem(CONFIG, [*batches(60, 40), many]) or "")
-    assert problem(CONFIG, [*batches(100, 0), many]) is None
     bad = batch("more.jsonl", "unsupported")
-    assert "0 of 1" in (problem(CONFIG, [*batches(100, 0), bad]) or "")
+    assert problem(CONFIG, [*batches(100, 0), bad]) is None
+
+
+def test_other_questions_still_need_a_clean_and_finished_run() -> None:
+    other = batch("more.jsonl", "supported")
+    other["rows"][0]["outcome"] = "failed"
+    assert "more.jsonl" in (problem(CONFIG, [*batches(100, 0), other]) or "")
+    other = batch("more.jsonl", "supported")
+    other["provenance"]["git_dirty"] = True
+    assert "more.jsonl" in (problem(CONFIG, [*batches(100, 0), other]) or "")
