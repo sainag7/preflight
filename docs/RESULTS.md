@@ -536,7 +536,21 @@ The floor is 85% (D-049). Both runs cost $0.31 together, commits `57ec58f` and `
   read every flagged sentence next to the text it cites and found none that the text contradicts. Most add a short explanation of a term,
   or say what the passages leave out, and the checking model doesn't count those as supported. Sai hasn't checked that reading.
 - The intervals treat sentences as independent. Sentences in one answer aren't, so the real ones are wider.
-- Whether the answers help isn't known yet. Sai's labels come next.
+
+**Do the answers help?** Sai labeled all 30 results (D-052). 95% intervals:
+<!-- generated:cat45-passes -->
+| | One search | With a second search |
+|---|---|---|
+| Questions with an answer that Sai passed | 5 of 30, 17% [7%, 34%] | 8 of 30, 27% [14%, 44%] |
+| Of the written answers alone | 5 of 12, 42% [19%, 68%] | 8 of 18, 44% [25%, 66%] |
+
+Sai passed 0 of the 12 results without an answer. With the second search, 6 of the 8 answers that Sai passed have a sentence that wasn't called supported, and 4 of the 10 that Sai failed.
+<!-- /generated:cat45-passes -->
+
+- **Most real questions don't get a useful answer.** Sai also failed every result without an answer. Nobody marked which questions our
+  collection should cover, so we can't say how many of those were right to refuse.
+- **The second search helps a little.** It adds answers that pass and answers that fail, in about equal numbers.
+- **Supported and useful are different things.** An answer with an unsupported sentence was often one that Sai passed.
 
 **What went wrong, by Sai's labels.** Sai marked all 100 results pass or fail, with notes. An AI grouped the notes into types,
 and Sai approved them. `EVAL.md` defines the types:
@@ -642,9 +656,23 @@ Verdicts that changed: 1 from pass to fail, and 0 from fail to pass.
 | v3 | 11 of 13, 85% [58%, 96%] | 22 of 31, 71% [53%, 84%] | 0.778 |
 <!-- /generated:judge-dev -->
 
-- **It isn't ready for claims.** These are dev scores, so they look better than they are. The test needs new labels (`EVAL.md`).
+- **These are dev scores,** so they look better than they are. The test is below.
 - **It is stricter than Sai.** It fails many answers that Sai found useful, mostly ones built on examples from real projects.
 - **Loosening it went too far.** The second prompt passed nearly everything.
+
+**The judge's test.** The chosen prompt, once, on answers that no prompt was built on: CAT-45's and the nine new ones from the second round:
+<!-- generated:judge-test -->
+| Answers | TPR: Sai's fails it caught | TNR: Sai's passes it kept | Mean |
+|---|---|---|---|
+| Built on (dev) | 12 of 13, 92% [67%, 99%] | 20 of 31, 65% [47%, 79%] | 0.784 |
+| **New (test)** | 12 of 12, 100% [76%, 100%] | 2 of 15, 13% [4%, 38%] | 0.567 |
+
+It failed 25 of the 27 new answers, and 18 of the 18 to CAT-45's questions. A judge that fails everything has a mean of 0.5. Prompt v1, commit `07f2726`.
+<!-- /generated:judge-test -->
+
+- **The judge isn't usable.** It catches the bad answers only because it fails nearly all of them. It barely tells Sai's passes from fails.
+- We don't use it in the app or for any claim (D-053).
+- The test depends on Sai's verdicts, and we couldn't explain everything about how those were recorded (D-050, D-052).
 
 **When we say "no source found".** The rule was fixed in `EVAL.md` before any score was seen. The STELLA rows count
 only questions whose right passage was among the top 8, so every refusal there is a mistake:

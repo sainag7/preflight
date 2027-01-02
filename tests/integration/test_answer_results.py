@@ -10,7 +10,9 @@ import pytest
 from preflight.eval.judge import agreement
 from preflight.eval.questions import EVALSETS, load_questions
 from scripts.answer_tables import load_answers
-from scripts.failure_tables import failure_types, load_labels, load_results
+from scripts.cat45_tables import CAT45_LABELS
+from scripts.failure_tables import failure_types, load_labels, load_results, read_labels
+from scripts.label_tables import SECOND
 from scripts.phase6_tables import (
     AFTER,
     BEFORE,
@@ -98,3 +100,23 @@ def test_the_judge_was_scored_on_every_labeled_answer():
         pairs = [(r["sai"] == "pass", r["passes"]) for r in found["rows"]]
         assert agreement(pairs) == found["agreement"]
     assert chosen_judge()["version"] == "v1"
+
+
+def test_the_judge_was_tested_once_on_every_new_answer():
+    """New means labeled by Sai, and not among the answers that the prompts were built on."""
+    (found,) = load_judge("test")
+    results = load_results()
+    dev = {
+        x["question_id"] for x in load_labels() if results[x["trace_id"]]["outcome"] == "answered"
+    }
+    labels = [x for file in (SECOND, CAT45_LABELS) for x in read_labels(file)]
+    new = {
+        x["trace_id"]: x["verdict"]
+        for x in labels
+        if results[x["trace_id"]]["outcome"] == "answered" and x["question_id"] not in dev
+    }
+    assert {r["trace_id"]: r["sai"] for r in found["rows"]} == new
+    assert found["version"] == chosen_judge()["version"]
+    assert found["provenance"]["git_dirty"] is False
+    pairs = [(r["sai"] == "pass", r["passes"]) for r in found["rows"]]
+    assert agreement(pairs) == found["agreement"]

@@ -101,7 +101,10 @@
 
 ## Phase 6
 - **The judge is far stricter than Sai.** It catches nearly all of Sai's fails, but it also fails about a third of the answers Sai passed.
+- **The judge failed its test.** On new answers it failed nearly everything, also most of what Sai passed (`docs/RESULTS.md`). The dev score had
+  looked usable. We don't use it (D-053).
 - **Two more prompts didn't help.** One passed nearly everything. The other did about as well as the first.
+- **Most of CAT-45's questions got no useful answer,** even with the second search.
 - **Most refused questions still get no answer.** A second search answers about a third of those on our subjects. The automatic rewording
   piles up terms, and some sources are probably missing from the collection.
 - **The new answers have weaker support.** The checking model calls a smaller share of their sentences supported than before.

@@ -190,11 +190,11 @@ everything for study. It has answered 100 stand-in questions for real.
   leaves out the checker's verdicts, so they can't sway the person labeling.
 
 **What we don't know.** How the answers serve real students. Sai's labels say that most stand-in results failed, usually because there was no
-answer (`docs/RESULTS.md`). CAT-45's own 30 questions have been answered, and wait for Sai's labels.
+answer (`docs/RESULTS.md`). CAT-45's own 30 questions have been answered and labeled, and the judge failed its test on them (`docs/RESULTS.md`).
 
 ## Phase 6: checking the checker, and fixing the biggest failure
 
-**What exists.** A plan, a second search for refused questions, and a judge. Both have run on the stand-in questions. The app uses neither yet.
+**What exists.** A plan, a second search for refused questions, and a judge. Both have run on the stand-in questions and on CAT-45's. The app uses neither. The judge failed its test, so it stays out (D-053).
 
 **The parts worth understanding**
 - **Second search** (`generate/second_try.py`). Only for questions without an answer. A model rewords the question, we search again, and

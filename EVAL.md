@@ -197,6 +197,9 @@ The judge hasn't seen them. `scripts/run_judge.py` takes only the chosen prompt 
   labels first, without seeing what the judge or the citation checker said.
 - **Known limit:** 30 questions give wide intervals, and if few answers fail, the test says little about how many fails the judge catches.
 
+**What happened, 2027-01-02.** Both runs, Sai's labels and the judge's one test are done, as planned. Results are in `docs/RESULTS.md`. The judge
+failed its test (D-053). These 30 questions and the judge's 27 test answers have now been seen, so they can't test a later change.
+
 ## What counts as a reportable number
 `RunManifest.is_reportable` must be true: full corpus, the test or full split, an index of STELLA's exact
 text built from committed code, and code that did not change between the start and end of the run.

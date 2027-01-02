@@ -2,10 +2,14 @@
 
 from __future__ import annotations
 
+from typing import Any
+
 from preflight.eval.stats import wilson
 from preflight.paths import REPO_ROOT
 from scripts.answer_tables import OUTCOMES, load_answers
-from scripts.phase6_tables import AFTER, BEFORE
+from scripts.failure_tables import read_labels
+from scripts.label_tables import share
+from scripts.phase6_tables import AFTER, BEFORE, chosen_judge, load_judge, rate
 from scripts.support_floor import FLOOR
 
 CAT45 = "cat45_questions_v1.txt"
@@ -37,5 +41,68 @@ def cat45_block() -> str:
             "",
             f"The floor is {FLOOR:.0%} (D-049). Both runs cost ${cost:.2f} together, "
             f"commits {shas}.",
+        ]
+    )
+
+
+def verdicts() -> dict[str, bool]:
+    """Whether Sai passed each final result, by question."""
+    return {x["question_id"]: x["verdict"] == "pass" for x in read_labels(CAT45_LABELS)}
+
+
+def cat45_passes_block() -> str:
+    """Answers that both runs share were labeled once. A first refusal that later became an answer
+    has no label of its own, so only answers are compared, not refusals.
+    """
+    sai = verdicts()
+    found = [load_answers(CAT45, config_id)["rows"] for config_id in (BEFORE, AFTER)]
+    answered = [[r for r in rows if r["outcome"] == "answered"] for rows in found]
+    helped = [[r for r in rows if sai[r["question_id"]]] for rows in answered]
+    lines = ["| | One search | With a second search |", "|---|---|---|"]
+    of_all = [share(len(h), len(rows)) for h, rows in zip(helped, found, strict=True)]
+    of_written = [share(len(h), len(rows)) for h, rows in zip(helped, answered, strict=True)]
+    lines.append(f"| Questions with an answer that Sai passed | {' | '.join(of_all)} |")
+    lines.append(f"| Of the written answers alone | {' | '.join(of_written)} |")
+    refused = [r for r in found[1] if r["outcome"] != "answered"]
+    kept = sum(sai[r["question_id"]] for r in refused)
+    passed, failed = (
+        [r for r in answered[1] if sai[r["question_id"]] is verdict] for verdict in (True, False)
+    )
+    return "\n".join(
+        [
+            *lines,
+            "",
+            f"Sai passed {kept} of the {len(refused)} results without an answer. "
+            f"With the second search, {_flagged(passed)} of the {len(passed)} answers that Sai "
+            f"passed have a sentence that wasn't called supported, and {_flagged(failed)} of the "
+            f"{len(failed)} that Sai failed.",
+        ]
+    )
+
+
+def _flagged(rows: list[dict[str, Any]]) -> int:
+    return sum(any(v != "supported" for v in r["support"]) for r in rows)
+
+
+def judge_test_block() -> str:
+    """The one test, next to the same prompt's score on the answers it was built on."""
+    (test,) = load_judge("test")
+    chosen = chosen_judge()
+    lines = ["| Answers | TPR: Sai's fails it caught | TNR: Sai's passes it kept | Mean |"]
+    lines.append("|---|---|---|---|")
+    for name, run in (("Built on (dev)", chosen), ("**New (test)**", test)):
+        a = run["agreement"]
+        lines.append(f"| {name} | {rate(a['tpr'])} | {rate(a['tnr'])} | {a['balanced']:.3f} |")
+    rows = test["rows"]
+    ours = [r for r in rows if r["question_id"].startswith("cat45")]
+    failed = sum(r["passes"] is False for r in rows)
+    return "\n".join(
+        [
+            *lines,
+            "",
+            f"It failed {failed} of the {len(rows)} new answers, and "
+            f"{sum(r['passes'] is False for r in ours)} of the {len(ours)} to CAT-45's questions. "
+            f"A judge that fails everything has a mean of 0.5. Prompt {test['version']}, "
+            f"commit `{test['provenance']['git_sha'][:7]}`.",
         ]
     )

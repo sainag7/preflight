@@ -324,3 +324,9 @@ within five minutes, most about 7 seconds apart, which is too fast to type notes
 epoxy question says that source [4] is cut off after "DMA", but the page shows it in full. We compared eight other notes with the sources they
 mention and found no mismatch. The file is kept unchanged, and a test checks that. The numbers are reported as Sai's judgment, with this
 note. This entry was written before the judge saw any of these answers.
+
+## D-053: The judge failed its test, so it isn't used
+On answers that no prompt was built on, the chosen judge failed nearly everything, also most answers that Sai passed (`docs/RESULTS.md`). So it
+isn't used in the app, for a claim, or to sort which answers to read first. **Why not fix the prompt now:** the test answers have been seen, so
+they can't test another prompt. A new one would be built on all the labels so far and need new questions for its test. **Until then** Sai's
+own labels are the only measure of whether an answer helps.

@@ -7,7 +7,7 @@
 | 2. Dense search + fusion | Done, approved by Sai |
 | 3. Rewriting + reranking | Done, approved by Sai |
 | 4. Product + search app | Done, approved by Sai. LLIS is left out for now, by Sai's choice |
-| 5. Answers + traces | Code done, merge approved by Sai. Stand-in answers written. Labels and failure types done. Not finished: CAT-45's questions are answered, not labeled |
+| 5. Answers + traces | Code done, merge approved by Sai. Stand-in answers written. Labels and failure types done. Not finished: CAT-45's questions are answered and labeled, but the support floor fails |
 | 6. Judge + fix | Started |
 | 7 to 8 | Not started |
 
@@ -86,7 +86,7 @@
 - [x] Labeling page with all 100, without the checker's verdicts
 - [x] **CAT-45's questions.** 30 from members (D-051). The plan asked for about 50, so Sai decides if 30 are enough
 - [x] **Grounding rate on real questions.** Measured, and under the 85% floor (`docs/RESULTS.md`)
-- [ ] Sai labels the results for CAT-45's 30 questions
+- [x] Sai labeled the results for CAT-45's 30 questions (2027-01-02, D-052)
 - [x] 100 results labeled by Sai (2026-12-30, D-045)
 - [x] Five failure types from Sai's notes, with counts, approved by Sai (2026-12-30)
 - [x] Sai approved merging the code (2026-12-29)
@@ -101,7 +101,7 @@
 - [x] The nine new answers mixed into the page with the 20 repeats
 - [x] Sai labeled the 20 results again (2026-12-31). The two rounds agree well (`docs/RESULTS.md`, D-050)
 - [x] Sai labeled the nine new answers. More on-topic questions now get an answer that passes (`docs/RESULTS.md`)
-- [ ] The judge's test, once Sai has labeled the answers to CAT-45's questions
+- [x] The judge's test, run once (2027-01-02). It failed, so the judge isn't used (D-053)
 - [x] A floor for supported sentences, 85%, set by Sai, and the CI check (D-049)
 - [x] Independent review: every number reproduced with separate code. The findings that needed a fix are fixed (`docs/REVIEWS/phase-6.md`)
 - [ ] Sai approves the finished phase
@@ -118,4 +118,4 @@
   (D-028).
 
 ## Next
-Sai labels the results for CAT-45's questions. Then the judge's one test, Sai's choice about the support floor, and Sai's approval of both phases.
+Sai's choice about the support floor, then Sai's approval of Phases 5 and 6.

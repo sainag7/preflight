@@ -1,0 +1,224 @@
+{
+  "provenance": {
+    "git_sha": "07f2726ca64c1ec3213b86395dbaaf55386ae2df",
+    "git_dirty": false,
+    "started_at": "2027-01-02T05:06:36.448666+00:00"
+  },
+  "split": "test",
+  "labels": "again-2026-12-31.jsonl, cat45-2027-01-02.jsonl",
+  "version": "v1",
+  "model": {
+    "name": "claude-haiku-5-5",
+    "max_tokens": 1500,
+    "effort": "low"
+  },
+  "agreement": {
+    "tpr": {
+      "right": 12,
+      "n": 12,
+      "value": 1.0,
+      "low": 0.7574992425007574,
+      "high": 1.0
+    },
+    "tnr": {
+      "right": 2,
+      "n": 15,
+      "value": 0.13333333333333333,
+      "low": 0.0373604698913593,
+      "high": 0.3788249920651624
+    },
+    "balanced": 0.5666666666666667,
+    "unusable": 0
+  },
+  "rows": [
+    {
+      "question_id": "standin-covered-12",
+      "trace_id": "234409b530aa40068d85ca1ed496961f",
+      "sai": "fail",
+      "passes": false,
+      "reason": "The answer addresses the question's topic (paraffin regression rate) and honestly notes the documents give no number or direct comparison to HTPB, but it leaves the student without the actual comparison they asked for, and the second point only says one project found higher rates are needed, which teaches little about paraffin versus conventional fuel for another team."
+    },
+    {
+      "question_id": "standin2-covered-06",
+      "trace_id": "12941c72cb51464d99fc48c2a2f2b81d",
+      "sai": "pass",
+      "passes": true,
+      "reason": "The answer offers concrete test methods (lap shear per ASTM D3165 on matched surface prep), a cure-optimization example, and an analysis approach with margins and a factor of safety, which a student can act on, though it does not explain how to compute margins or set up a lap shear test step by step and includes some project-specific detail that is less transferable."
+    },
+    {
+      "question_id": "standin2-covered-18",
+      "trace_id": "a218c25bbdd54c96811e87fbf9a46cf4",
+      "sai": "pass",
+      "passes": true,
+      "reason": "The answer addresses expansion ratio selection for a vehicle that travels through a large altitude range, explaining the sea-level versus vacuum tradeoff, the flow separation constraint, and the dual-bell option with its limited testing status, which gives the student enough to continue."
+    },
+    {
+      "question_id": "standin2-covered-22",
+      "trace_id": "5f74c174f1a540b1a7888611bcfee29b",
+      "sai": "pass",
+      "passes": false,
+      "reason": "The student asked how bad a burned O-ring is, and the answer gives relevant context about char, erosion, and seal failure, but it never gives a usable way to judge severity (such as whether the primary seal held, how much char or erosion is acceptable, or what inspection or requalification steps to take), so it leaves the student without a path forward."
+    },
+    {
+      "question_id": "standin-covered-24",
+      "trace_id": "0fde2db81353465d94b6620538e1e218",
+      "sai": "pass",
+      "passes": false,
+      "reason": "The answer points to launch commit criteria and names weather factors (temperature, wind, precipitation, lightning, clouds) and a lightning rule, but it never says what the criteria numbers are for any case, omits the peak wind limits, and gives no general method a student could reuse for a different rocket, so it leaves the student without the steps needed to decide."
+    },
+    {
+      "question_id": "standin-covered-14",
+      "trace_id": "6c1634abd4484afda046857e74ef473f",
+      "sai": "pass",
+      "passes": false,
+      "reason": "The answer gives the general rule (galvanic series distance and moisture), the 0.25 V EMF guideline and which metal is anodic, which a student can use, but it never says which specific metal pairs corrode together, leaving the core question only partly answered, and it leans on single project examples (Shuttle heat exchanger) that a team with another rocket cannot generalize from."
+    },
+    {
+      "question_id": "standin2-covered-32",
+      "trace_id": "81dd9ce637e64d0ab27f30eaface3438",
+      "sai": "pass",
+      "passes": false,
+      "reason": "The answer gives several specific smoothing methods (50-sample moving average, band-reject filter for 60-Hz and stand ringing, polynomial fit for pulse tests) that a student can apply, though it lacks a clear step-by-step procedure and explanation of how to choose parameters, and it mostly describes what individual projects did rather than general guidance."
+    },
+    {
+      "question_id": "standin2-covered-21",
+      "trace_id": "c21b30de84224db29e260dd2259d4b84",
+      "sai": "fail",
+      "passes": false,
+      "reason": "The question asks how to keep the motor case from burning through near the nozzle, and the answer mostly describes O-ring seal protection in the Shuttle nozzle joint and a carbon thermal barrier for O-rings, which is about seals rather than the case itself; it gives only a passing mention of case insulation with ablation limits and no explanation of how insulation is chosen or sized, so the student cannot act on it directly."
+    },
+    {
+      "question_id": "standin-covered-03",
+      "trace_id": "32c5e9d973ea4067ae2b58584e584e1d",
+      "sai": "pass",
+      "passes": false,
+      "reason": "The answer addresses nozzle wear during firing with ablation, but it never explains the core mechanism (why surface material erodes from heat and chemical attack) and jumps into specific case studies like the RSRM and a graphite nozzle, plus a ply-angle detail, without defining the basic concepts a student would need to build on, so it is mainly a set of examples from individual projects."
+    },
+    {
+      "question_id": "cat45_questions_v1-021",
+      "trace_id": "960d162fdf6f46c3a159a32b00689df1",
+      "sai": "fail",
+      "passes": false,
+      "reason": "The answer admits the documents give only project-specific examples, not a general method, and it lists several cases where tolerances were handled in simulations, but it never explains how a team would apply these to its own simulations, so the student is left without a usable procedure or definitions to build on."
+    },
+    {
+      "question_id": "cat45_questions_v1-022",
+      "trace_id": "4b28fced805f4eaa91edea41d1b6ecf5",
+      "sai": "pass",
+      "passes": false,
+      "reason": "The answer defines roll torque and names two sources (propellant burn and aerodynamics), but it does not explain how either produces rolling when fins look straight, such as fin misalignment, nozzle canting, or asymmetric airflow, so the student cannot act on it and it only describes one project."
+    },
+    {
+      "question_id": "cat45_questions_v1-023",
+      "trace_id": "8c3d906ffa064317b5f4bd4ef6e7f2a6",
+      "sai": "fail",
+      "passes": false,
+      "reason": "The student asks whether weight distribution matters when CG is fixed; the answer gives project-specific examples of inertia affecting results and admits the documents don't isolate inertia's effect at fixed CG, but it never explains what moment of inertia is or why it matters beyond CG, leaving the student without a usable step, and it mostly reports what specific projects did."
+    },
+    {
+      "question_id": "cat45_questions_v1-014",
+      "trace_id": "9523f258983045b3bad97b124ae5a5fb",
+      "sai": "fail",
+      "passes": false,
+      "reason": "The answer discusses end-of-mission disposal and separation systems for spacecraft batteries, not how to keep a battery connected during launch, and it admits it is not about launch conditions, so it answers something next to the question and gives the student nothing to act on."
+    },
+    {
+      "question_id": "cat45_questions_v1-018",
+      "trace_id": "31d325eb63154556a3cd038cbb390ca9",
+      "sai": "pass",
+      "passes": false,
+      "reason": "The question asks how to check a weld without cutting it open, and the answer names the non-destructive methods (radiography, penetrant, ultrasonic, magnetic particle, eddy current) and says ultrasonic works from one side, which gives the student a usable starting point. However, it leaves out explaining what each method detects or how to choose among them, and much of the rest describes specific NASA hardware and a payload safety rule that a different team with a different rocket would not learn from."
+    },
+    {
+      "question_id": "cat45_questions_v1-025",
+      "trace_id": "c1600c0ec5ab435f9b331fa3ab77067f",
+      "sai": "fail",
+      "passes": false,
+      "reason": "The answer offers only specific case histories (X-15 landings, a JT9D engine test) and never gives a general list of damage types or inspection steps a rocket team could use, so the student cannot act on it as a checklist."
+    },
+    {
+      "question_id": "cat45_questions_v1-028",
+      "trace_id": "cc6659bac5274e7b9593ce1367563ed5",
+      "sai": "fail",
+      "passes": false,
+      "reason": "The answer addresses design review presentations, but it explicitly says the documents set no amount of detail or slide count, and it gives no guidance on what level of detail to aim for, so the student is left without a usable next step beyond a general principle about integrated design understanding."
+    },
+    {
+      "question_id": "cat45_questions_v1-027",
+      "trace_id": "70feb79b18ff46e49675384fbcb60f50",
+      "sai": "pass",
+      "passes": false,
+      "reason": "The answer gives several NASA examples of adjusting models to match test data, but it never states the general procedure a student can follow (e.g., check boundary conditions and assumptions, adjust parameters, compare with error measures), and it mostly describes what individual projects did rather than a transferable method a different team could apply."
+    },
+    {
+      "question_id": "cat45_questions_v1-002",
+      "trace_id": "b8a150c7789c4b98b13f0b968f106601",
+      "sai": "pass",
+      "passes": false,
+      "reason": "The question asks whether nose cone shape matters below Mach 1, and the answer addresses transonic buffeting with shape mattering, but it is almost entirely SLS-specific test data about one vehicle, and it never explains the general mechanism (why shape affects shock position and buffet) in a way a different rocket team could apply, so it mostly reports what one project did."
+    },
+    {
+      "question_id": "cat45_questions_v1-026",
+      "trace_id": "23a94cc0c04c46c5b308a0e897c8ce33",
+      "sai": "fail",
+      "passes": false,
+      "reason": "The answer describes one thesis's experience with importing a full CAD model and its mesh and solve-time costs, and quotes a memo on which parts to physically test, but it never gives the student a method for deciding which parts to simulate in ANSYS, such as criteria for simplifying or excluding components."
+    },
+    {
+      "question_id": "cat45_questions_v1-001",
+      "trace_id": "76ac1623d90244bea28206fa7dafd838",
+      "sai": "fail",
+      "passes": false,
+      "reason": "The answer addresses buckling of thin-walled shells and gives useful concepts (imperfections, knockdown factors, NASA-SP-8007 and NASA-STD-5001 references), but it never gives the student a concrete way to check their own airframe: it doesn't explain how to calculate the theoretical buckling load, how to apply a knockdown factor to it, or how to compare that with the applied acceleration load. The final point describes only one specific study, which a different team can't easily generalize from."
+    },
+    {
+      "question_id": "cat45_questions_v1-020",
+      "trace_id": "e5df74ca235c41dba144f5df213bc8b5",
+      "sai": "pass",
+      "passes": false,
+      "reason": "The answer addresses leaks that are hard to see, which is related, but it never explains the core mechanism the student asked about: why a pressure drop can occur without a visible leak, such as temperature changes, gas dissolving or permeating, or thermal effects in the pressurized system. It also gives only two project-specific examples (a Shuttle engine nozzle and a thruster) without generalizing the principle for another team, leaving the student without a usable explanation."
+    },
+    {
+      "question_id": "cat45_questions_v1-024",
+      "trace_id": "f622485acb144387a0e1ff583720c44e",
+      "sai": "fail",
+      "passes": false,
+      "reason": "The answer describes how NASA simulated where spent stages and a nose cap would land, including Monte Carlo methods and ballistic coefficient definitions, which gives a student some transferable method, but it never explains how to turn these into a drift estimate for their own rocket (e.g., inputs like wind profile, descent rate under a parachute, or a simple drift = wind speed times descent time formula), and the MER example is a different descent scenario with no explanation of its relevance."
+    },
+    {
+      "question_id": "cat45_questions_v1-019",
+      "trace_id": "d9635c240b0044e3a4077d117d81b742",
+      "sai": "fail",
+      "passes": false,
+      "reason": "The student asked how to check whether an epoxy bond cured properly; the answer names DMA, mDSC, lap shear and NDI, but it describes them as what one project used rather than explaining how any of them indicate cure state or what results to look for, and it admits the NDI methods' cure-checking ability is unknown, so the student cannot act on it for their own rocket."
+    },
+    {
+      "question_id": "cat45_questions_v1-011",
+      "trace_id": "e8d6fb1b3efa403b944eef6a5f0a57ee",
+      "sai": "fail",
+      "passes": false,
+      "reason": "The question asks how to verify load cell accuracy in general, but the answer only lists three specific past test-stand anecdotes (Apollo SPS, NEXT thermal drift, NEXT inclinometer) without explaining any general method such as calibration with known weights, zeroing, or repeatability checks, so a team cannot act on it."
+    },
+    {
+      "question_id": "cat45_questions_v1-010",
+      "trace_id": "c78191f775fc411dac3e140ae1b96f82",
+      "sai": "pass",
+      "passes": false,
+      "reason": "The answer gives scattered facts from specific documents (an oxygen standard, one launch vehicle paper, and NASA-STD-7001) but never directly states a general definition contrasting qualification (proving design margin, usually at higher levels/longer durations, once per design) with acceptance (screening each flight unit at flight levels to catch workmanship defects). The student would have to assemble the distinction themselves, and the oxygen example is hard to apply to a rocket team's hardware."
+    },
+    {
+      "question_id": "cat45_questions_v1-007",
+      "trace_id": "a36b5835e4334261bda67af1b2fccd3e",
+      "sai": "pass",
+      "passes": false,
+      "reason": "The answer stays on wind profiles and altitude variation, but it mostly describes instruments and Space Shuttle-specific limits and filtering without explaining how a student would apply wind direction changes with altitude to their own rocket, such as computing wind shear, the u/v components, or a steering or launch-constraint check, so it leaves out steps needed to use it."
+    },
+    {
+      "question_id": "cat45_questions_v1-009",
+      "trace_id": "edfb828f0ba84124a77dbe40d5174827",
+      "sai": "pass",
+      "passes": false,
+      "reason": "The answer points to relevant NDE methods (visual inspection, flash thermography, ultrasonic testing) but never explains how a student would actually tell internal damage from the results, such as what an indication looks like or what to do next, and its examples are from other projects (a test bottle, fairing panels) that a small team cannot easily act on."
+    }
+  ]
+}

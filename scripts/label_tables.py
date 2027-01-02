@@ -70,7 +70,7 @@ def _round(name: str, rows: Sequence[tuple[str, bool, bool]]) -> str:
     pairs = [(a, b) for _, a, b in rows]
     kappa = cohen_kappa(pairs)
     cell = "none" if kappa is None else f"{kappa:.2f}"
-    return f"| {name} | {_share(sum(a == b for a, b in pairs), len(pairs))} | {cell} |"
+    return f"| {name} | {share(sum(a == b for a, b in pairs), len(pairs))} | {cell} |"
 
 
 def passes_block() -> str:
@@ -81,10 +81,10 @@ def passes_block() -> str:
     counts = [sum(system[q] for q in asked) for system in (before, after)]
     cells = " | ".join(f"{n} of {len(asked)} ({n / len(asked):.0%})" for n in counts)
     lines.append(f"| Got an answer that Sai passed | {cells} |")
-    note = f"Of the new answers alone, Sai passed {_share(sum(new.values()), len(new))}."
+    note = f"Of the new answers alone, Sai passed {share(sum(new.values()), len(new))}."
     return "\n".join([*lines, "", note])
 
 
-def _share(right: int, n: int) -> str:
+def share(right: int, n: int) -> str:
     low, high = wilson(right, n)
     return f"{right} of {n}, {right / n:.0%} [{low:.0%}, {high:.0%}]"
