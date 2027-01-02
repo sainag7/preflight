@@ -226,6 +226,6 @@ answer (`docs/RESULTS.md`). CAT-45's own 30 questions have been answered and lab
 - **Why the question stands after the #.** Browsers never send that part of an address, so the question doesn't land in web logs.
 - **Why each start writes its own file.** An old server may still be finishing while a new one starts. In one shared file on a network disk, one
   could overwrite the other. Reading goes over all files.
-- **Sleeping saves money.** The server stops after five idle minutes. Opening the page wakes it, so it may be ready before you finish typing.
+- **Sleeping saves money.** The server stops after five idle minutes. Clicking in the search box wakes it, so it has a head start while you type.
 
 **What we don't know.** How long the server takes to wake, whether its chip ranks exactly like the Mac's, and whether a team finds any of this useful.

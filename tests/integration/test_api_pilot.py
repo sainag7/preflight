@@ -10,10 +10,14 @@ import pytest
 
 pytest.importorskip("fastapi")
 
+from preflight.api.answers import CONFIG
 from preflight.api.limits import RateLimit
 from preflight.api.main import CLIENT, create_app
+from preflight.config import AnswerConfig
+from preflight.generate.answerer import Answerer
 from preflight.trace.pilot import PilotLog
 from tests.asgi import Reply, call, with_app
+from tests.fakes import ScriptedLLM
 from tests.integration.test_api import _network_stays_blocked  # noqa: F401
 from tests.unit.test_service import make_service
 
@@ -94,6 +98,7 @@ def test_stats_count_without_showing_a_question(tmp_path: Path, log: PilotLog) -
         "feedback": 2,
         "helpful": 1,
         "spent_today_usd": 0,
+        "unreadable_files": 0,
     }
 
 
@@ -110,4 +115,48 @@ def test_one_address_cannot_use_up_the_server(tmp_path: Path, log: PilotLog) -> 
     assert [ask(*search)[0] for _ in range(3)] == [200, 200, 429]
     assert ask(*search, who="b")[0] == 200
     assert ask("POST", "/review", {"items": ["x", "y", "z"]}, who="c")[0] == 429
-    assert ask("GET", "/health")[0] == 200
+
+
+@pytest.mark.parametrize(
+    ("method", "path", "body"),
+    [
+        ("GET", "/health", None),
+        ("GET", "/stats", None),
+        ("GET", "/doc/ntrs-1-2", None),
+        ("POST", "/search", {"query": "x"}),
+        ("POST", "/review", {"items": ["x"]}),
+        ("POST", "/answer", {"query": "x"}),
+        ("POST", "/feedback", {"trace_id": "0" * 32, "helpful": True}),
+    ],
+)
+def test_nothing_is_left_without_a_limit(
+    tmp_path: Path, log: PilotLog, method: str, path: str, body: Any
+) -> None:
+    limit = RateLimit(per_minute=1)
+    traces = log.traces
+    app = create_app(
+        lambda: make_service(tmp_path, ["ntrs-1-2"], traces),
+        lambda: Answerer(ScriptedLLM(), AnswerConfig.from_yaml(CONFIG), traces),
+        log=log,
+        limit=limit,
+    )
+    headers: list[tuple[bytes, bytes]] = []
+
+    async def spy(scope: Any, receive: Any, send: Any) -> None:
+        async def watched(message: Any) -> None:
+            headers.extend(message.get("headers", []))
+            await send(message)
+
+        await app(scope, receive, watched)
+
+    limit.wait("a")
+    status, _ = with_app(app, lambda: call(spy, method, path, body, headers={CLIENT: "a"}))
+    assert status == 429
+    assert 0 < int(dict(headers)[b"retry-after"]) <= 60
+
+
+def test_every_endpoint_is_in_the_test_above(tmp_path: Path) -> None:
+    app = create_app(lambda: make_service(tmp_path, []))
+    assert set(app.openapi()["paths"]) == {
+        "/health", "/stats", "/doc/{passage_id}", "/search", "/review", "/answer", "/feedback"
+    }  # fmt: skip

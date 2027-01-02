@@ -7,6 +7,7 @@ so each start gets a file of its own, and reading goes over all of them.
 
 from __future__ import annotations
 
+import logging
 import sqlite3
 import uuid
 from collections.abc import Iterator, Sequence
@@ -19,6 +20,8 @@ from pydantic import AwareDatetime
 from preflight.schemas import Contract
 from preflight.trace.record import Trace
 from preflight.trace.store import TraceStore
+
+log = logging.getLogger(__name__)
 
 FEEDBACK = """
 CREATE TABLE IF NOT EXISTS feedback (
@@ -97,11 +100,32 @@ class PilotLog:
         for file in self._files():
             yield from TraceStore(file, self._wait_s)
 
+    def unreadable(self) -> int:
+        """Files that the counts leave out, so a low count doesn't pass for a full one."""
+        bad = 0
+        for file in self._files():
+            try:
+                self._rows(file, "SELECT COUNT(*) FROM traces", ())
+            except sqlite3.DatabaseError:
+                bad += 1
+        return bad
+
     def _files(self) -> list[Path]:
         files = sorted(self._folder.glob("*.sqlite")) if self._folder else [self._own]
         return [f for f in files if f.exists()]
 
     def _read(self, file: Path, sql: str, values: Sequence[str] = ()) -> list[tuple]:
+        """A server that was stopped while writing can leave a file that only a repair can read.
+        That must not take feedback away from everyone who comes later."""
+        try:
+            return self._rows(file, sql, values)
+        except sqlite3.DatabaseError:
+            if file == self._own:
+                raise
+            log.warning("left out a file that can't be read: %s", file.name)
+            return []
+
+    def _rows(self, file: Path, sql: str, values: Sequence[str]) -> list[tuple]:
         # Read-only, so looking at an older server's file can never change it.
         uri = f"{file.resolve().as_uri()}?mode=ro"
         with closing(sqlite3.connect(uri, uri=True, timeout=self._wait_s)) as db:

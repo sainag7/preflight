@@ -2,7 +2,7 @@
 
 import { type FormEvent, useEffect, useRef, useState } from "react";
 
-import { MAX_COMMENT, SearchError, sendFeedback } from "@/lib/api";
+import { MAX_COMMENT, type SearchError, sendFeedback } from "@/lib/api";
 
 /** Saved on the first click. The comment is extra, so nobody has to write one. */
 export function Feedback({ traceId }: { traceId: string }) {
@@ -12,10 +12,12 @@ export function Feedback({ traceId }: { traceId: string }) {
   const [message, setMessage] = useState<string | null>(null);
   const [finished, setFinished] = useState(false);
   const box = useRef<HTMLTextAreaElement | null>(null);
-  // The pressed button is gone, and the keyboard's place on the page would go with it.
+  const thanks = useRef<HTMLParagraphElement | null>(null);
+  // What was pressed is gone, and the keyboard's place on the page would go with it.
   useEffect(() => {
-    if (helpful !== null) box.current?.focus({ preventScroll: true });
-  }, [helpful]);
+    if (finished) thanks.current?.focus({ preventScroll: true });
+    else if (helpful !== null) box.current?.focus({ preventScroll: true });
+  }, [helpful, finished]);
 
   async function save(choice: boolean, words?: string) {
     setBusy(true);
@@ -25,9 +27,7 @@ export function Feedback({ traceId }: { traceId: string }) {
       setHelpful(choice);
       if (words) setFinished(true);
     } catch (error) {
-      setMessage(
-        error instanceof SearchError ? error.message : "Your feedback wasn\u2019t saved. Try again.",
-      );
+      setMessage((error as SearchError).message);
     } finally {
       setBusy(false);
     }
@@ -70,7 +70,9 @@ export function Feedback({ traceId }: { traceId: string }) {
           </button>
         </form>
       )}
-      <p aria-live="polite">{finished ? "Comment added. Thank you." : message}</p>
+      <p ref={thanks} tabIndex={-1} aria-live="polite" className="outline-none">
+        {finished ? "Comment added. Thank you." : message}
+      </p>
     </div>
   );
 }

@@ -50,7 +50,9 @@ class RateLimit:
         if now - self._swept < 60:
             return
         self._swept = now
-        self._seen = {who: past for who, past in self._seen.items() if past[-1][0] > now - HOUR}
+        self._seen = {
+            who: past for who, past in self._seen.items() if past and past[-1][0] > now - HOUR
+        }
 
     @staticmethod
     def _until_free(

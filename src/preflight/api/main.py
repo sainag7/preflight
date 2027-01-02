@@ -114,6 +114,8 @@ def create_app(
             waiting -= 1
 
     def allow(connection: Request, cost: int = 1) -> None:
+        """Called by every endpoint. Each call also forgets old addresses, so none outstays its hour
+        because of requests that weren't counted."""
         if limit and (seconds := limit.wait(connection.headers.get(CLIENT, "unknown"), cost)):
             headers = {"Retry-After": str(seconds)}
             raise HTTPException(429, "Too many searches from one address.", headers)
@@ -162,7 +164,8 @@ def create_app(
     app = FastAPI(title="PreFlight search", version="0.1", lifespan=lifespan)
 
     @app.get("/health")
-    async def health() -> Health:
+    async def health(connection: Request) -> Health:
+        allow(connection)
         # Answers at once even when the queue is full: busy is not broken.
         assert service is not None
         return service.health(answers=answers is not None)
@@ -224,13 +227,15 @@ def create_app(
         return Saved(saved=True)
 
     @app.get("/stats")
-    async def stats() -> Stats:
+    async def stats(connection: Request) -> Stats:
+        allow(connection)
         if log is None:
             raise HTTPException(501, "This server saves nothing to count.")
         return await asyncio.to_thread(count, log)
 
     @app.get("/doc/{passage_id}")
-    async def doc(passage_id: str) -> PassageView:
+    async def doc(passage_id: str, connection: Request) -> PassageView:
+        allow(connection)
         try:
             return await run(lambda s: s.passage(passage_id))
         except KeyError:
@@ -249,6 +254,7 @@ def count(log: PilotLog) -> Stats:
         feedback=len(opinions),
         helpful=sum(f.helpful for f in opinions),
         spent_today_usd=log.spent_today(),
+        unreadable_files=log.unreadable(),
     )
 
 

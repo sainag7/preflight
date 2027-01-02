@@ -16,12 +16,21 @@ export function addressOf(question: string): string {
   return `#q=${encodeURIComponent(question)}`;
 }
 
+/** Calls `changed` when the question in the address changes, until the returned function is called. */
+export function onQuestion(changed: () => void): () => void {
+  function seen() {
+    // The router goes back only to entries it knows. Replacing this one with itself registers it.
+    // Otherwise Back from another page would change the address and nothing else.
+    if (window.history.state === null) window.history.replaceState(null, "", window.location.href);
+    changed();
+  }
+  window.addEventListener("hashchange", seen);
+  return () => window.removeEventListener("hashchange", seen);
+}
+
 export function useQuestion(): string {
   return useSyncExternalStore(
-    (changed) => {
-      window.addEventListener("hashchange", changed);
-      return () => window.removeEventListener("hashchange", changed);
-    },
+    onQuestion,
     () => parseQuestion(window.location.hash),
     () => "",
   );

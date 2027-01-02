@@ -59,8 +59,14 @@ class Texts(Protocol):
 
 class SearchService:
     def __init__(
-        self, ranker: Ranker, catalog: Catalog, texts: Texts, traces: TraceStore | None = None
+        self,
+        ranker: Ranker,
+        catalog: Catalog,
+        texts: Texts,
+        traces: TraceStore | None = None,
+        config_id: str = "product",
     ) -> None:
+        self._config_id = config_id
         self._ranker = ranker
         self._catalog = catalog
         self._texts = texts
@@ -79,7 +85,7 @@ class SearchService:
         catalog = Catalog(index_root / f"catalog-{config.corpus}")
         texts = PassageStore(store_path(config.corpus, index_root))
         check_same_corpus({**metas, "catalog": catalog.meta, "texts": texts.meta})
-        return cls(pipeline, catalog, texts, traces)
+        return cls(pipeline, catalog, texts, traces, config.id)
 
     def search(self, text: str, k: int) -> SearchResponse:
         result = self._rank(text)
@@ -157,7 +163,7 @@ class SearchService:
         return Health(
             status="ok",
             answers=answers,
-            config_id="product",
+            config_id=self._config_id,
             documents=meta.params["documents"],
             passages=meta.dataset.n_passages,
             corpus_revision=meta.dataset.revision,

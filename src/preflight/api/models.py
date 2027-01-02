@@ -151,6 +151,8 @@ class Stats(Contract):
     feedback: int
     helpful: int
     spent_today_usd: float
+    # Files of earlier servers that the counts leave out.
+    unreadable_files: int
 
 
 class Health(Contract):

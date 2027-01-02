@@ -16,8 +16,17 @@ export function review(items: string[], signal?: AbortSignal): Promise<ReviewRes
   return post("/api/review", { items, k: 3 }, signal);
 }
 
-export function sendFeedback(traceId: string, helpful: boolean, comment?: string): Promise<Saved> {
-  return post("/api/feedback", { trace_id: traceId, helpful, comment: comment ?? null });
+export async function sendFeedback(
+  traceId: string,
+  helpful: boolean,
+  comment?: string,
+): Promise<void> {
+  try {
+    await post<Saved>("/api/feedback", { trace_id: traceId, helpful, comment: comment ?? null });
+  } catch {
+    // The messages for a failed search would make no sense here.
+    throw new SearchError("Your feedback wasn\u2019t saved. Try again in a minute.");
+  }
 }
 
 /**

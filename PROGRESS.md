@@ -112,7 +112,7 @@
 - [x] Independent review of the work since Phase 6; findings closed (`docs/REVIEWS/after-phase-6.md`)
 - [x] Saved questions, feedback, `/stats`, limits for each address, saved examples, the notice
 - [x] Setup for both hosts (`docs/DEPLOY.md`). Written but never run
-- [ ] Independent review of the Phase 7 code
+- [x] Independent review of the Phase 7 code; findings closed (`docs/REVIEWS/phase-7.md`)
 - [ ] Sai creates the accounts and sets the spending limit
 - [ ] Rankings on the server compared with the Mac's, and start-up and search times measured
 - [ ] **Sai approves going public**

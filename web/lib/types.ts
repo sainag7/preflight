@@ -79,6 +79,7 @@ export type Stats = {
   feedback: number;
   helpful: number;
   spent_today_usd: number;
+  unreadable_files: number;
 };
 
 export type Health = {

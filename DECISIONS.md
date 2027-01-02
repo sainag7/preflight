@@ -343,11 +343,12 @@ was allowed here only because Sai decided what the floor is for. **Cost:** tests
 ## D-055: Phases 5 and 6 are approved with 30 real questions
 Sai approved both phases on 2027-01-02. The plan asked for about 50 questions from CAT-45. We stop at 30, because they already show that most
 real questions don't get a useful answer, and new ones are worth more as a fair test of the next fix. **Approved as done, not as good:** the
-judge isn't used, and no independent reviewer has checked the work on CAT-45's questions yet.
+judge isn't used, and when Sai approved, no independent reviewer had checked the work on CAT-45's questions. One has since
+(`docs/REVIEWS/after-phase-6.md`).
 
 ## D-056: The search server goes on Modal, the website on Vercel
-Sai chose this on 2027-01-02. Reading 100 passages takes a graphics chip about a second and a processor 4 to 9 seconds on Sai's Mac. Modal rents
-one by the second and stops when nobody searches, so the free monthly credit should cover a pilot. Hosts with a fixed price cost $9 to $66 a month.
+Sai chose this on 2027-01-02. On Sai's Mac, reading 100 passages takes the graphics chip about a second and the
+processor 4 to 9. Modal's chip isn't measured yet. Modal rents one by the second and stops when nobody uses the site, so the free monthly credit should cover a pilot. Hosts with a fixed price cost $9 to $66 a month.
 **Cost control:** at most one server runs, it stops after 5 idle minutes, and Modal's own spending limit is set by Sai. **Written answers stay
 off:** the server gets no budget and no access to a language model. **Only our website can reach the server,** with a key that Modal checks.
 **Cost of this choice:** the first search after a break waits while the server starts. The plan asked for a Docker file. Modal builds the same
@@ -362,8 +363,10 @@ file on a network disk. `/stats` shows counts only.
 
 ## D-058: Limits for each network address
 60 searches a minute and 600 an hour. Each item in a design review counts as one. A whole team in one room can share an address, so the limits are
-for a room. We picked them by judgment and haven't measured them. Addresses are kept in memory for about an hour and never saved.
-**Limit:** when the server restarts, it has forgotten them.
+for a room. We picked them by judgment and haven't measured them. Every kind of request counts. Addresses are kept in memory for about an hour and never saved.
+**Limits of this:** a restarted server has forgotten them. And someone who sends one request every few minutes can keep the server awake, which
+would use up the free credit in about two days. Modal's spending limit then stops the search, so this can cost the month's searches but not more
+money. To avoid doing it by accident, the site wakes the server only for a click in the search box or a question, not when a page is opened.
 
 ## D-059: The hosted search uses another chip, and examples are saved
 `configs/product_cuda.yaml` differs from `product.yaml` only in the device, and a test checks it. Another chip can round scores differently, so we

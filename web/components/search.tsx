@@ -12,8 +12,12 @@ import { Feedback } from "./feedback";
 import { Notice } from "./notice";
 import { Result } from "./result";
 
-// After this long, the server was probably asleep.
+// After this long, the server is probably starting, or other people are searching.
 const SLOW_MS = 6000;
+
+// What this visit already found. Back and forward then show it at once, without a second search that
+// would cost time and count twice. Gone after a reload.
+const seen = new Map<string, SearchResponse>();
 
 type State =
   | { kind: "idle" }
@@ -29,11 +33,15 @@ export function Search() {
   const [attempt, setAttempt] = useState(0);
   const [answers, setAnswers] = useState(false);
 
+  // Asking also wakes a sleeping server, which costs money. So it waits for a question or a click in
+  // the box, and a robot that only opens the page doesn't start anything.
+  const [interested, setInterested] = useState(false);
   useEffect(() => {
+    if (!query && !interested) return;
     const stop = new AbortController();
     void canAnswer(stop.signal).then((can) => !stop.signal.aborted && setAnswers(can));
     return () => stop.abort();
-  }, [query]);
+  }, [query, interested]);
 
   useEffect(() => {
     setDraft(query);
@@ -46,7 +54,8 @@ export function Search() {
     const timer = setTimeout(() => setState({ kind: "searching", slow: true }), SLOW_MS);
     savedExample(query)
       .then(async (found) => {
-        const response = found ?? (await search(query, stop.signal));
+        const response = found ?? seen.get(query) ?? (await search(query, stop.signal));
+        if (!found) seen.set(query, response);
         if (!stop.signal.aborted) setState({ kind: "done", response, saved: found !== null });
       })
       .catch((error: unknown) => {
@@ -97,6 +106,7 @@ export function Search() {
             type="search"
             value={draft}
             onChange={(e) => setDraft(e.target.value)}
+            onFocus={() => setInterested(true)}
             maxLength={MAX_QUERY}
             autoComplete="off"
             className="min-w-0 flex-1 rounded-sm border-2 border-ink bg-sheet px-4 py-3 text-lg"
@@ -134,7 +144,7 @@ export function Search() {
         {state.kind === "searching" && (
           <p>
             {state.slow
-              ? "The search server was asleep and is starting. This can take a minute…"
+              ? "Still working. The search server may be starting, which can take a minute…"
               : "Reading the closest passages…"}
           </p>
         )}

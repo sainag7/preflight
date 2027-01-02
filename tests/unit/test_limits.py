@@ -2,6 +2,9 @@
 
 from __future__ import annotations
 
+import pytest
+
+from preflight.api import limits
 from preflight.api.limits import HOUR, RateLimit
 
 
@@ -56,3 +59,32 @@ def test_addresses_are_forgotten_after_an_hour() -> None:
     clock.now = HOUR + 1
     limit.wait("b")
     assert list(limit._seen) == ["b"]
+
+
+def test_waits_are_rounded_up_to_whole_seconds() -> None:
+    """Rounded down, the next try would be refused again."""
+    clock = Clock()
+    limit = RateLimit(per_minute=1, per_hour=100, clock=clock)
+    limit.wait("a")
+    clock.now = 29.5
+    assert limit.wait("a") == 31
+
+
+def test_a_request_over_the_whole_limit_does_no_harm() -> None:
+    clock = Clock()
+    limit = RateLimit(per_minute=5, per_hour=100, clock=clock)
+    limit.wait("a")
+    clock.now = HOUR - 10
+    limit.wait("b")
+    clock.now = HOUR + 1
+    assert limit.wait("a", 6) == 60
+    clock.now = HOUR + 120
+    assert limit.wait("b") == 0
+
+
+def test_too_many_addresses_cannot_fill_the_memory(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr(limits, "MAX_PEOPLE", 3)
+    limit = RateLimit(clock=Clock())
+    for who in "abcd":
+        limit.wait(who)
+    assert list(limit._seen) == ["d"]
