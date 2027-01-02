@@ -38,3 +38,7 @@ The numbers on this page come from one-off checks and are not backed by a file i
 - Whether Sai's verdicts are right, or how the notes were entered.
 - Whether an answer with hidden instructions could sway the judge.
 - The labeling page in a browser, the website, and current prices.
+
+## After this review
+CAT-45's questions, the judge's test and the floor's new scope came later (D-051 to D-054), and this review doesn't cover them. Sai approved
+the phase on 2027-01-02, knowing that.

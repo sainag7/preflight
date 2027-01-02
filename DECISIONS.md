@@ -337,3 +337,8 @@ stand-in questions only. **Why:** the number was set from the stand-ins' scores,
 questions are needed each time for that. **This loosens a check after it failed,** so we say it openly: the scores on CAT-45's questions stay
 in `docs/RESULTS.md`, and `docs/WHAT_DIDNT_WORK.md` says that they are under the floor. The 85% didn't change. Runs on other questions must still
 be finished and come from committed code. **Cost:** tests no longer notice if support on real questions drops.
+
+## D-055: Phases 5 and 6 are approved with 30 real questions
+Sai approved both phases on 2027-01-02. The plan asked for about 50 questions from CAT-45. We stop at 30, because they already show that most
+real questions don't get a useful answer, and new ones are worth more as a fair test of the next fix. **Approved as done, not as good:** the
+judge isn't used, and no independent reviewer has checked the work on CAT-45's questions yet.
