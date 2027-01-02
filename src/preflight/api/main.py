@@ -1,40 +1,50 @@
 """The search API: uv run --extra bench --extra product uvicorn preflight.api.main:app
 
-Runs on this machine only. Rate limits and everything else a public site needs come with deployment.
+As started here, it is for this machine only. deploy/modal_app.py adds what a public site needs:
+rate limits, and a lock so that only our website can reach it.
 """
 
 from __future__ import annotations
 
 import asyncio
+import sqlite3
 from collections.abc import AsyncIterator, Callable
 from concurrent.futures import ThreadPoolExecutor
 from contextlib import asynccontextmanager
+from datetime import UTC, datetime
 from functools import partial
 from typing import TypeVar
 
+import numpy as np
 from fastapi import FastAPI, HTTPException, Request
 from fastapi.responses import StreamingResponse
 
 from preflight.api.answers import Writer, load_writer, view
+from preflight.api.limits import RateLimit
 from preflight.api.models import (
     AnswerRequest,
     AnswerResponse,
+    FeedbackRequest,
     Health,
     PassageView,
     ReviewRequest,
     ReviewResponse,
+    Saved,
     SearchRequest,
     SearchResponse,
+    Stats,
 )
 from preflight.api.service import SearchService
 from preflight.paths import REPO_ROOT, TRACES
-from preflight.trace.store import TraceStore
+from preflight.trace.pilot import Feedback, PilotLog
 
 CONFIG = REPO_ROOT / "configs" / "product.yaml"
 # Searches waiting for their turn. Beyond this, "busy" now beats an answer much later.
 MAX_WAITING = 20
 # Answers being written at once. Each one costs money and takes several seconds.
 MAX_WRITING = 4
+# Set by our website, which is the only caller that a public server lets in.
+CLIENT = "x-preflight-client"
 
 T = TypeVar("T")
 
@@ -72,12 +82,16 @@ class Job:
 def create_app(
     load: Callable[[], SearchService] | None = None,
     load_answers: Callable[[], Writer | None] | None = None,
+    log: PilotLog | None = None,
+    limit: RateLimit | None = None,
 ) -> FastAPI:
     """The arguments are replaced in tests, which have no index, no model and no budget. With a fake
-    search and no fake writer, there are no answers."""
+    search and no fake writer, there are no answers. Without `limit`, nobody is slowed down."""
     if load is None:
-        # A search trace isn't worth holding up everyone's search for a locked file.
-        load = partial(SearchService.load, CONFIG, traces=TraceStore(TRACES, wait_s=0.5))
+        # A search trace isn't worth holding up everyone's search for a locked file, so the log
+        # waits only briefly.
+        log = log or PilotLog(TRACES)
+        load = partial(SearchService.load, CONFIG, traces=log.traces)
         load_answers = load_answers or load_writer
     worker: ThreadPoolExecutor | None = None
     writers: ThreadPoolExecutor | None = None
@@ -98,6 +112,11 @@ def create_app(
             return await asyncio.get_running_loop().run_in_executor(worker, work, service)
         finally:
             waiting -= 1
+
+    def allow(connection: Request, cost: int = 1) -> None:
+        if limit and (seconds := limit.wait(connection.headers.get(CLIENT, "unknown"), cost)):
+            headers = {"Retry-After": str(seconds)}
+            raise HTTPException(429, "Too many searches from one address.", headers)
 
     async def produce(query: str, writer: Writer, job: Job) -> None:
         """One answer from search to check. It holds its place until it is done, even if the reader
@@ -149,11 +168,13 @@ def create_app(
         return service.health(answers=answers is not None)
 
     @app.post("/search")
-    async def search(request: SearchRequest) -> SearchResponse:
+    async def search(request: SearchRequest, connection: Request) -> SearchResponse:
+        allow(connection)
         return await run(lambda s: s.search(request.query, request.k))
 
     @app.post("/review")
     async def review(request: ReviewRequest, connection: Request) -> ReviewResponse:
+        allow(connection, len(request.items))
         # One job per item, so a long list lets other people's searches in between.
         found: list[SearchResponse] = []
         for item in request.items:
@@ -169,6 +190,7 @@ def create_app(
         nonlocal writing
         if answers is None:
             raise HTTPException(501, "This server only searches. It has no budget for answers.")
+        allow(connection)
         if writing >= MAX_WRITING:
             raise HTTPException(503, "Too many answers are being written. Try again shortly.")
         # Taken before the search, or a burst would all get in while they wait for it.
@@ -186,6 +208,27 @@ def create_app(
         headers = {"Cache-Control": "no-cache, no-transform"}
         return StreamingResponse(job.events(first), media_type="text/event-stream", headers=headers)
 
+    @app.post("/feedback")
+    async def feedback(request: FeedbackRequest, connection: Request) -> Saved:
+        allow(connection)
+        if log is None:
+            raise HTTPException(501, "This server saves no feedback.")
+        try:
+            if not await asyncio.to_thread(log.knows, request.trace_id):
+                raise HTTPException(404, "There is no search with this ID.")
+            entry = Feedback(created_at=datetime.now(UTC), **request.model_dump())
+            await asyncio.to_thread(log.save, entry)
+        except (sqlite3.Error, OSError):
+            # Never "saved" when it wasn't.
+            raise HTTPException(503, "The feedback could not be saved. Try again.") from None
+        return Saved(saved=True)
+
+    @app.get("/stats")
+    async def stats() -> Stats:
+        if log is None:
+            raise HTTPException(501, "This server saves nothing to count.")
+        return await asyncio.to_thread(count, log)
+
     @app.get("/doc/{passage_id}")
     async def doc(passage_id: str) -> PassageView:
         try:
@@ -194,6 +237,19 @@ def create_app(
             raise HTTPException(404, "There is no passage with this ID.") from None
 
     return app
+
+
+def count(log: PilotLog) -> Stats:
+    times, opinions = log.search_ms(), log.feedback()
+    p50, p95 = (float(np.percentile(times, p)) if times else None for p in (50, 95))
+    return Stats(
+        searches=len(times),
+        p50_ms=p50,
+        p95_ms=p95,
+        feedback=len(opinions),
+        helpful=sum(f.helpful for f in opinions),
+        spent_today_usd=log.spent_today(),
+    )
 
 
 # Importing this must not load a model, or a test could never import it: loading waits for startup.

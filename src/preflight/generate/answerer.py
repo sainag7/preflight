@@ -132,12 +132,14 @@ def record(found: Found, question: Question | None = None) -> Trace:
     )
 
 
-def save(traces: TraceStore, trace: Trace) -> None:
-    """A full disk or a locked file must not cost someone their answer."""
+def save(traces: TraceStore, trace: Trace) -> bool:
+    """A full disk or a locked file must not cost someone their answer. False if it wasn't saved."""
     try:
         traces.save(trace)
     except (sqlite3.Error, OSError):
         log.exception("a trace could not be saved")
+        return False
+    return True
 
 
 def version(config: AnswerConfig) -> str:

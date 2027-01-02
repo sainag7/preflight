@@ -9,7 +9,8 @@
 | 4. Product + search app | Done, approved by Sai. LLIS is left out for now, by Sai's choice |
 | 5. Answers + traces | Done, approved by Sai. Most of CAT-45's questions still get no useful answer |
 | 6. Judge + fix | Done, approved by Sai. The judge failed its test and isn't used |
-| 7 to 8 | Not started |
+| 7. Deploy + pilot | Built and tested on this computer. Not online yet |
+| 8. Write-up | Not started |
 
 ## Phase 0
 - [x] Private repo, `uv` project, pre-commit with secret scan, CI
@@ -106,6 +107,18 @@
 - [x] Independent review: every number reproduced with separate code. The findings that needed a fix are fixed (`docs/REVIEWS/phase-6.md`)
 - [x] **Sai approves the finished phase** (2027-01-02)
 
+## Phase 7
+- [x] Sai chose the hosts and how to handle pilot questions (2027-01-02, D-056, D-057)
+- [x] Independent review of the work since Phase 6; findings closed (`docs/REVIEWS/after-phase-6.md`)
+- [x] Saved questions, feedback, `/stats`, limits for each address, saved examples, the notice
+- [x] Setup for both hosts (`docs/DEPLOY.md`). Written but never run
+- [ ] Independent review of the Phase 7 code
+- [ ] Sai creates the accounts and sets the spending limit
+- [ ] Rankings on the server compared with the Mac's, and start-up and search times measured
+- [ ] **Sai approves going public**
+- [ ] Pilot in a CAT-45 design review: number of users, feedback counts, 3 to 5 quotes
+- [ ] **Sai approves the finished phase**
+
 ## Decisions waiting for Sai
 - **Rewriting in the app:** off, and stays off unless Sai says otherwise. The test runs showed no reliable gain over what the app does now, and every search would go to an outside service.
 - **Second search in the app:** off. It helped on the stand-ins (`docs/RESULTS.md`), but adds cost and a wait for refused questions.
@@ -116,5 +129,4 @@
   (D-028).
 
 ## Next
-Phase 7, when Sai says so. Work done after the Phase 6 review (CAT-45's answers, the judge's test and the floor's new scope) has passed the
-tests, but no independent reviewer has checked it. The next review should include it.
+Sai creates the Modal and Vercel accounts (`docs/DEPLOY.md`), then approves going public.

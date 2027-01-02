@@ -1,10 +1,13 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import { explain, parseItems } from "../lib/api.ts";
+import { MAX_QUERY, explain, parseItems } from "../lib/api.ts";
 import { readEvents } from "../lib/events.ts";
+import { EXAMPLES, savedExample } from "../lib/examples.ts";
+import { forward } from "../lib/forward.ts";
 import { highlight, stem } from "../lib/highlight.ts";
 import { isCut, people, splitPlace, year } from "../lib/place.ts";
+import { addressOf, parseQuestion } from "../lib/question.ts";
 
 const hits = (text: string, query: string) =>
   highlight(text, query)
@@ -92,4 +95,62 @@ test("events are read whole, however the network cuts them", async () => {
     for await (const data of readEvents(body)) found.push(JSON.parse(data).t);
     assert.deepEqual(found, ["5 \u00b0C", "b"]);
   }
+});
+
+test("a question survives the trip through the address", () => {
+  const question = "Why 50% & #2 bolts? caf\u00e9 + more";
+  assert.equal(parseQuestion(addressOf(question)), question);
+  assert.equal(parseQuestion(""), "");
+  assert.equal(parseQuestion("#what-it-keeps"), "");
+  assert.equal(parseQuestion(addressOf("x".repeat(600))).length, MAX_QUERY);
+});
+
+test("examples are answered without the server", async () => {
+  for (const example of EXAMPLES) assert.ok((await savedExample(example))?.results.length);
+  assert.equal(await savedExample("something else"), null);
+});
+
+const env = { PREFLIGHT_API: "https://s.example", PREFLIGHT_KEY_ID: "id", PREFLIGHT_KEY_SECRET: "k" };
+
+test("the proxy adds the key and the real address, and hides the rest", async (t) => {
+  const seen: [string, RequestInit][] = [];
+  t.mock.method(globalThis, "fetch", async (url: string, init: RequestInit) => {
+    seen.push([url, init]);
+    return new Response("{}", { status: 429, headers: { "retry-after": "9", "x-inside": "1" } });
+  });
+  const request = new Request("https://p.example/api/search", {
+    method: "POST",
+    body: '{"query":"bolts"}',
+    headers: { "x-real-ip": "203.0.113.7", "x-preflight-client": "fake", cookie: "c" },
+  });
+  const reply = await forward(request, ["search"], env);
+  assert.deepEqual([reply.status, reply.headers.get("retry-after")], [429, "9"]);
+  assert.equal(reply.headers.get("x-inside"), null);
+  const [url, init] = seen[0]!;
+  assert.equal(url, "https://s.example/search");
+  assert.equal(init.body, '{"query":"bolts"}');
+  assert.deepEqual(init.headers, {
+    "content-type": "application/json",
+    "x-preflight-client": "203.0.113.7",
+    "modal-key": "id",
+    "modal-secret": "k",
+  });
+});
+
+test("the proxy reaches nothing else on the server", async (t) => {
+  const reached = t.mock.method(globalThis, "fetch", async () => new Response("{}"));
+  for (const path of [["docs"], ["openapi.json"], ["search"], [], ["__proto__"]]) {
+    assert.equal((await forward(new Request("https://p.example/api"), path, env)).status, 404);
+  }
+  assert.equal(reached.mock.callCount(), 0);
+  await forward(new Request("https://p.example/api"), ["doc", "../stats?x"], env);
+  assert.equal(reached.mock.calls[0]?.arguments[0 as never], "https://s.example/doc/..%2Fstats%3Fx");
+});
+
+test("a server that is down is a plain error", async (t) => {
+  t.mock.method(globalThis, "fetch", async () => {
+    throw new TypeError("refused");
+  });
+  const reply = await forward(new Request("https://p.example/api"), ["health"], env);
+  assert.equal(reply.status, 502);
 });

@@ -5,6 +5,8 @@ import { type FormEvent, useState } from "react";
 import { MAX_ITEMS, MAX_QUERY, SearchError, parseItems, review } from "@/lib/api";
 import type { SearchResponse } from "@/lib/types";
 
+import { Feedback } from "./feedback";
+import { Notice } from "./notice";
 import { Byline, Quote } from "./result";
 
 const PLACEHOLDER = `Avionics bay sits against the motor bulkhead
@@ -47,6 +49,7 @@ export function Review() {
           rows={6}
           className="mt-2 block w-full rounded-sm border-2 border-ink bg-sheet px-4 py-3 leading-relaxed placeholder:text-graphite"
         />
+        <Notice />
         <button
           type="submit"
           disabled={busy}
@@ -83,6 +86,7 @@ export function Review() {
               </li>
             ))}
           </ol>
+          {item.trace_id && <Feedback key={item.trace_id} traceId={item.trace_id} />}
         </section>
       ))}
     </>

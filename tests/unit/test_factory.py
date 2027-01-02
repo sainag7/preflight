@@ -77,3 +77,12 @@ def test_the_app_runs_the_benchmarked_default() -> None:
     app = PipelineConfig.from_yaml(configs / "product.yaml").model_dump(exclude={"id", "corpus"})
     default = PipelineConfig.from_yaml(configs / "rerank_bm25.yaml")
     assert app == default.model_dump(exclude={"id", "corpus"})
+
+
+def test_the_hosted_server_differs_only_in_its_device() -> None:
+    configs = Path(__file__).resolve().parents[2] / "configs"
+    here = PipelineConfig.from_yaml(configs / "product.yaml").model_dump(exclude={"id"})
+    there = PipelineConfig.from_yaml(configs / "product_cuda.yaml").model_dump(exclude={"id"})
+    assert there["rerank"]["params"].pop("device") == "cuda"
+    assert here["rerank"]["params"].pop("device") == "mps"
+    assert there == here

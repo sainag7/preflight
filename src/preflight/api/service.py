@@ -84,13 +84,17 @@ class SearchService:
     def search(self, text: str, k: int) -> SearchResponse:
         result = self._rank(text)
         found = self._group(result.candidates, k)
+        trace_id = None
         if self._traces:
-            save(self._traces, record(self._found(text, result, ())))
+            trace = record(self._found(text, result, ()))
+            # Without a saved search there is nothing for feedback to be about.
+            trace_id = trace.trace_id if save(self._traces, trace) else None
         return SearchResponse(
             query=text,
             results=found,
             timings_ms=result.timings_ms,
             config_id=result.config_id,
+            trace_id=trace_id,
         )
 
     def warm_up(self) -> None:

@@ -166,7 +166,7 @@ CAT-45's own questions, collected before anyone sees the app's answers.
 ## Phase 5: written answers you can check
 
 **What exists.** Code that writes a short answer from the passages search found, checks each sentence, and saves
-everything for study. It has answered 100 stand-in questions for real.
+everything for study. It has answered 100 stand-in questions and 30 from CAT-45 members for real.
 
 **From a question to an answer**
 1. `api/service.py` searches as usual and keeps the best 8 passages.
@@ -189,7 +189,7 @@ everything for study. It has answered 100 stand-in questions for real.
 - **Labels stay independent.** `scripts/export_traces.py` makes an offline page for reading and labeling answers. It
   leaves out the checker's verdicts, so they can't sway the person labeling.
 
-**What we don't know.** How the answers serve real students. Sai's labels say that most stand-in results failed, usually because there was no
+**What we don't know.** Whether the answers help a team in a real design review. So far one person, Sai, has judged them. Sai's labels say that most stand-in results failed, usually because there was no
 answer (`docs/RESULTS.md`). CAT-45's own 30 questions have been answered and labeled, and the judge failed its test on them (`docs/RESULTS.md`).
 
 ## Phase 6: checking the checker, and fixing the biggest failure
@@ -209,3 +209,23 @@ answer (`docs/RESULTS.md`). CAT-45's own 30 questions have been answered and lab
   we measure that first. Kappa removes the agreement that luck alone would give.
 - **The floor** (`scripts/support_floor.py`). Tests fail if too few sentences in the saved stand-in answers are called supported, or if those answers
   were made with older settings or prompts. It guards against getting worse. It doesn't show that the answers are good.
+
+## Phase 7: putting it online
+
+**What exists.** Everything a public site needs, tested on this computer. It isn't online yet.
+
+**From the browser to the search**
+1. The website runs on Vercel. `web/lib/forward.ts` passes a few named requests on, and adds the key and the visitor's address.
+2. The search server runs on Modal (`deploy/modal_app.py`). Modal turns away anyone without the key.
+3. `api/limits.py` counts searches for each address, in memory. Then the search runs as before, one at a time.
+4. `trace/pilot.py` saves the question and what it found. Feedback is tied to that by its ID.
+
+**The parts worth understanding**
+- **Why the website needs the key.** Limits count by address, and the website is what reports it. If anyone could call the server, they could
+  make up a new address each time.
+- **Why the question stands after the #.** Browsers never send that part of an address, so the question doesn't land in web logs.
+- **Why each start writes its own file.** An old server may still be finishing while a new one starts. In one shared file on a network disk, one
+  could overwrite the other. Reading goes over all files.
+- **Sleeping saves money.** The server stops after five idle minutes. Opening the page wakes it, so it may be ready before you finish typing.
+
+**What we don't know.** How long the server takes to wake, whether its chip ranks exactly like the Mac's, and whether a team finds any of this useful.

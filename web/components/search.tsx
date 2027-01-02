@@ -1,31 +1,30 @@
 "use client";
 
-import { useRouter } from "next/navigation";
 import { type FormEvent, useEffect, useState } from "react";
 
 import { MAX_QUERY, SearchError, canAnswer, search } from "@/lib/api";
+import { EXAMPLES, savedExample } from "@/lib/examples";
+import { addressOf, useQuestion } from "@/lib/question";
 import type { SearchResponse } from "@/lib/types";
 
 import { Answer } from "./answer";
+import { Feedback } from "./feedback";
+import { Notice } from "./notice";
 import { Result } from "./result";
 
-// Picked because the collection covers them, so they are not evidence of how well search works.
-const EXAMPLES = [
-  "How much stronger than the expected load should a bolted joint be?",
-  "What causes O-ring seals to fail in cold weather?",
-  "Why did the motor pressure swing up and down during the burn?",
-];
+// After this long, the server was probably asleep.
+const SLOW_MS = 6000;
 
 type State =
   | { kind: "idle" }
-  | { kind: "searching" }
+  | { kind: "searching"; slow: boolean }
   | { kind: "failed"; message: string }
-  | { kind: "done"; response: SearchResponse };
+  | { kind: "done"; response: SearchResponse; saved: boolean };
 
-export function Search({ query }: { query: string }) {
-  const router = useRouter();
-  const [draft, setDraft] = useState(query);
-  const [state, setState] = useState<State>({ kind: query ? "searching" : "idle" });
+export function Search() {
+  const query = useQuestion();
+  const [draft, setDraft] = useState("");
+  const [state, setState] = useState<State>({ kind: "idle" });
   // Counts up to repeat a search whose text hasn't changed, after a failure.
   const [attempt, setAttempt] = useState(0);
   const [answers, setAnswers] = useState(false);
@@ -36,7 +35,6 @@ export function Search({ query }: { query: string }) {
     return () => stop.abort();
   }, [query]);
 
-  // The address holds the question, so the back button and shared links work.
   useEffect(() => {
     setDraft(query);
     if (!query) {
@@ -44,23 +42,31 @@ export function Search({ query }: { query: string }) {
       return;
     }
     const stop = new AbortController();
-    setState({ kind: "searching" });
-    search(query, stop.signal)
-      .then((response) => setState({ kind: "done", response }))
+    setState({ kind: "searching", slow: false });
+    const timer = setTimeout(() => setState({ kind: "searching", slow: true }), SLOW_MS);
+    savedExample(query)
+      .then(async (found) => {
+        const response = found ?? (await search(query, stop.signal));
+        if (!stop.signal.aborted) setState({ kind: "done", response, saved: found !== null });
+      })
       .catch((error: unknown) => {
         // A newer search replaced this one.
         if (stop.signal.aborted) return;
         const message = error instanceof SearchError ? error.message : "The search failed. Try again.";
         setState({ kind: "failed", message });
-      });
-    return () => stop.abort();
+      })
+      .finally(() => clearTimeout(timer));
+    return () => {
+      clearTimeout(timer);
+      stop.abort();
+    };
   }, [query, attempt]);
 
   function ask(text: string) {
     const next = text.trim();
     if (!next) return;
     if (next === query) setAttempt((n) => n + 1);
-    else router.push(`/?q=${encodeURIComponent(next)}`);
+    else window.location.hash = addressOf(next);
   }
 
   function submit(event: FormEvent) {
@@ -102,6 +108,7 @@ export function Search({ query }: { query: string }) {
             Search
           </button>
         </div>
+        <Notice />
       </form>
 
       {idle && (
@@ -124,9 +131,15 @@ export function Search({ query }: { query: string }) {
       )}
 
       <div aria-live="polite" className="mt-6">
-        {state.kind === "searching" && <p>Reading the closest passages…</p>}
+        {state.kind === "searching" && (
+          <p>
+            {state.slow
+              ? "The search server was asleep and is starting. This can take a minute…"
+              : "Reading the closest passages…"}
+          </p>
+        )}
         {state.kind === "failed" && <p role="alert">{state.message}</p>}
-        {state.kind === "done" && <Summary response={state.response} />}
+        {state.kind === "done" && <Summary response={state.response} saved={state.saved} />}
       </div>
       {state.kind === "done" && answers && state.response.results.length > 0 && (
         <div className="mt-5 mb-8">
@@ -140,11 +153,14 @@ export function Search({ query }: { query: string }) {
           ))}
         </ol>
       )}
+      {state.kind === "done" && state.response.trace_id && (
+        <Feedback key={state.response.trace_id} traceId={state.response.trace_id} />
+      )}
     </>
   );
 }
 
-function Summary({ response }: { response: SearchResponse }) {
+function Summary({ response, saved }: { response: SearchResponse; saved: boolean }) {
   const n = response.results.length;
   if (n === 0) {
     return (
@@ -157,8 +173,8 @@ function Summary({ response }: { response: SearchResponse }) {
   const seconds = (response.timings_ms.total ?? 0) / 1000;
   return (
     <p className="max-w-[68ch] text-sm text-graphite">
-      The {n === 1 ? "closest document" : `${n} closest documents`}, found in {seconds.toFixed(1)}{" "}
-      seconds. They may not answer your question, so read the page before you rely on one.
+      The {n === 1 ? "closest document" : `${n} closest documents`},{" "}
+      {saved ? "from an earlier search" : `found in ${seconds.toFixed(1)} seconds`}. They may not answer your question, so read the page before you rely on one.
     </p>
   );
 }

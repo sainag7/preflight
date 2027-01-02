@@ -1,8 +1,9 @@
 import { readEvents } from "./events.ts";
-import type { AnswerResponse, Health, ReviewResponse, SearchResponse } from "./types.ts";
+import type { AnswerResponse, Health, ReviewResponse, Saved, SearchResponse } from "./types.ts";
 
 export const MAX_QUERY = 500;
 export const MAX_ITEMS = 10;
+export const MAX_COMMENT = 1000;
 
 /** An error whose message is ready to show. */
 export class SearchError extends Error {}
@@ -15,7 +16,14 @@ export function review(items: string[], signal?: AbortSignal): Promise<ReviewRes
   return post("/api/review", { items, k: 3 }, signal);
 }
 
-/** Whether this server can write answers. Any problem counts as no: searching still works. */
+export function sendFeedback(traceId: string, helpful: boolean, comment?: string): Promise<Saved> {
+  return post("/api/feedback", { trace_id: traceId, helpful, comment: comment ?? null });
+}
+
+/**
+ * Whether this server can write answers. Any problem counts as no: searching still works.
+ * Asking also wakes a sleeping server while someone is still typing.
+ */
 export async function canAnswer(signal?: AbortSignal): Promise<boolean> {
   try {
     const response = await fetch("/api/health", { signal });
@@ -65,6 +73,9 @@ async function send(path: string, body: unknown, signal?: AbortSignal): Promise<
 
 export function explain(status: number): string {
   if (status === 503) return "Search is busy. Try again in a few seconds.";
+  if (status === 429) {
+    return "That's a lot of searches from your network. Wait a minute, then try again.";
+  }
   if (status === 422) return `Keep each question between 1 and ${MAX_QUERY} characters.`;
   // The site answers 500 or 502 itself when the search server is not running.
   return "The search server isn't responding. If you run it yourself, check that it has started.";

@@ -16,6 +16,7 @@ from preflight.api import models
 from preflight.paths import REPO_ROOT
 from preflight.schemas import Support
 from preflight.trace.record import Outcome
+from scripts import render_examples
 from scripts.render_web import OUT, files
 
 WEB = REPO_ROOT / "web"
@@ -30,6 +31,8 @@ SHARED = (
     "SentenceView",
     "AnswerResponse",
     "Health",
+    "Saved",
+    "Stats",
 )
 
 
@@ -49,6 +52,23 @@ def test_the_website_knows_every_outcome_and_verdict() -> None:
         line = re.search(rf"^  {field}: (.*);$", text, re.MULTILINE)
         assert line
         assert set(re.findall(r'"(\w+)"', line[1])) == set(values)
+
+
+def test_the_website_cuts_text_where_the_server_does() -> None:
+    text = (WEB / "lib" / "api.ts").read_text()
+    for name in ("MAX_QUERY", "MAX_ITEMS", "MAX_COMMENT"):
+        assert f"export const {name} = {getattr(models, name)};" in text
+
+
+def test_every_example_has_saved_results() -> None:
+    """Run `python -m scripts.render_examples` if this fails."""
+    saved = [
+        models.SearchResponse.model_validate(r) for r in json.loads(render_examples.OUT.read_text())
+    ]
+    assert [r.query for r in saved] == render_examples.questions()
+    assert all(r.results and r.config_id == "product" for r in saved)
+    # A saved result is nobody's search, so it can't collect feedback.
+    assert all(r.trace_id is None for r in saved)
 
 
 def test_the_pages_show_the_committed_results() -> None:

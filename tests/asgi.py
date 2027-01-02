@@ -19,6 +19,7 @@ async def call(
     *,
     events: bool = False,
     leave: asyncio.Event | None = None,
+    headers: dict[str, str] | None = None,
 ) -> Reply:
     """`events` reads a stream of server-sent events into a list. The reader leaves at `leave`."""
     sent: list[dict[str, Any]] = []
@@ -46,7 +47,11 @@ async def call(
         "path": path,
         "raw_path": path.encode(),
         "query_string": b"",
-        "headers": [(b"content-type", b"application/json"), (b"host", b"test")],
+        "headers": [
+            (b"content-type", b"application/json"),
+            (b"host", b"test"),
+            *[(name.encode(), value.encode()) for name, value in (headers or {}).items()],
+        ],
         "client": ("127.0.0.1", 1),
         "server": ("test", 80),
     }

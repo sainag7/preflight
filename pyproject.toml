@@ -41,6 +41,8 @@ dev = [
     "ruff>=0.9",
     "types-pyyaml>=6",
 ]
+# Only for putting the search server online (D-056): uv sync --group deploy
+deploy = ["modal>=1.7,<2"]
 
 [build-system]
 requires = ["hatchling"]
