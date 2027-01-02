@@ -3,11 +3,13 @@
 from __future__ import annotations
 
 from preflight.eval.stats import wilson
+from preflight.paths import REPO_ROOT
 from scripts.answer_tables import OUTCOMES, load_answers
 from scripts.phase6_tables import AFTER, BEFORE
 from scripts.support_floor import FLOOR
 
 CAT45 = "cat45_questions_v1.txt"
+CAT45_LABELS = REPO_ROOT / "labels" / "human" / "cat45-2027-01-02.jsonl"
 
 
 def cat45_block() -> str:

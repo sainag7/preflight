@@ -316,3 +316,11 @@ Sai supplied 30 questions on 2026-12-31 and, when asked, said that CAT-45 member
 because the last set turned out to be written by an AI (D-044). They are saved word for word as `cat45_questions_v1.txt`, and a test checks
 that. They count as real questions. Sai agreed to answer them with the second search too, for a likely $0.78, and to publish them with their
 results. **Limit:** the plan asked for about 50, with 10 to 15 that our collection shouldn't cover. These are 30, and nobody marked those.
+
+## D-052: Where the labels for CAT-45's questions came from
+Sai provided `labels/human/cat45-2027-01-02.jsonl`, one verdict and note for each of the 30 results. When asked how it was made, Sai said
+that they decided every verdict and wrote every note themselves, outside the page, and then pasted them in. We asked because all 30 were saved
+within five minutes, most about 7 seconds apart, which is too fast to type notes that long there. **Still unexplained:** the note on the
+epoxy question says that source [4] is cut off after "DMA", but the page shows it in full. We compared eight other notes with the sources they
+mention and found no mismatch. The file is kept unchanged, and a test checks that. The numbers are reported as Sai's judgment, with this
+note. This entry was written before the judge saw any of these answers.

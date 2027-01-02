@@ -6,6 +6,9 @@ import hashlib
 
 from scripts import failure_tables as tables
 from scripts import label_tables as rounds
+from scripts.answer_tables import load_answers
+from scripts.cat45_tables import CAT45, CAT45_LABELS
+from scripts.failure_tables import read_labels
 from scripts.phase6_tables import AFTER, BEFORE, answers_of
 
 
@@ -40,6 +43,15 @@ def test_every_failure_has_one_type():
 def test_the_second_round_is_the_file_that_sai_saved():
     digest = hashlib.sha256(rounds.SECOND.read_bytes()).hexdigest()
     assert digest == "48cfdc54c2042b144a9175038cf48dbaf2f519f3adb7f4c84832aca2c1642bde"
+
+
+def test_the_labels_for_the_team_are_the_file_that_sai_saved():
+    digest = hashlib.sha256(CAT45_LABELS.read_bytes()).hexdigest()
+    assert digest == "612661f6a917f1df8ee5b43c25f9dcc96447eb3ac1508008372315ec11f34efc"
+    # Each label is for the result that was published, and none is missing.
+    rows = load_answers(CAT45, AFTER)["rows"]
+    labeled = {x["trace_id"] for x in read_labels(CAT45_LABELS)}
+    assert labeled == {row["trace_id"] for row in rows}
 
 
 def test_the_second_round_is_the_planned_sample():
