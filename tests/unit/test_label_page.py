@@ -101,6 +101,8 @@ def test_another_set_of_questions_gets_its_own_page(tmp_path: Path, traces: list
     for name in ("again", "label-x", "../x", ""):
         with pytest.raises(SystemExit):
             export_traces.main([*args, "--round", name])
+    with pytest.raises(SystemExit):
+        export_traces.main([*args, "--round", "cat45", "--new-from", "a.json"])
 
 
 def test_a_second_round_shows_a_fixed_sample_and_nothing_of_the_first(

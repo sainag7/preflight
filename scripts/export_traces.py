@@ -6,8 +6,8 @@ Open data/traces/label.html in a browser. It works offline and saves a labels fi
 labels/human/. The page leaves out what the checking model said: seeing its verdict first would
 pull your labels towards it, and those labels are what we will judge it by.
 
-`--round cat45` makes label_cat45.html and traces_cat45.jsonl instead. The browser keeps each round
-apart, so the new labels file doesn't repeat labels that were already handed in.
+`--written-by people --round cat45` makes label_cat45.html and traces_cat45.jsonl instead. The
+browser keeps each round apart, so the new labels file doesn't repeat labels already handed in.
 
 `--new-from results/answers/A.json B.json` makes data/traces/label_again.html for the second round
 (EVAL.md): 20 results from the first round, mixed with the written answers in those files that
@@ -133,6 +133,8 @@ def main(argv: Sequence[str] | None = None) -> int:
     # "again" is the second round's. Letters and digits only, because it names files.
     if args.round == "again" or not re.fullmatch("[a-z0-9]+", args.round):
         parser.error("--round takes lowercase letters and digits, and not 'again'")
+    if args.new_from and args.round != "label":
+        parser.error("--new-from names its own round, so leave out --round")
     traces: Iterable[Trace] = TraceStore(args.traces)
     out = args.traces.parent
     if args.new_from:
