@@ -109,6 +109,7 @@
   piles up terms, and some sources are probably missing from the collection.
 - **The new answers have weaker support.** The checking model calls a smaller share of their sentences supported than before.
 - **Answers to CAT-45's questions fall below the support floor.** The stand-ins were above it, so they may have
-  made the system look better than it is on real questions (`docs/RESULTS.md`). The floor stays where Sai set it, and the check fails until Sai decides what to do.
+  made the system look better than it is on real questions (`docs/RESULTS.md`). The check failed on them, and
+  Sai then chose to hold only the stand-ins to the floor (D-054).
 - **Three notes in the second round of labels don't match the page.** They miss text that the page shows, and we don't know why (D-050).
 - **STELLA's questions can't test the judge.** Almost none have a source in our collection, so they would only be refused.

@@ -39,8 +39,8 @@ def cat45_block() -> str:
         [
             *lines,
             "",
-            f"The floor is {FLOOR:.0%} (D-049). Both runs cost ${cost:.2f} together, "
-            f"commits {shas}.",
+            f"The floor for the stand-ins is {FLOOR:.0%} (D-049). "
+            f"Both runs cost ${cost:.2f} together, commits {shas}.",
         ]
     )
 

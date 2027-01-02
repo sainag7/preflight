@@ -529,10 +529,11 @@ By what the author of the questions expected, which is a guess and not a label:
 | No source found, so no model was asked | 10 | 11 |
 | Sentences the checking model called supported | 34 of 42, 81.0% [67%, 90%] | 57 of 68, 83.8% [73%, 91%] |
 
-The floor is 85% (D-049). Both runs cost $0.31 together, commits `57ec58f` and `bc8a83a`.
+The floor for the stand-ins is 85% (D-049). Both runs cost $0.31 together, commits `57ec58f` and `bc8a83a`.
 <!-- /generated:cat45 -->
 
-- **Too few sentences are called supported.** Both shares are under the floor that Sai set, so that check fails on purpose. An AI
+- **Too few sentences are called supported.** Both shares are under 85%. The stand-ins must stay above that, and
+  Sai chose not to hold these questions to it, only to report them (D-054). An AI
   read every flagged sentence next to the text it cites and found none that the text contradicts. Most add a short explanation of a term,
   or say what the passages leave out, and the checking model doesn't count those as supported. Sai hasn't checked that reading.
 - The intervals treat sentences as independent. Sentences in one answer aren't, so the real ones are wider.

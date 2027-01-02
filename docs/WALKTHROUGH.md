@@ -207,5 +207,5 @@ answer (`docs/RESULTS.md`). CAT-45's own 30 questions have been answered and lab
   had labeled by then, once.
 - **Labeling twice** (`scripts/label_tables.py`). If the same person gave different verdicts on a second look, no judge could match them. So
   we measure that first. Kappa removes the agreement that luck alone would give.
-- **The floor** (`scripts/support_floor.py`). Tests fail if too few sentences in the saved answers are called supported, or if those answers
+- **The floor** (`scripts/support_floor.py`). Tests fail if too few sentences in the saved stand-in answers are called supported, or if those answers
   were made with older settings or prompts. It guards against getting worse. It doesn't show that the answers are good.

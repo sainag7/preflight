@@ -1,4 +1,5 @@
-"""The least share of answer sentences that must be called supported. Sai set it (D-049).
+"""The least share of sentences in the stand-in answers that must be called supported. Sai set the
+number (D-049) and what it covers (D-054).
 
 CI can't ask a model anything, so this reads the committed answers. They must be complete and come
 from the settings and prompts we have now, or an old good batch would hide a worse prompt.
@@ -49,17 +50,13 @@ def problem(config: AnswerConfig, batches: Sequence[Mapping[str, Any]]) -> str |
             return f"{config.id}: {unfinished} questions in {name} have no finished result"
         if name in SETS and [row["question_id"] for row in batch["rows"]] != _questions(name):
             return f"{config.id}: {name} wasn't answered in full"
-    # Apart, so that many good answers to other questions can't hide bad ones here.
-    others = [name for name in latest if name not in SETS]
-    for label, names in (("stand-ins", SETS), ("other questions", others)):
-        # Counted from the verdicts, because the share in the summary is rounded.
-        verdicts = [v for name in names for row in latest[name]["rows"] for v in row["support"]]
-        supported = verdicts.count("supported")
-        if names and (not verdicts or supported / len(verdicts) < FLOOR):
-            return (
-                f"{config.id}, {label}: {supported} of {len(verdicts)} sentences supported, "
-                f"under {FLOOR:.0%}"
-            )
+    # Only the stand-ins: the floor was set from their scores, to notice when a change makes things
+    # worse. Other questions are reported in docs/RESULTS.md and don't block (D-054).
+    # Counted from the verdicts, because the share in the summary is rounded.
+    verdicts = [v for name in SETS for row in latest[name]["rows"] for v in row["support"]]
+    supported = verdicts.count("supported")
+    if not verdicts or supported / len(verdicts) < FLOOR:
+        return f"{config.id}: {supported} of {len(verdicts)} sentences supported, under {FLOOR:.0%}"
     return None
 
 

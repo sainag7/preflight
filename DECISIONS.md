@@ -294,7 +294,7 @@ which answers to read first.
 ## D-049: Tests fail if under 85% of answer sentences are supported
 Sai chose 85% on 2026-12-30, knowing the shares at the time (`docs/RESULTS.md`). It is a little below both, so it catches a real drop and not
 a small change. It covers each file in `configs/answers/`, on the latest saved answers to all stand-in questions together. Any other
-questions answered with the same settings are checked apart, so they can't hide a bad result. A sentence whose check failed counts as not
+questions answered with the same settings were checked apart until D-054. A sentence whose check failed counts as not
 supported, and a batch with missing or unfinished questions fails.
 **The answers must come from the current settings and prompts, search included.** So changing one means answering the questions again, which costs
 money and needs Sai's yes. **If it fails,** we look for the cause, and only Sai can lower the floor. **Limits:** CI asks no model, so it can't
@@ -330,3 +330,10 @@ On answers that no prompt was built on, the chosen judge failed nearly everythin
 isn't used in the app, for a claim, or to sort which answers to read first. **Why not fix the prompt now:** the test answers have been seen, so
 they can't test another prompt. A new one would be built on all the labels so far and need new questions for its test. **Until then** Sai's
 own labels are the only measure of whether an answer helps.
+
+## D-054: The support floor covers the stand-ins only
+CAT-45's answers came out under the 85% floor, with one search and with two. On 2027-01-02 Sai chose that the floor blocks on the
+stand-in questions only. **Why:** the number was set from the stand-ins' scores, to notice when a change makes the answers worse, and the same
+questions are needed each time for that. **This loosens a check after it failed,** so we say it openly: the scores on CAT-45's questions stay
+in `docs/RESULTS.md`, and `docs/WHAT_DIDNT_WORK.md` says that they are under the floor. The 85% didn't change. Runs on other questions must still
+be finished and come from committed code. **Cost:** tests no longer notice if support on real questions drops.

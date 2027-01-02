@@ -7,8 +7,8 @@
 | 2. Dense search + fusion | Done, approved by Sai |
 | 3. Rewriting + reranking | Done, approved by Sai |
 | 4. Product + search app | Done, approved by Sai. LLIS is left out for now, by Sai's choice |
-| 5. Answers + traces | Code done, merge approved by Sai. Stand-in answers written. Labels and failure types done. Not finished: CAT-45's questions are answered and labeled, but the support floor fails |
-| 6. Judge + fix | Started |
+| 5. Answers + traces | Code done, merge approved by Sai. Stand-in answers written. Labels and failure types done. Not finished: CAT-45's questions are answered and labeled, and wait for Sai's approval |
+| 6. Judge + fix | Done, waits for Sai's approval. The judge failed its test and isn't used |
 | 7 to 8 | Not started |
 
 ## Phase 0
@@ -85,7 +85,7 @@
 - [x] Real answers to 100 stand-in questions, all written by an AI, checked by a second model (`docs/RESULTS.md`)
 - [x] Labeling page with all 100, without the checker's verdicts
 - [x] **CAT-45's questions.** 30 from members (D-051). The plan asked for about 50, so Sai decides if 30 are enough
-- [x] **Grounding rate on real questions.** Measured, and under the 85% floor (`docs/RESULTS.md`)
+- [x] **Grounding rate on real questions.** Measured, and under 85% (`docs/RESULTS.md`, D-054)
 - [x] Sai labeled the results for CAT-45's 30 questions (2027-01-02, D-052)
 - [x] 100 results labeled by Sai (2026-12-30, D-045)
 - [x] Five failure types from Sai's notes, with counts, approved by Sai (2026-12-30)
@@ -102,13 +102,12 @@
 - [x] Sai labeled the 20 results again (2026-12-31). The two rounds agree well (`docs/RESULTS.md`, D-050)
 - [x] Sai labeled the nine new answers. More on-topic questions now get an answer that passes (`docs/RESULTS.md`)
 - [x] The judge's test, run once (2027-01-02). It failed, so the judge isn't used (D-053)
-- [x] A floor for supported sentences, 85%, set by Sai, and the CI check (D-049)
+- [x] A floor for supported sentences, 85%, set by Sai, and the CI check (D-049). It covers the stand-ins only (D-054)
 - [x] Independent review: every number reproduced with separate code. The findings that needed a fix are fixed (`docs/REVIEWS/phase-6.md`)
 - [ ] Sai approves the finished phase
 
 ## Decisions waiting for Sai
 - **Rewriting in the app:** off, and stays off unless Sai says otherwise. The test runs showed no reliable gain over what the app does now, and every search would go to an outside service.
-- **The support floor:** answers to CAT-45's questions are under 85%, so the tests fail and the branch with them isn't merged.
 - **To finish Phase 5:** whether CAT-45's 30 questions are enough, or about 20 more are needed (D-051).
 - **Second search in the app:** off. It helped on the stand-ins (`docs/RESULTS.md`), but adds cost and a wait for refused questions.
 - **LLIS:** reuse terms. No scraping until then.
@@ -118,4 +117,4 @@
   (D-028).
 
 ## Next
-Sai's choice about the support floor, then Sai's approval of Phases 5 and 6.
+Sai's approval of Phases 5 and 6.

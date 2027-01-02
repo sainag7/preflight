@@ -197,6 +197,8 @@ The judge hasn't seen them. `scripts/run_judge.py` takes only the chosen prompt 
   labels first, without seeing what the judge or the citation checker said.
 - **Known limit:** 30 questions give wide intervals, and if few answers fail, the test says little about how many fails the judge catches.
 
+**The floor, 2027-01-02.** It covers the stand-ins only. CAT-45's answers are under it, and are reported instead (D-054).
+
 **What happened, 2027-01-02.** Both runs, Sai's labels and the judge's one test are done, as planned. Results are in `docs/RESULTS.md`. The judge
 failed its test (D-053). These 30 questions and the judge's 27 test answers have now been seen, so they can't test a later change.
 
